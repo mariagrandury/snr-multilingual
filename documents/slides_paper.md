@@ -532,168 +532,38 @@ We examine three settings.
 DA is the fraction of pairwise model preferences preserved between the proxy and the reference points. We compute it only with at least three variant pairs.
 -->
 
----
-layout: figure
-image: /tables/table09_ra_defs.png
-fit: contain
-height: 30vh
-title: "Experimental Setup"
-subtitle: "Table: The three ranking-agreement settings"
----
-
-<!--
-The proxy and the reference rank the same variants but differ in model size, training progress or both. N_ref is the 1.7B reference, or 3B in the size-generalisation.
--->
 
 ---
 layout: figure
 image: /paper/app_rq02_agreement_correlation.png
 fit: contain
-height: 46vh
+height: 40vh
 title: Experimental Setup
-subtitle: DA, Kendall's τ and Spearman's ρ measure nearly the same ranking agreement
+subtitle: DA, Kendall's τ and Spearman's ρ
 ---
 
 <!--
 DA, Kendall's τ and Spearman's ρ measure nearly the same ranking agreement (r = 0.99 and 0.97), so we report DA.
 -->
 
----
-layout: figure
-image: /paper/rq2.png
-fit: contain
-height: 40vh
-title: "RQ2: Agreement"
-subtitle: "Figure 3: Decision reliability across scale and training"
----
-
-<!--
-Single-axis pairs, on the accuracy and bBPB tasks whose median DA-size or DA-ckpt is at least 0.66.
-(b) Within one model, early checkpoints recover 62 to 68% of the final decisions, and 83 to 93% at 4.5C.
-(a) Against the 1.7B reference, the fully trained smaller models agree at about 0.60 to 0.64 over all pairs, with no steady gain from size. Sampling temperature is the easiest axis, at about 0.72 to 0.75.
-(c) The smaller models stay at about 0.58 to 0.64 whatever their training. Only the 1.7B run rises towards its own end.
-So convergence within a model does not carry across scale, and training a cheap proxy longer does not close the gap.
-The Summary box reads 0.51 to 0.56 for accuracy at every proxy on all pairs, and 0.74 to 0.94 for per-language BPB.
--->
 
 ---
 layout: default
 title: "RQ2: Agreement"
-subtitle: "Figure 3: Decision reliability across scale and training, with its findings"
+subtitle: "Decision reliability across scale and training"
 ---
 
 <div class="fig-below">
 <div class="fig-below-img"><img src="/paper/rq2.png"></div>
 <ul>
-<li>Within one model, agreement rises from approximately 62 to 68% at early checkpoints to 83 to 93% in the later stages of training.</li>
 <li>Across scales, agreement remains modest (59 to 61% across all pairs) and shows no consistent improvement with model size.</li>
 <li>Sampling temperature consistently exhibits higher agreement (72 to 75%) than other design choices.</li>
+<li>Within one model, agreement rises from approximately 62 to 68% at early checkpoints to 83 to 93% in the later stages of training.</li>
 <li>Against the target, smaller models remain at approximately 58 to 64%, while agreement at 1.7B increases steadily throughout training.</li>
 </ul>
 </div>
 
-<!--
-Same figure as the previous slide. The bullets are the paper's sentences.
--->
 
----
-layout: figure
-title: "RQ2: Agreement"
-subtitle: "Figure 3a: Fully trained proxies agree with the 1.7B ranking at about 0.6, whatever their size"
----
-
-::figure::
-<Interactive viz="paperRq2" panel="size" :zoom="0.9" />
-
-<!--
-Live: Hover the temperature line (0.72 to 0.75) and the black all-pairs line (no gain from 90M to 1B).
--->
-
----
-layout: figure
-title: "RQ2: Agreement"
-subtitle: "Figure 3a, two-column version: scale agreement"
----
-
-::figure::
-<div class="two-col">
-<div class="two-col-plot"><Interactive viz="paperRq2" panel="size" :zoom="0.8" height="400px" /></div>
-<ul class="two-col-points">
-<li>Overall, agreement remains modest (59 to 61% across all pairs) and shows no consistent improvement with increasing model size.</li>
-<li>Sampling temperature consistently exhibits higher agreement (72 to 75%) than other design choices.</li>
-<li>The reliability of cross-scale decisions depends more on the type of model intervention than on the size of the proxy model alone.</li>
-</ul>
-</div>
-
-<!--
-Same figure, findings beside it.
--->
-
----
-layout: figure
-title: "RQ2: Agreement"
-subtitle: "Figure 3b: Within one model, agreement with the final checkpoint rises from about 0.65 to about 0.9"
----
-
-::figure::
-<Interactive viz="paperRq2" panel="ckpt" :zoom="0.9" />
-
-<!--
-Live: Hover the 350M line, which agrees most, and the 1.7B line, which agrees least near the end.
--->
-
----
-layout: figure
-title: "RQ2: Agreement"
-subtitle: "Figure 3b, two-column version: agreement within one model"
----
-
-::figure::
-<div class="two-col">
-<div class="two-col-plot"><Interactive viz="paperRq2" panel="ckpt" :zoom="0.8" height="400px" /></div>
-<ul class="two-col-points">
-<li>Ranking agreement generally increases with training progress, rising from approximately 62 to 68% at early checkpoints to 83 to 93% in the later stages of training.</li>
-<li>Disagreement persists even near the end of training.</li>
-<li>We observe no consistent relationship between model size and ranking agreement.</li>
-</ul>
-</div>
-
-<!--
-Same figure, findings beside it.
--->
-
----
-layout: figure
-title: "RQ2: Agreement"
-subtitle: "Figure 3c: Smaller proxies stay near 0.6 against the 1.7B target however long they train"
----
-
-::figure::
-<Interactive viz="paperRq2" panel="target" :zoom="0.9" />
-
-<!--
-Live: The 1.7B line climbs because it converges to itself. Every smaller proxy stays flat.
--->
-
----
-layout: figure
-title: "RQ2: Agreement"
-subtitle: "Figure 3c, two-column version: agreement with the target"
----
-
-::figure::
-<div class="two-col">
-<div class="two-col-plot"><Interactive viz="paperRq2" panel="target" :zoom="0.8" height="400px" /></div>
-<ul class="two-col-points">
-<li>For smaller models, agreement remains modest (approximately 58 to 64%) and shows little systematic improvement with additional training.</li>
-<li>Agreement at 1.7B increases steadily throughout training.</li>
-<li>Improvements in ranking agreement during training do not necessarily transfer across model scales.</li>
-</ul>
-</div>
-
-<!--
-Same figure, findings beside it.
--->
 
 ---
 layout: figure
@@ -701,12 +571,13 @@ image: /paper/da_sensitivity.png
 fit: contain
 height: 43vh
 title: "RQ2: Agreement"
-subtitle: Near-tied reference scores raise DA but leave the trends unchanged
+subtitle: Sensitivity analysis
 ---
 
+Near-tied reference scores raise DA but leave the trends unchanged.
+
 <!--
-With a tolerance ε, reference gaps of at most ε count as ties. At ε = 0.5 points, 755 reversed pairs become agreements, 1,099 at 1 point and 1,308 at 2 points.
-The DA-size curves move up and stay parallel, so the proxies do not converge with size. DA-ckpt moves up and still rises with training.
+The DA-size curves move up and stay parallel. DA-ckpt moves up and still rises with training.
 -->
 
 ---
@@ -819,36 +690,9 @@ subtitle: "Figure 3 against the 3B reference on top and the 1.7B reference below
 </div>
 
 <!--
-The findings version of the previous slide: the bullets are the paper's sentences, as close to its wording as possible.
+Same figure as the previous slide. The bullets are the paper's sentences.
 -->
 
----
-layout: figure
-title: "RQ2: Agreement"
-subtitle: Languages trained together predict each other, English does not
----
-
-::figure::
-<div class="scroll-fig"><img src="/paper/app_rq06_cross_task_hellaswag.png"></div>
-
-<!--
-On HellaSwag, each cell is the DA-size of one language's proxy ranking against another language's 1.7B ranking.
-German, Spanish, French and Italian, which the K = 8 list trains together, predict each other at 0.78, about as well as each predicts itself (0.79).
-English ranks the other languages at 0.45, so English is a poor proxy for multilingual decisions.
--->
-
----
-layout: figure
-title: "RQ2: Agreement"
-subtitle: "Languages trained together predict each other, English does not"
----
-
-::figure::
-<Interactive viz="ltCross" panel="map" :zoom="0.85" />
-
-<!--
-Live: Hover the German–Spanish–French–Italian block (blue), then the English row (red): English is a poor proxy for the other languages.
--->
 
 ---
 layout: default
@@ -900,39 +744,17 @@ subtitle: The proxy statistics we test as surrogates of DA
 </div>
 
 <!--
-A surrogate is a statistic of a benchmark task computed at the proxy size alone, without the reference.
-The noise window is the five checkpoints at 80, 85, 90, 95 and 100% of the run. Its linear trend is removed first, because scores still rise during the learning-rate decay.
-Scores are oriented so that higher is better, so BPB and bBPB enter with a flipped sign.
-Heineman et al. (2025) use the relative dispersion over the relative checkpoint noise. We test 22 signals and six noises.
--->
-
----
-layout: figure
-image: /paper/rq3.png
-fit: contain
-height: 45vh
-title: "RQ3: Anticipation"
-subtitle: "Figure 4: how well each surrogate predicts DA at each proxy size"
----
-
-<!--
-DA looks back: it needs the reference. A surrogate is a statistic computed from the proxy runs alone.
-The figure gives Spearman's ρ between each surrogate and DA-size on all pairs, over the tasks above chance and their bBPB, at each proxy size.
-No surrogate predicts DA consistently.
-Early-checkpoint agreement (the 10% checkpoint against the final one) reaches ρ = 0.54 to 0.62, the relative-standard-deviation SNR 0.53 to 0.60, and the scaling-fit R² 0.45 to 0.49 from 350M on.
-Signal alone (−0.16 to 0.00) and the margin above chance (−0.03 to 0.09) carry no information.
-The noise definition matters. With k-fold benchmark noise instead of checkpoint noise, the pooled correlation of the relative-standard-deviation SNR drops from ρ = 0.75 to 0.21.
-The signal is already moderate at 90M and does not grow with size.
+A surrogate is computed from the proxy runs alone, without the reference. These are the definitions behind Figure 4.
 -->
 
 ---
 layout: default
 title: "RQ3: Anticipation"
-subtitle: "Figure 4: How well each surrogate predicts DA at each proxy size, with its findings"
+subtitle: "How well each surrogate predicts DA"
 ---
 
 <div class="fig-side">
-<div class="fig-side-img"><img src="/paper/rq3.png"></div>
+<div class="fig-side-img"><img src="/paper/rq3.png" style="max-height: 45vh; width: auto; max-width: 100%; margin: 0 auto"></div>
 <ul>
 <li>Early-checkpoint ranking agreement (ρ = 0.54 to 0.62) and the relative-standard-deviation SNR (ρ = 0.53 to 0.60) show the strongest overall associations.</li>
 <li>They are followed by scaling-fit R² (ρ = 0.45 to 0.49).</li>
@@ -942,98 +764,27 @@ subtitle: "Figure 4: How well each surrogate predicts DA at each proxy size, wit
 </div>
 
 <!--
-The findings version of the previous slide: the bullets are the paper's sentences, as close to its wording as possible.
+Same figure as the previous slide. The bullets are the paper's sentences.
 -->
 
----
-layout: figure
-title: "RQ3: Anticipation"
-subtitle: "Figure 4: Early-checkpoint agreement and the relative-standard-deviation SNR predict DA best"
----
 
-::figure::
-<Interactive viz="paperRq3" :zoom="0.85" />
 
-<!--
-Live: Hover the top two rows at 175M (0.62) and 350M (0.60), then the bottom two rows, near zero.
--->
-
----
-layout: figure
-title: "RQ3: Anticipation"
-subtitle: The relative-spread SNR definitions track DA best, as a group
----
-
-::figure::
-<div class="scroll-fig"><img src="/paper/app_rq04_surrogates.png"></div>
-
-<!--
-For each of the 22 SNR definitions, the mean over languages of the Pearson r between log10 SNR and DA (blue for DA-size, orange for DA-ckpt).
-The relative-spread definitions (rel_std, rel_mpd, rel_dispersion and others) lead, but no single definition is best everywhere.
-A seed holdout keeps the overall ranking.
--->
-
----
-layout: figure
-title: "RQ3: Anticipation"
-subtitle: "The relative-spread SNR definitions track DA best, as a group"
----
-
-::figure::
-<Interactive viz="surrogatesVariants" :zoom="0.85" />
-
-<!--
-Live: The relative-spread definitions (rel_std, rel_mpd, rel_dispersion) lead as a group. The depth ones (tukey, projection) fall below zero.
--->
-
----
-layout: figure
-image: /paper/app_rq04_surrogates_by_scoring.png
-fit: contain
-height: 37vh
-title: "RQ3: Anticipation"
-subtitle: Figure 4 split by scoring into accuracy, bBPB and per-language BPB
----
-
-<!--
-The bBPB versions carry most of the pooled correlation and the lead of early-checkpoint agreement (ρ = 0.57 to 0.68 on bBPB).
-On accuracy alone, the relative-standard-deviation SNR leads at 90M, 175M and 600M (ρ = 0.33 to 0.39).
-On per-language BPB at 600M, the SNR definitions, signal alone and the scaling-fit R² all turn negative (ρ = −0.35 to −0.60).
-This is what a surrogate cannot see. BPB scales almost perfectly (R² = 1.00), yet its DA-size at 600M is 0.74, because the sign of the gap at the reference is not in the proxy runs.
--->
 
 ---
 layout: default
 title: "RQ3: Anticipation"
-subtitle: "Figure 4 split by scoring into accuracy, bBPB and per-language BPB, with its findings"
+subtitle: "Surrogate correlatation split by scoring into accuracy, bBPB and per-language BPB"
 ---
 
 <div class="fig-below">
 <div class="fig-below-img"><img src="/paper/app_rq04_surrogates_by_scoring.png"></div>
-<ul>
-<li>Split by scoring, bBPB raises both the level of the correlations in Figure 4 and the lead of early-checkpoint agreement.</li>
-<li>On bBPB, early-checkpoint agreement reaches ρ = 0.57 to 0.68 and the relative-standard-deviation SNR 0.46 to 0.58.</li>
-<li>On accuracy, they reach 0.28 to 0.39 and 0.33 to 0.40.</li>
-<li>On per-language BPB, five of the six statistics turn negative at 600M.</li>
-</ul>
+Split by scoring, bBPB raises both the level of the correlations in Figure 4 and the lead of early-checkpoint agreement.
 </div>
 
 <!--
 Same figure as the previous slide. The bullets are the paper's sentences.
 -->
 
----
-layout: figure
-title: "RQ3: Anticipation"
-subtitle: "Split by scoring, the bBPB versions carry most of the correlation"
----
-
-::figure::
-<Interactive viz="surrogatesScoring" :zoom="0.85" />
-
-<!--
-Live: Switch to 'one scoring as a grid' and pick per-language BPB: The 600M column turns negative.
--->
 
 ---
 layout: default
@@ -1092,11 +843,8 @@ subtitle: Which evaluations are above chance for your proxy size, budget and mix
 <Interactive viz="lookup" :zoom="0.85" />
 
 <!--
-The developer gives the proxy size, the token budget of one run and the share of each language in the mixture. The budget defaults to 100 tokens per parameter.
-The tokens each language receives are its share times the budget.
-For each evaluation and language, the table gives the fewest tokens of that language from which the evaluation stays above chance in our runs of the same size. A check mark also says at what point of the run the evaluation becomes usable.
-This rule is stricter than the paper's thresholds table: it asks every later checkpoint to stay above chance.
-BPB has no chance level and is usable at every size.
+Live: Proxy 350M, mixture scheme A, K = 8. Then add a language with a 1% share: Its column turns to crosses. Switch 'usable only' to keep only what you can measure.
+This table uses a stricter rule than Table 7: every later checkpoint must stay above chance.
 -->
 
 ---
@@ -1111,19 +859,6 @@ subtitle: Which evaluations rank the design variants as the 1.7B reference does
 <!--
 A benchmark gets 'use' when it is above chance at that size and its decision accuracy is at least 0.66, the paper's threshold.
 Live: German at 350M, then switch the language to Hungarian or Hindi, then the decision to 'Can I decide before the run ends?'.
--->
-
----
-layout: figure
-image: /recommender_example.png
-fit: contain
-height: 50vh
-title: The recommender
-subtitle: "Example: German, a 350M proxy, will the one-axis ranking hold at 1.7B?"
----
-
-<!--
-8 of 40 measurements pass. Per-language BPB is the most reliable (0.82). Global-MMLU in its letter format is above chance in only 8% of the runs. Read it as a prior and confirm it on your own runs.
 -->
 
 ---
