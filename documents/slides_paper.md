@@ -35,7 +35,7 @@ image: /motivation.gif
 fit: contain
 height: 46vh
 title: Motivation
-subtitle: "Every pretraining run starts with many design decisions"
+subtitle: "Pretraining requires many design decisions"
 ---
 
 <!--
@@ -46,54 +46,14 @@ Modern language model development relies on smaller proxy models and intermediat
 ---
 layout: default
 title: Motivation
-subtitle: "Decision reliability"
+subtitle: "Multiligual decision reliability"
 ---
-
-Development relies on small proxies to decide what the large model gets. The practice assumes that the small run decides like the large one.
-
-<div class="decision">
-<div class="decision-col"><div class="decision-head">Proxy, 350M</div><ol><li><b>Option A</b></li><li>Option B</li></ol></div>
-<div class="decision-mid">same choice?</div>
-<div class="decision-col"><div class="decision-head">Reference, 1.7B</div><ol><li><b>Option A</b></li><li>Option B</li></ol></div>
-</div>
-
-<div class="decision-def">
 
 **Decision reliability**: Whether decisions at small scale would be the same as those taken for models of the reference scale.
 
-</div>
-
-<!--
-Every large run is the result of many such decisions. Only the winning option is ever trained at full scale.
-This practice rests on the assumption that measured performance of smaller training runs is predictive of the performance of larger training runs.
-The predictive property of an evaluation configuration (a benchmark task, an answer format and a scoring rule) is its decision reliability.
--->
-
-
----
-layout: figure
-image: /snr_paper_figure_2.png
-fit: contain
-height: 46vh
-title: Motivation
-subtitle: "In English, a benchmark's signal-to-noise ratio predicts its decision accuracy (Heineman et al., 2025)"
----
-
-<!--
-Heineman et al. (2025, AllenAI) define a benchmark's signal as how well it separates models and its noise as how much its score moves across the last checkpoints of a run.
-Across their English benchmarks, SNR correlates with decision accuracy at R = 0.791, while signal or noise alone does not.
-Their models are English and their benchmarks are already measurable at small scale. We ask whether this holds when the models and the benchmarks cover many languages.
--->
-
----
-layout: default
-title: Motivation
-subtitle: "These findings come from English, and multilingual pretraining adds new factors"
----
-
 <div class="summary">
 
-**Why English findings may not transfer.**
+Why English findings may not transfer:
 
 - Languages vary in training mixture allocation, tokenization cost, and scaling behaviour.
 - Cross-lingual transfer and interference couple decisions across languages: Adding data for one language can help or hurt others depending on model capacity and language similarity.
@@ -121,43 +81,6 @@ People choose expensive pretraining options from evaluations of small or partial
 <!--
 -->
 
----
-layout: default
-title: Motivation
-subtitle: "What we find: Small multilingual runs often cannot make the decision"
----
-
-<div class="findings-grid">
-<div class="finding"><b>34%</b><span>of the 938 analysed tasks: No model size up to 1.7B is above chance</span></div>
-<div class="finding"><b>0.51 to 0.56</b><span>of variant pairs ordered like the 1.7B reference on accuracy, close to pairwise chance</span></div>
-<div class="finding"><b>0.74 to 0.94</b><span>of variant pairs ordered like the reference on per-language BPB</span></div>
-<div class="finding"><b>No statistic</b><span>computed from the proxies predicts this agreement consistently</span></div>
-</div>
-
-<div class="decision-def">
-
-The per-language training tokens seen, the expected answer format and the scoring strategy impact decision reliability more than changes to proxy model size across the scales we test.
-
-</div>
-
-
----
-layout: default
-title: Motivation
-subtitle: Our contributions
----
-
-<div class="summary">
-
-- **An open controlled multilingual scaling ladder**: 218 models from 90M to 3B, with evaluation measurements.
-- **A guide to evaluation configuration for multilingual ablations**: For each benchmark, the per-language training-token thresholds at which training configurations pass the above-chance filter, and the counts at which we observe decision reliability.
-- **An analysis of general trends in decision reliability** to inform multilingual ablation design, including recommendations on task filtering, reformatting, and scoring.
-
-</div>
-
-<!--
-The guide is on the project site, scaling-reliability.netlify.app.
--->
 
 ---
 layout: agenda
@@ -574,89 +497,13 @@ title: "RQ2: Agreement"
 subtitle: Sensitivity analysis
 ---
 
-Near-tied reference scores raise DA but leave the trends unchanged.
+Near-tied scores raise DA but leave the trends unchanged.
 
 <!--
 The DA-size curves move up and stay parallel. DA-ckpt moves up and still rises with training.
 -->
 
----
-layout: figure
-image: /tables/table10_da_tolerance.png
-fit: contain
-height: 36vh
-title: "RQ2: Agreement"
-subtitle: "Table: sensitivity of DA to the reference-gap tolerance ε"
----
 
-<!--
-Within tolerance counts the pairs whose absolute gap at the reference is at most ε. Only reversed pairs are reclassified as agreements. At ε = 0.5 points, 755 reversals become ties, 1,099 at 1 point and 1,308 at 2 points.
--->
-
----
-layout: figure
-image: /paper/da_categories.png
-fit: contain
-height: 43vh
-title: "RQ2: Agreement"
-subtitle: Larger and later proxies miss fewer of the effects that persist at the reference
----
-
-<!--
-Each pair falls in one of four categories at ε = 0.5 points: tie at both points, a difference that disappears, a difference that appears only at the reference, or a difference at both.
-With size and training, the effects that appear only at the reference become rarer and the differences at both points more common.
-The exact ranking stays hard to predict, but whether an intervention matters becomes clearer.
--->
-
----
-layout: figure
-image: /paper/app_rq02_bbpb.png
-fit: contain
-height: 46vh
-title: "RQ2: Agreement"
-subtitle: Figure 3 split by scoring, accuracy on top and bBPB below
----
-
-<!--
-On accuracy, DA-size grows with the proxy, from 0.56 at 90M to 0.69 at 1B on the reliable tasks.
-On bBPB it stays at 0.60 to 0.65, so much of the reference ranking is already visible at the smallest proxy.
-bBPB also starts DA-ckpt from a higher early value, which suggests a smoother likelihood signal.
--->
-
----
-layout: figure
-image: /paper/app_rq02_bbpb_acc_gate.png
-fit: contain
-height: 40vh
-title: "RQ2: Agreement"
-subtitle: Where accuracy is at chance, bBPB still ranks the variants, and BPB ranks them best
----
-
-<!--
-On the tasks at chance at the proxy, bBPB ranks the variants as the 1.7B bBPB does at 0.60 to 0.63, against 0.46 to 0.50 for accuracy on the same tasks.
-The macro average of per-language BPB on the same pairs reaches 0.95 to 0.98.
-Against the 1.7B accuracy, the proxy's bBPB agrees more often than its accuracy on 57 to 71% of the tasks, by 0.10 at 90M down to 0.03 at 1B.
--->
-
----
-layout: default
-title: "RQ2: Agreement"
-subtitle: "Where accuracy is at chance, bBPB still ranks the variants, and BPB ranks them best, with its findings"
----
-
-<div class="fig-below">
-<div class="fig-below-img"><img src="/paper/app_rq02_bbpb_acc_gate.png"></div>
-<ul>
-<li>Where accuracy is at chance at the proxy, bBPB still ranks the pairs like the 1.7B bBPB at 0.60 to 0.63.</li>
-<li>That is above accuracy on the same tasks (0.46 to 0.50) but far below BPB.</li>
-<li>Against the 1.7B accuracy, the proxy's bBPB agrees more often than its accuracy, by +0.10 at 90M down to +0.03 at 1B.</li>
-<li>bBPB is the better proxy on 57 to 71% of these tasks.</li>
-</ul>
-</div>
-
-<!--
-The findings version of the previous slide: the bullets are the paper's sentences, as close to its wording as possible.
--->
 
 ---
 layout: figure
@@ -664,34 +511,14 @@ image: /paper/rq2_3b_compare.png
 fit: contain
 height: 46vh
 title: "RQ2: Agreement"
-subtitle: Figure 3 against the 3B reference on top and the 1.7B reference below
+subtitle: Agreement with 3B as reference
 ---
 
 <!--
-The same six configurations, the same nine single-axis pairs and 553 tasks reliable under both references.
-Only the language-count axis has three or more pairs. DA-ckpt does not depend on the reference.
-Against 3B, even the 1.7B models reach only about 0.51 on accuracy and 0.95 on BPB.
+Even at 1.7B, benchmark accuracy shows low agreement with the 3B reference, with DA of 0.51 to 0.52.
 -->
 
----
-layout: default
-title: "RQ2: Agreement"
-subtitle: "Figure 3 against the 3B reference on top and the 1.7B reference below, with its findings"
----
 
-<div class="fig-side">
-<ul>
-<li>At 3B more tasks pass the above-chance threshold but ranking agreement does not improve.</li>
-<li>The number of tasks above chance rises from 612 to 778 of 933 (+27%).</li>
-<li>DA-size against 3B is 0.49 to 0.54 for benchmark accuracy and 0.78 to 0.91 for per-language BPB.</li>
-<li>The 1.7B models themselves reach only 0.51 on accuracy and 0.95 on BPB.</li>
-</ul>
-<div class="fig-side-img"><img src="/paper/rq2_3b_compare.png"></div>
-</div>
-
-<!--
-Same figure as the previous slide. The bullets are the paper's sentences.
--->
 
 
 ---
