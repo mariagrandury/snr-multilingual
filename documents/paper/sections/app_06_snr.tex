@@ -1,69 +1,124 @@
-\clearpage
+% \clearpage
+% \clearpage
+% \raggedbottom
 
-\section{Signal and Noise}
+
+\section{Anticipation Analyses}
+\label{app:anticipation}
+
+This appendix defines the surrogates of decision accuracy (\S\ref{app:methodology-snr}) and analyses of \S\ref{sec:rq3}: which SNR definition tracks decision accuracy best (\S\ref{app:rq04_surrogates}). %, how the surrogates behave by scoring and on single-axis pairs, and whether SNR predicts decision accuracy on English-only models (\S\ref{app:snr-monolingual}).
+
+
+
+\begin{figure}[t]
+\includegraphics[width=\columnwidth]{figures/app_rq04_surrogates.png}
+\caption{\textbf{The relative-spread SNR definitions track decision accuracy best, as a block.} For each of the 22 SNR definitions, the mean over languages of the Pearson $r$ between log$_{10}$ SNR and decision accuracy across the tasks of one language, for DA-size (blue) and DA-ckpt (orange). The definitions are ordered by their DA-size correlation.}
+\label{fig:app_rq04_surrogates}
+\end{figure}
+
+
+\subsection{Surrogates of Decision Accuracy}
 \label{app:methodology-snr}
+
+A \emph{surrogate} is a statistic of a benchmark task that is computed at the proxy size alone, without the reference, and is meant to indicate whether the proxy's ranking will agree with the reference (\S\ref{sec:rq3}). This appendix defines the surrogates of Figure~\ref{fig:rq3}.
+
+\paragraph{Notation.} A task is scored on the $V$ model variants of one proxy size. Variant $a$ has a final score $x_a$ and a \emph{noise window} $W_a$ of five checkpoints in the last 20\% of its run (80, 85, 90, 95 and 100\%), with mean $\bar{w}_a$ and population standard deviation $s_a$. Scores are oriented so that higher is better, so BPB and bBPB enter with a flipped sign.
+
+\subsection{Signal-to-Noise Ratio}
 
 The signal-to-noise ratio (SNR) summarizes a benchmark's reliability as the ratio between signal, how well a benchmark separates models of similar compute, and noise, the variability in scores across training checkpoints or stochastic runs.
 We define it as
-\begin{equation}
+$$
 \text{SNR} = \frac{\text{Signal}}{\text{Noise}}.
-\end{equation}
+$$
 A higher SNR means score differences across models are large relative to the benchmark's intrinsic variability. The framework is not tied to a particular signal or noise definition, so we evaluate several candidates and select the pair with the strongest empirical correlation to DA.
 
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figures/app_rq04_surrogates_by_scoring.png}
+\caption{\textbf{bBPB raises the level of the correlations in Figure~\ref{fig:rq3}, on accuracy alone the relative-standard-deviation SNR leads or ties.} Spearman $\rho$ between each surrogate and DA-size against 1.7B at each proxy size, on the benchmark tasks above chance scored by accuracy (left), their bBPB versions (middle) and per-language BPB (right). The number next to each marker is the number of tasks. The discrepancy and the margin above chance exist for accuracy only, the scaling-fit $R^2$ needs three sizes and starts at 350M.}
+\label{fig:app_rq04_surrogates_by_scoring}
+\end{figure*}
 
-\subsection{Signal candidates.}
+
+
+\subsubsection{Signal candidates}
 \label{app:measuring-signal}
+% Given the final checkpoints of training runs at similar compute $C_\text{final}$, we consider five candidate signal definitions to capture a different notion of how spread out model scores are.
 
-Given the final checkpoints of training runs at similar compute $C_\text{final}$, we consider five candidate signal definitions to capture a different notion of how spread out model scores are.
+%Variance is the average squared distance from the mean. Mean distance is the average pairwise distance between points. Relative standard deviation is the standard deviation divided by the mean. Star discrepancy is the largest difference between any point and the uniform distribution. Dispersion is the largest pairwise distance.
 
-Variance is the average squared distance from the mean. Mean distance is the average pairwise distance between points. Relative standard deviation is the standard deviation divided by the mean. Star discrepancy is the largest difference between any point and the uniform distribution. Dispersion is the largest pairwise distance,
-\begin{equation}
-\text{Dispersion}(C_\text{final}) = \max_{i \neq j} \|c_i - c_j\|.
-\end{equation}
+Figure~\ref{fig:rq3} uses three candidate signal definitions to capture a different notion of how spread out model scores are. The \textbf{relative standard deviation} is the population standard deviation of the final scores relative to their mean,
+$$S_{\mathrm{rel}} = \frac{1}{\bar{x}}\sqrt{\frac{1}{V}\sum_{a=1}^{V}\left(x_a-\bar{x}\right)^2}.$$
+The \textbf{distance standard deviation} (\texttt{dist\_std}) is the population standard deviation of the $P = V(V-1)/2$ pairwise distances $d_{ab} = |x_a - x_b|$, $a<b$, with mean $\bar{d}$:
+$$S_{\mathrm{dist}} = \sqrt{\frac{1}{P}\sum_{a<b}\left(d_{ab}-\bar{d}\right)^2}.$$
+The \textbf{discrepancy} is the centred $L_2$ discrepancy of the final scores read as values in $[0,1]$, which measures how far they are from evenly spread. In the squared form computed by SciPy's \texttt{qmc.discrepancy}, with $u_a = |x_a - \tfrac{1}{2}|$,
 
-\begin{itemize}[leftmargin=15pt,noitemsep,topsep=0pt]
-    \item \textbf{Variance} measures average squared distance from the mean: $\text{Var}(C_\text{final}) = \frac{1}{n} \sum_{i=1}^{n} \|c_i - \bar{c}\|^2$
-    \item \textbf{Mean distance} measures average pairwise distance between points: $\text{Mean Dist}(C_\text{final}) = \frac{2}{n(n-1)} \sum_{i < j} \|c_i - c_j\|$
-    \item \textbf{Relative standard deviation}, or the coefficient of variation, measures the standard deviation divided by the mean: $\text{Rel. Std.}(C_\text{final}) = \frac{\sqrt{\text{Var}(C_\text{final})}}{\text{Mean}(C_\text{final})}$
-    \item \textbf{Star Discrepancy} measures the largest difference between any point and the uniform distribution: $\text{Discrepancy}(C_\text{final}) = \sup_{t \in [0,1]} \left| \frac{1}{n} \sum_{i=1}^n \mathbf{1}\{c_i \leq t\} - t \right|$. 
-    \item \textbf{Dispersion} measures the largest difference between any two points, or the largest unfilled space in the range of performance: $\text{Dispersion}(C_\text{final}) = \max_{i \neq j} \|c_i - c_j\|$. 
-\end{itemize}
+% $$S_{\mathrm{CD}} = \frac{13}{12} - \frac{2}{V}\sum_{a}\Big(1 + \frac{u_a}{2} - \frac{u_a^2}{2}\Big) + \frac{1}{V^2}\sum_{a,b}\Big(1 + \frac{u_a}{2} + \frac{u_b}{2} - \frac{|x_a-x_b|}{2}\Big).$$
 
+% \begin{equation*}
+% \begin{aligned}
+% S_{\mathrm{CD}} ={}&
+% \frac{13}{12}
+% - \frac{2}{V}\sum_a
+% \left(1 + \frac{u_a}{2} - \frac{u_a^2}{2}\right) \\
+% &+ \frac{1}{V^2}\sum_{a,b}
+% \left(1 + \frac{u_a}{2} + \frac{u_b}{2}
+% - \frac{|x_a-x_b|}{2}\right).
+% \end{aligned}
+% \end{equation*}
 
-\subsection{Noise candidates.}
+It is defined for accuracy only. The \emph{signal alone} in Figure~\ref{fig:rq3} is $S_{\mathrm{rel}}$.
+
+\subsubsection{Noise candidates}
 \label{app:measuring-noise}
-
-We consider four sources of noise that the framework can in principle account for.
 
 %\begin{itemize}[leftmargin=15pt,noitemsep,topsep=0pt]
 
-\textbf{Seed noise} is the standard deviation of the final checkpoint across training runs with different random seeds.
+\paragraph{Seed noise.} Standard deviation of the final checkpoint across training runs with different random seeds.
 %\textbf{Seed noise.} To measure the noise{} introduced from changing the random seed initialization between training runs, we can compute the standard deviation of the final checkpoint from multiple training runs with different random seeds. To estimate seed noise{}, we train $M$ models using the same configuration, and average the scores over the final $n$ checkpoints of $T$ total training checkpoints to smooth the checkpoint-to-checkpoint noise{}, then compute the standard deviation:
-\begin{equation}
- \text{Seed noise}(M) = \sigma(M),\quad M_i = \textstyle\frac{1}{n} \sum_{j=T-n+1}^{T} U(t_j)
-\end{equation}
+$$
+\begin{aligned}
+ \text{Seed noise}(M) = \sigma(M), \\ 
+ \quad M_i = \textstyle\frac{1}{n} \sum_{j=T-n+1}^{T} U(t_j)
+\end{aligned}
+$$
 
-\textbf{Data order} noise is the equivalent across runs that vary the order of training documents. 
+%\paragraph{Data order.} noise is the equivalent across runs that vary the order of training documents. 
 %\textbf{Data Order noise{}.} This is noise{} introduced from changing the order of sampled documents from the training data. We estimate the data order noise{} using the same method as seed noise{}.
 
-\textbf{Total variation} is the average change in metric score across training checkpoints minus an improvement term.
+\paragraph{Total variation.} Average change in metric score across training checkpoints minus an improvement term.
 %\textbf{Total Variation.} To measure the checkpoint-to-checkpoint noise{} throughout an entire training run, we measure the total variation of the intermediate training checkpoints on the downstream benchmark. We measure total variation as the average change in metric score across $T$ training checkpoints minus an improvement term:
 \label{app:total-variation}
-\begin{equation}
-\text{Total Variation} = \textstyle\frac{1}{T} \sum_{t=1}^{T} |U(t) - U(t-1)| - \frac{1}{T}(U(T) - U(0))
-\end{equation}
+$$
+\begin{aligned}
+\text{Total Variation} = \\ \textstyle\frac{1}{T} \sum_{t=1}^{T} |U(t) - U(t-1)| - \frac{1}{T}(U(T) - U(0))
+\end{aligned}
+$$
 
-\textbf{Checkpoint-to-checkpoint noise} is proposed by \citet{heineman_signal_2025} as a proxy when the first three are too expensive to estimate at large scale and depends only on the final $n$ training checkpoints:
-\begin{equation}
+
+\paragraph{Checkpoint-to-checkpoint noise.} Proposed by \citet{heineman_signal_2025} as a proxy when the first three are too expensive to estimate at large scale and depends only on the final $n$ training checkpoints:
+$$
 \text{Checkpoint noise} = \sigma\big(\{U(t_j)\}_{j=T-k+1}^{T}\big).
-\end{equation}
+$$
 On our ladder both checkpoint noise, over the last five evaluated checkpoints of each run, and seed noise, over the cells trained with three seeds, are measurable, and \S\ref{sec:rq3} reports every intervention's effect against the seed noise.
 
-\textbf{Benchmark noise} is the average relative standard deviation of scores across $k = 5$ disjoint folds of the evaluation set:
-\begin{equation}
+\paragraph{Benchmark noise.} Average relative standard deviation of scores across $k = 5$ disjoint folds of the evaluation set:
+$$
 \text{Noise}(M) = \frac{1}{|M|} \sum_{m \in M} \frac{\sqrt{\tfrac{1}{k}\sum_{i=1}^{k}(m_i - \bar{m})^2}}{\bar{m}}
-\end{equation}
+$$
 where $m_1, \dots, m_k$ are the per-fold scores of model $m$. 
 The fold scores are obtained by partitioning the stored per-question outputs of a single evaluation run, so no inference is repeated and no intermediate checkpoints are needed.
 
+
+\subsection{Other Surrogates}
+\label{app:sur-other}
+
+\paragraph{Scaling-fit $R^2$.} The median $R^2$ of the log-linear fits of a task's final score against $\log_{10} N$ (Appendix~\ref{app:rq01_scaling_predictability}), using only the sizes up to the proxy. A fit needs three sizes, so this surrogate exists from 350M.
+
+\paragraph{Margin above chance.} The task's mean score at the proxy size minus its chance level $c_b$ (Appendix~\ref{app:rq00_chance_threshold}),
+$$M = \bar{x} - c_b.$$
+It is defined for accuracy only.
+
+\paragraph{Early-checkpoint agreement.} The DA-ckpt of the proxy's checkpoint at 10\% of its run against its own final checkpoint, $\mathrm{DA}(N, 0.1)$ in the within-model training setting (Table~\ref{tab:ra_defs}).
