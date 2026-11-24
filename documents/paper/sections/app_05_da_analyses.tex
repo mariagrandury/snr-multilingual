@@ -35,7 +35,7 @@ We measure DA-size, the share of design pairs that a proxy's final checkpoint (9
 \begin{figure*}[p]
 \centering
 \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figures/app_rq02_bbpb.png}
-\caption{\textbf{On accuracy a larger proxy decides more like the 1.7B reference, while on bBPB it does not.} Figure~\ref{fig:rq2} split by scoring, on the same single-axis pairs and task selection: accuracy, including the RF and LLM-RF versions (top), and bBPB, ranked against its own value at the reference (bottom). Left: DA-size, all pairs (black) and one line per design axis. Middle: DA-ckpt. Right: DA-goal. A hollow marker is 1 by construction (a ranking compared with itself).}
+\caption{\textbf{On accuracy a larger proxy decides more like the 1.7B reference, while on bBPB it does not.} Figure~\ref{fig:rq2} split by scoring, on the same single-axis pairs and task selection: accuracy, including the RF and LLM-RF versions (top), and bBPB, ranked against its own value at the reference (bottom). Left: DA-size, all pairs (black) and one line per design axis. Middle: DA-ckpt. Right: DA-target. A hollow marker is 1 by construction (a ranking compared with itself).}
 \label{fig:app_rq02_bbpb}
 \end{figure*}
 
@@ -44,14 +44,14 @@ We measure DA-size, the share of design pairs that a proxy's final checkpoint (9
 \subsection{Decision Accuracy Against the Training Tokens of the Language}
 \label{app:rq02_da_vs_train_tokens}
 
-We measure the DA-goal of per-language BPB, the share of design pairs that a checkpoint orders like the final 1.7B checkpoint, against the tokens of that language the checkpoint has seen. We use every data build at seed 1904: the proxies 90M--1B at each evaluated tenth of their run. Each of the 50 trained languages gives one task, its BPB, and its pairs are the pairs of configurations that train it, with at least three pairs per language. Each value is the mean over languages at one size and checkpoint.
+We measure the DA-target of per-language BPB, the share of design pairs that a checkpoint orders like the final 1.7B checkpoint, against the tokens of that language the checkpoint has seen. We use every data build at seed 1904: the proxies 90M--1B at each evaluated tenth of their run. Each of the 50 trained languages gives one task, its BPB, and its pairs are the pairs of configurations that train it, with at least three pairs per language. Each value is the mean over languages at one size and checkpoint.
 
 %\paragraph{The 600M outlier comes from two design axes at one seed.} We attribute the disagreements of the 600M BPB with the 1.7B BPB to design axes, counting the (design pair, trained language) comparisons whose sign differs at the two sizes. On single-axis pairs, 95\% of the 600M depth comparisons and 83\% of the activation comparisons flip, against 4--27\% and 4--13\% at the other proxy sizes. The 600M depth pairs are also the only pairs that are not size-matched: the 600M shallow model has 3.7\% more non-embedding parameters than the deep one. On multi-axis pairs with the depth held fixed, 9--15\% of the comparisons flip at every proxy size, 14\% at 600M, so the 600M proxy is no outlier on these decisions. The depth flips also depend on the seed. With the deep 600M model at its two other seeds, the $K=50$ depth comparisons flip in 43 and 15 of 50 languages, against 50 of 50 at seed 1904.
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/app_rq02_da_goal_multi_axes_bpb.png}
-\caption{\textbf{Mean DA-goal over the BPB of the 50 trained languages against the tokens of the language seen by the checkpoint.}. One line per proxy size and one marker per evaluated tenth, bars give the standard error over languages and the dotted line marks 0.75.}
+\caption{\textbf{Mean DA-target over the BPB of the 50 trained languages against the tokens of the language seen by the checkpoint.} One line per proxy size and one marker per evaluated tenth, bars give the standard error over languages and the dotted line marks 0.75.}
 \label{fig:app_rq02_da_vs_train_tokens}
 \end{figure*}
 

@@ -50,12 +50,40 @@ The evaluated text comes from the shared validation set of Appendix~\ref{app:dat
 \label{app:evaluation-protocol}
 
 \paragraph{Benchmark selection.} We considered \nbenchconsidered benchmarks, with \ntasksconsidered language tasks on the 50 trained languages.
-To try to increase the benchmark coverage of the low-resource languages, besides evaluating commonly used benchmarks such as ARC, HellaSwag or MMLU, we screened language-specific benchmarks like the Arabic Open LLM Leaderboard, FrenchBench, and IberoBench.
-To select which language-specific benchmarks to add before launching the evaluation of 12 checkpoints per model size, we evaluated the final checkpoints of the 600M, 1B, 1.7B, and 3B models, and discarded the \ntasksdiscarded tasks that stayed at chance at both 1B and 1.7B (Figure~\ref{fig:app_rq00_chance_shared}, Appendix~\ref{app:rq00_chance_threshold}). Table~\ref{tab:app_benchmarks_considered} details all the benchmarks considered, including information about the languages covered and the answer format of their tasks.
+To try to increase the benchmark coverage of the low-resource languages, besides evaluating commonly used benchmarks such as ARC \citep{clark_think_2018}, HellaSwag \citep{zellers_hellaswag_2019} or MMLU, we screened language-specific benchmarks like the Arabic Open LLM Leaderboard, FrenchBench, and IberoBench.
+To select which language-specific benchmarks to add before launching the evaluation of 12 checkpoints per model size, we evaluated the final checkpoints of the 600M, 1B, 1.7B, and 3B models, and discarded the \ntasksdiscarded tasks on which fewer than half of the trained seed-1904 runs were above chance at both 1B and 1.7B (the 600M and 3B verdicts did not enter the rule) (Figure~\ref{fig:app_rq00_chance_shared}, Appendix~\ref{app:rq00_chance_threshold}). Table~\ref{tab:app_benchmarks_considered} details all the benchmarks considered, including information about the languages covered and the answer format of their tasks.
 
 We evaluate \nbenchanalysed benchmarks for 50 languages, spanning reading comprehension, commonsense, factual knowledge, grammatical acceptability, and other capabilities (Table~\ref{tab:app_benchmarks_considered}).  
 % These include parallel multilingual items, native-language questions, machine translations, and automatically generated probes. 
-We selected \ntasksanalysed tasks from the total \ntasksconsidered we considered, removing tasks for which the final checkpoints of the 600M, 1B, 1.7B and 3B models did not achieve above-chance performance. 
+We selected \ntasksanalysed tasks from the total \ntasksconsidered we considered: besides the \ntasksdiscarded discarded tasks, we did not adopt 321 further tasks (the 292 screened all pass at 1B or 1.7B), by a per-benchmark choice of cost and redundancy (Table~\ref{tab:app_accounting}). 
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{@{}p{0.52\linewidth}rr@{}}
+\toprule
+Step and rule & Bench. & Tasks \\
+\midrule
+Considered (RF and LLM-RF counted separately) & 95 & 1,488 \\
+\quad Discarded: at chance at 1B and at 1.7B & & 229 \\
+\quad Screened, not adopted (292 pass at 1B or 1.7B, 29 not yet screened) & 43 & 321 \\
+Analysed, evaluated at all checkpoints & 52 & 938 \\
+\quad With a chance level (LAMBADA excluded) & & 933 \\
+\quad Above chance at every size, 90M--1.7B & & 356 \\
+\quad Above chance at no size, 90M--1.7B & & 315 \\
+\midrule
+Above chance at 90M / 175M / 350M & & 377 / 409 / 448 \\
+Above chance at 600M / 1B / 1.7B & & 498 / 554 / 595 \\
+\midrule
+Figure~\ref{fig:rq1}: accuracy and BPB tasks with $\ge$2 fits per dimension & & 419 \\
+Figure~\ref{fig:rq2}a: accuracy and bBPB, median DA $\ge 0.66$, 90M--1B & & 705--734 \\
+Figure~\ref{fig:rq3}: accuracy above chance at proxy and 1.7B, plus 906 bBPB, 90M--1B & & 1,274--1,461 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{From the considered benchmarks to the population of each figure.} The 52 analysed registry entries are 20 multilingual and 20 single-language benchmarks plus 12 reformulated variants; Table~\ref{tab:app_benchmarks_considered} folds the variants into their original row.}
+\label{tab:app_accounting}
+\end{table}
+
 % These tasks were selected after evaluating a total of \ntasksconsidered on the final checkpoints of the 600M, 1B, 1.7B and 3B models  (Table~\ref{tab:screened-benchmarks}, Table~\ref{tab:discarded-benchmarks}, Table~\ref{tab:app_rq00_pass_counts_considered}).
 
 

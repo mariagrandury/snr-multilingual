@@ -7,7 +7,7 @@
 
 We compute 22 SNR definitions: each divides a spread of the final scores of the design variants at a size by the checkpoint noise of the last 20\% of the runs, relative to the mean score of that window. For each definition and language, we correlate log$_{10}$ SNR with decision accuracy (Pearson $r$) across the tasks of that language, over every pair of configurations (multi-axis) and pooling the proxy sizes 90M--1B. The tasks are those above chance at the proxy (and, for DA-size, at 1.7B), plus bBPB and per-language BPB, which have no chance level. We average the correlation over the languages with at least three tasks, for DA-size and for DA-ckpt (the nine earlier tenths of a proxy's run against its own final checkpoint).
 
-\paragraph{The relative-spread group is the one that correlates better with decision accuracy.}(Figure~\ref{fig:app_rq04_surrogates}).
+\paragraph{The relative-spread group is the one that correlates better with decision accuracy} (Figure~\ref{fig:app_rq04_surrogates}).
 
 \paragraph{bBPB drives the level of the correlations.} Split by scoring, bBPB raises both the level of the correlations in Figure~\ref{fig:rq3} and the lead of early-checkpoint agreement: on bBPB, early-checkpoint agreement reaches $\rho = 0.57$--$0.68$ and the relative-standard-deviation SNR $0.46$--$0.58$, against $0.28$--$0.39$ and $0.33$--$0.40$ on accuracy (Figure~\ref{fig:app_rq04_surrogates_by_scoring}). On per-language BPB, five of the six statistics turn negative at 600M, the size whose BPB ranks the variants least like the reference. On single-axis pairs alone, all correlations are weaker, and the relative-standard-deviation SNR leads at every proxy size. %  (Figure~\ref{fig:app_rq04_surrogates_mono_axis}). % TODO?
 
@@ -24,6 +24,6 @@ We compute 22 SNR definitions: each divides a spread of the final scores of the 
 \begin{figure*}[p]
 \centering
 \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figures/rq2_3b_compare.png}
-\caption{\textbf{A 3B reference ranks the proxies no better than the 1.7B one.} Figure~\ref{fig:rq2} on the six configurations trained at 3B, against the 3B (top) and the 1.7B (bottom) final checkpoints. Both rows read the nine single-axis pairs of these configurations and the 553 tasks reliable under both references (394 bBPB), so they differ in the reference alone. \textbf{(a)} DA-size; only the number of languages has three or more pairs. \textbf{(b)} DA-ckpt, which does not depend on the reference. \textbf{(c)} DA-goal.}
+\caption{\textbf{A 3B reference ranks the proxies no better than the 1.7B one.} Figure~\ref{fig:rq2} on the six configurations trained at 3B, against the 3B (top) and the 1.7B (bottom) final checkpoints. Both rows read the nine single-axis pairs of these configurations and the 553 tasks reliable under both references (394 bBPB), so they differ in the reference alone. \textbf{(a)} DA-size; only the number of languages has three or more pairs. \textbf{(b)} DA-ckpt, which does not depend on the reference. \textbf{(c)} DA-target.}
 \label{fig:app_rq2_3b_compare}
 \end{figure*}

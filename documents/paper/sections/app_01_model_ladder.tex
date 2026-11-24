@@ -24,7 +24,7 @@
         \hline
         \(T\) & Sampling temperature & 1 or 3 \\
         \hline
-        \(S\) & Random seed & 1904 (default), 313, 64 \\
+        \(S\) & Random seed & 1904 (default); 64, 313 (175M, 600M); 28, 1797 (1B) \\
         \hline
         \(f\) & Training progress & 0.1, 0.2, \ldots, 1.0, plus 0.85 and 0.95 \\
         \bottomrule
@@ -84,13 +84,13 @@ shallow & 1.7B & 20 & 2,816 & 141 & 11,264 & 4.00 & 44/11 & 1,665.3 & 166.5 & 50
 \toprule
 Build & Data & $M$ & $T$ & Ladder & $K$ & Sizes & Runs & Repl. \\
 \midrule
-A & resource-ranked lists & A & 1 & deep & 1, 2, 8, 15, 30, 50 & 90M--1.7B and 3B at $K \in \{8, 15, 30\}$ & 57 & 18 \\
+A & resource-ranked lists & A & 1 & deep & 1, 2, 8, 15, 30, 50 & 90M--1.7B and 3B at $K \in \{8, 15, 30, 50\}$ & 58 & 18 \\
 A & resource-ranked lists & A & 1 & shallow & 1, 2, 8, 15, 30, 50 & 90M--1.7B & 36 & -- \\
 A & resource-ranked lists & A & 1 & deep + SwiGLU & 8, 15, 30 & 90M--1.7B & 18 & -- \\
 A & resource-ranked lists & A & 1 & deep + Muon & 8, 15, 30 & 90M--1.7B & 18 & -- \\
 AT3 & scheme-A lists, flattened & A & 3 & deep & 15, 30, 50 & 90M--1.7B & 18 & -- \\
 AT3 & scheme-A lists, flattened & A & 3 & shallow & 50 & 90M--1.7B & 6 & -- \\
-B & diversity-first lists & B & 1 & deep & 8, 15, 30 & 90M--1.7B and 3B at $K \in \{8, 15, 30\}$ & 23 & 2 \\
+B & diversity-first lists & B & 1 & deep & 8, 15, 30 & 90M--1.7B and 3B at $K \in \{8, 15\}$ & 22 & 2 \\
 B & diversity-first lists & B & 1 & shallow & 8, 15, 30 & 90M--1.7B & 18 & -- \\
 ZH & Chinese as second language & B & 1 & deep & 2 & 90M--1.7B & 6 & -- \\
 ES & Spanish as second language & C & 1 & deep & 2 & 90M--1.7B & 6 & -- \\
@@ -115,12 +115,12 @@ All models will be released under the Apache License 2.0.
 \subsection{Shared Configuration}
 \label{app:model-ladder}
 
-\paragraph{Parameter count.} All sizes are non-embedding parameters, that is, the transformer blocks alone, without the tied token embedding and output projection. This follows the ladder convention of \citet{bhagia_establishing_2025}, which matters because of the 131,072-token vocabulary. The tied embedding matrix alone has $d_{\mathrm{model}} \times V$ parameters, 101M at 90M and 302M at 1.7B, so counting it would substantially compress the spacing of the smallest models sizes.
+\paragraph{Parameter count.} All sizes are non-embedding parameters, that is, the transformer blocks alone, without the tied token embedding and output projection. This follows the ladder convention of \citet{bhagia_establishing_2025}, which matters because of the 131,072-token vocabulary. The tied embedding matrix alone has $d_{\mathrm{model}} \times V$ parameters, 101M at 90M and 302M at 1.7B, so counting it would substantially compress the spacing of the smallest model sizes.
 
 \paragraph{Training budget.}
 Each model receives a token budget proportional to its exact non-embedding parameter count $N$:
 $D(N) = 100N.$
-This corresponds to five times the $20N$ Chinchilla token-budget convention, %\citep{hoffmann_training_2022},
+This corresponds to five times the $20N$ Chinchilla token-budget convention \citep{hoffmann_empirical_2022},
 following the fixed-multiple ladder design of 
 %\citet{bhagia_establishing_2024} and 
 \citet{magnusson_datadecide_2025}. 
@@ -128,10 +128,10 @@ following the fixed-multiple ladder design of
 \paragraph{Training corpora.}
 The English data comes from DCLM-Edu \citep{allal_smollm2_2025}, filtered from DCLM \citep{li_datacomp-lm_2025}, and the data of the other languages from the quality-filtered FineWeb-2 collection \citep{penedo_fineweb2_2025,messmer_enhancing_2026}. % We tokenize all corpora with the Apertus tokenizer.
 
-\paragraph{Architecture.} All models are decoder-only transformers that follow the Apertus pretraining recipe \citep{apertus_apertus_2025}. We use grouped-query attention \citep{ainslie_gqa_2023} with four query heads per key-value head and a head dimension of 64. We use rotary position embeddings \citep{su_roformer_2023} with base 500,000 and Llama-3-style scaling factor 8, RMSNorm \citep{zhang_root_2019}, and QK-layernorm \citep{henry_query-key_2020,dehghani_scaling_2023}. The models have no bias terms and no dropout. Input and output embeddings are tied over the 131,072-token Apertus tokenizer.\footnote{\url{https://huggingface.co/swiss-ai/Apertus-70B-2509}} The sequence length is 4,096.
+\paragraph{Architecture.} All models are decoder-only transformers that follow the Apertus pretraining recipe \citep{apertus_apertus_2025}. We use grouped-query attention \citep{ainslie_gqa_2023} with four query heads per key-value head and a head dimension of 64. We use rotary position embeddings \citep{su_roformer_2023} with base 500,000 and Llama-3-style scaling factor 8 \citep{grattafiori_llama_2024}, RMSNorm \citep{zhang_root_2019}, and QK-layernorm \citep{henry_query-key_2020,dehghani_scaling_2023}. The models have no bias terms and no dropout. Input and output embeddings are tied over the 131,072-token Apertus tokenizer.\footnote{\url{https://huggingface.co/swiss-ai/Apertus-70B-2509}} The sequence length is 4,096.
 
 \paragraph{Learning rate.}
-We use a warmup-stable-decay learning-rate schedule \citep{hagele_scaling_2024}. The global batch size is 504 sequences at every size except 90M and 175M, which use 84 and 168.
+We use a warmup-stable-decay learning-rate schedule \citep{hu_minicpm_2024,hagele_scaling_2024}. The global batch size is 504 sequences at every size except 90M and 175M, which use 84 and 168.
 The peak learning rate follows the compute-based fit of \citet{bi_deepseek_2024} at the run's budget, with compute approximated as $6ND$, and the initialization standard deviation scales with the model width \citep{yang_tensor_2021,hu_minicpm_2024}.
 Table~\ref{tab:ladder} lists the hyperparameters of every size.
 
@@ -159,7 +159,7 @@ The shallow models roughly double the width-to-depth ratio (110--146 against 51-
 \paragraph{Optimizer ($O$).}
 The default optimizer is AdEMAMix \citep{pagliardini_ademamix_2024} ($\beta_1 = 0.9$, $\beta_2 = 0.999$, $\beta_3 = 0.9999$, $\alpha = 8$), with weight decay 0.1 and gradient clipping at 0.1. At $K \in \{8, 15, 30\}$ we also train the deep architecture with Muon \citep{jordan_muon_2024}, following the Moonlight recipe \citep{liu_muon_2025}. Muon updates the hidden weight matrices and rescales the orthogonalized update $U$ of an $m \times n$ matrix to
 $\tilde{U} = 0.2\sqrt{\max(m, n)}\;U,$
-so that its size matches that of AdamW and the same peak learning rate and weight decay apply. Embeddings, the output layer and norms keep AdamW.
+so that its size matches that of AdamW and the same peak learning rate and weight decay apply. Embeddings, the output layer and norms keep AdamW \citep{loshchilov_decoupled_2019}.
 
 \paragraph{Activation ($A$).}
 xIELU is the default activation function \citep{huang_xielu_2025}.

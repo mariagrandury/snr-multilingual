@@ -9,7 +9,7 @@ This appendix details the analyses of \S\ref{sec:rq1}: the above-chance threshol
 
 \paragraph{Definition.} For each language task $b_\ell$ and model size $N$, we test whether the observed accuracy is distinguishable from random guessing.
 For a task with $m_b$ answer options, chance accuracy is $1/m_b$. Where the option count varies across items, chance is the mean of $1/m$ over the items (0.2253 for TruthfulQA MC1). %TruthfulQA mc2 scores probability mass instead of a single pick, so its chance level is the mean share of true options (0.449).
-For every model of size $N$, we take its final-checkpoint accuracy $\hat{p}$ over the $n$ scored items of the task. We recover the number of correct answers as $\operatorname{round}(\hat{p}\,n)$ and compute the one-sided 95\% Wilson lower confidence bound on the proportion.
+For every model of size $N$, we take its final-checkpoint accuracy $\hat{p}$ over the $n$ scored items of the task. We recover the number of correct answers as $\operatorname{round}(\hat{p}\,n)$ and compute the one-sided 95\% Wilson lower confidence bound \citep{wilson_probable_1927} on the proportion.
 The model is above chance when
 
 \[
@@ -64,11 +64,11 @@ When the gold answers of a task are unbalanced, always picking the most frequent
 
 We test whether the letter-format benchmarks pass the above-chance threshold as published and after two reformulations of the same items.
 
-The programmatic reformulation (RF) drops the answer letters and scores each option as a continuation of the question. The model-based reformulation (LLM-RF) has \texttt{gemini-3.8-flash} \citep{google_deepmind_gemini_3_8_flash_2026} rewrite every item into a cloze statement whose options complete it, without revealing the correct option (Belebele and INCLUDE only).
+The programmatic reformulation (RF) drops the answer letters and scores each option as a continuation of the question, which is the cloze formulation that OLMES recommends for weaker models \citep{gu_olmes_2025}. The model-based reformulation (LLM-RF) has \texttt{gemini-3.8-flash} \citep{google_deepmind_gemini_3_8_flash_2026} rewrite every item into a cloze statement whose options complete it, without revealing the correct option (Belebele and INCLUDE only).
 
-Each reformulated task goes through the same threshold as its original, on the same seed-1904 runs from 90M to 1.7B. A McNemar test on the paired verdicts of an original and its reformulation, one pair per task, tests the difference at every size.
+Each reformulated task goes through the same threshold as its original, on the same seed-1904 runs from 90M to 1.7B. A McNemar test \citep{mcnemar_note_1947} on the paired verdicts of an original and its reformulation, one pair per task, tests the difference at every size.
 
-\paragraph{Dropping the letters moves whole benchmarks above chance.} At 1.7B, RF passes in 86 of 105 Belebele, 35 of 37 Global-MMLU and 31 of 43 INCLUDE languages, against 5, 1 and 3 for the originals (McNemar $p \le 5.8 \times 10^{-8}$). The difference is significant at every size for Belebele and Global-MMLU and from 175M for INCLUDE. 
+\paragraph{Dropping the letters moves whole benchmarks above chance.} At 1.7B, RF passes in 86 of 105 Belebele, 35 of 37 Global-MMLU and 31 of 43 INCLUDE tasks (one per language and script, including the untrained languages read on the build-A runs that are evaluated on every language), against 5, 1 and 3 for the originals (McNemar $p \le 5.8 \times 10^{-8}$). The difference is significant at every size for Belebele and Global-MMLU and from 175M for INCLUDE. 
 
 \paragraph{The LLM rewrite further improves results.} LLM-RF Belebele passes in every trained language at every size, and LLM-RF INCLUDE in 32 of 43 languages at 1.7B. The rewrite introduces no length cue: the correct option is the single longest in 22.2\% of the original items and 21.9\% of the rewritten ones, against 25\% by chance. Figure~\ref{fig:app_rq00_task_reformulation} gives the results per benchmark and size.
 
@@ -92,9 +92,9 @@ We measure the share of evaluations above chance, where an evaluation is one (ta
 
 An evaluation is above chance when it passes the threshold at that checkpoint, and it is placed at the number of tokens of the task's language that the checkpoint has seen: the language's share of the mixture times the token budget times the share of the run. Per benchmark, answer format and model size, we fit a logistic curve of the evaluations' verdict on the log of these tokens, using the non-English evaluations, and read the token counts at which it reaches 50\% and 90\% of the evaluations (Table~\ref{tab:app_rq0_thresholds}).
 
-\paragraph{For non-English tasks, the share above chance rises from 100M tokens of the language.} The share of evaluations above chance stays near 40\% up to 100M tokens of the language and rises with every decade after: 43\% at $10^{5}$ (82 evaluations), 42\% at 1M and 10M, 52\% at 100M, 62\% at 1B and 64\% at 10B (4,945 evaluations) (Figure~\ref{fig:app_rq00_chance_vs_train_tokens}.)
+\paragraph{For non-English tasks, the share above chance rises from 10M tokens of the language on.} The share of evaluations above chance stays near 40\% up to 10M tokens of the language and rises with every decade after: 43\% at $10^{5}$ (82 evaluations), 42\% at 1M and 10M, 52\% at 100M, 62\% at 1B and 64\% at 10B (4,945 evaluations) (Figure~\ref{fig:app_rq00_chance_vs_train_tokens}).
 
-\paragraph{Exposure to training data is necessary but not sufficient.} At 100M--1B tokens, 43\% of the 90M evaluations are above chance against 62\% of the 1.7B evaluations. Pooled over every language, the curve instead peaks at 100M--1B tokens (52\%) and falls to 41\% at 10B--100B, because the top bins are mostly English (80\% of the 25,217 evaluations). In the thresholds of Table~\ref{tab:app_rq0_thresholds}, ten of the 30 benchmark formats never reach 50\% of their evaluations above chance, among them the letter-format Belebele, Global-MMLU and INCLUDE, while their reformulations do. Where a benchmark reaches the threshold, a 1.7B model needs about ten times fewer tokens of the language than a 90M one: ARC (Okapi), for example, reaches 50\% at 3.3B tokens at 600M and at 320M tokens at 1.7B. Figure~\ref{fig:app_rq00_chance_vs_train_tokens} gives the curves of every benchmark.
+\paragraph{Exposure to training data is necessary but not sufficient.} At 100M--1B tokens, 43\% of the 90M evaluations are above chance against 62\% of the 1.7B evaluations. Pooled over every language, the curve instead peaks at 100M--1B tokens (52\%) and falls to 41\% at 10B--100B, because the top bins are mostly English (80\% of the 25,217 evaluations). Pooled over sizes, ten of the 30 benchmark formats (Table~\ref{tab:app_rq0_thresholds} shows the 28 with enough evaluations per size) never reach 50\% of their evaluations above chance, among them the letter-format Belebele, Global-MMLU and INCLUDE, while their reformulations do. For the INCLUDE variants, a 1.7B model reaches 50\% with eight to ten times fewer tokens of the language than a 90M one (RF 1.25B against 154M, LLM-RF 745M against 79M, INCLUDE v2 RF (OG) 884M against 92M), and ARC, XCOPA and XStoryCloze reach it only from 175M--600M on. The reduction is not general: for MMLU (Okapi) RF and MMMLU RF the 1.7B model needs more tokens of the language than the 90M one (16M against 1M, and 93M against 30M). Figure~\ref{fig:app_rq00_chance_vs_train_tokens} gives the curves of every benchmark.
 
 
 \begin{figure*}[p]
@@ -144,7 +144,7 @@ We quantify how good each fit is using the coefficient of determination ($R^2$) 
 %\subsubsection{Monolingual Comparison}
 \label{app:monolingual-comparison}
 
-\paragraph{The commonly used English benchmarks scale predictably}.
+\paragraph{The commonly used English benchmarks scale predictably.}
 To verify how the common English benchmarks behave without a multilingual mixture, we repeat the scaling predictability analysis on the monolingual English models ($K=1$). These were trained on three data mixtures: the default DCLM-Edu English, DCLM without the educational filter, and FineWeb.
 In all three, 17 of the 39 English accuracy tasks are predictable along both size and training. These include the benchmarks commonly used in model development: ARC (easy and challenge), HellaSwag and OpenBookQA, together with the cloze forms of MMLU, Global-MMLU, Belebele and CommonsenseQA, whose original letter format never passes the filter. Global PIQA is the only popular benchmark above chance that does not scale predictably (Figure~\ref{fig:app_rq01_english_scaling}).
 % (Figure~\ref{fig:app_rq13_english_scaling_regimes_l1_accuracy}, Appendix~\ref{app:rq13_english_only}).

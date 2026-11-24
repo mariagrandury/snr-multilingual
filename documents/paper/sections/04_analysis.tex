@@ -89,7 +89,7 @@ To isolate the effect of task format, we reformulate these benchmarks to score t
 We consider two approaches: \emph{programmatic reformulation}, which removes the answer letters without changing the question or the options, and \emph{model-based reformulation}, which uses \texttt{gemini-3.8-flash} \citep{google_deepmind_gemini_3_8_flash_2026} to rewrite each question and options as declarative statements, without revealing the correct answer.
 
 These reformulations substantially increase the number of languages for which training configurations pass the above-chance filter. 
-At the 1.7B size, programmatic reformulation increases this number from 5 to 86 of 105 languages for Belebele, from 1 to 35 of 37 for Global-MMLU, and from 3 to 31 of 43 for INCLUDE.
+At the 1.7B size, programmatic reformulation increases this number from 5 to 86 of 105 language tasks for Belebele, from 1 to 35 of 37 for Global-MMLU, and from 3 to 31 of 43 for INCLUDE.
 Figure~\ref{fig:rq0} illustrates this effect for INCLUDE. In the original letter format, accuracy rarely exceeds chance, while in the reformulated version, the share of training configurations that pass the filter rises as training progresses.  
 Model-based reformulation yields further improvements: on Belebele, every model size passes the filter in all trained languages.
 Full results are in Figure~\ref{fig:app_rq00_task_reformulation}.
@@ -126,9 +126,9 @@ Full fitting details are provided in Appendix~\ref{app:scaling-fit}.
 
 
 Figure~\ref{fig:rq1}a shows substantial variation in scaling predictability across benchmarks.
-Across 431 tasks retained by the above-chance filter, the median $R^2$ of the model-size fits is 0.87, reaching 1.00 for the BPB across 50 languages (Appendix~\ref{app:rq01_scaling_predictability}). 
+Across 419 tasks retained by the above-chance filter, the median $R^2$ of the model-size fits is 0.87, reaching 1.00 for the BPB across 50 languages (Appendix~\ref{app:rq01_scaling_predictability}). 
 For the letter-format benchmarks (Global-MMLU, INCLUDE and Belebele), too few model sizes pass the filter for fitting, but the model-size fits of their reformulated versions achieve a median $R^2$ of 0.84--0.92 (Appendix~\ref{app:rq01_scaling_predictability}, with the curves in Figures~\ref{fig:app_rq01_size_scaling} and~\ref{fig:app_rq01_training_scaling}).
-A high $R^2$, though, does not necessarily imply improvement across scales. For example, TruthfulQA has a median model size-fit $R^2$ of 0.97 but $\rho=-0.75$, indicating a strong and consistent decrease in predictability with model size.
+A high $R^2$, though, does not necessarily imply improvement across scales. For example, TruthfulQA-Multi (MC1, Spanish) has a median model size-fit $R^2$ of 0.97 but $\rho=-0.75$, indicating a strong and consistent decrease in accuracy with model size.
 % MARIA Across 389 tasks retained by the above-chance filter, the median $R^2$ of the model-size fits is 0.87, reaching 1.00 for the BPB of the 30 languages trained at two or more language settings (Appendix~\ref{app:rq01_scaling_predictability}). 
 % MARIA A high $R^2$, though, does not necessarily imply improvement across scales. For example, the Spanish TruthfulQA task has a median model size-fit $R^2$ of 0.97 but $\rho=-0.75$, indicating a strong and consistent decrease in accuracy with model size.
 
@@ -334,7 +334,7 @@ Early-checkpoint ranking agreement ($\rho = 0.54$--$0.62$) and the relative-stan
 In contrast, signal alone and margin above chance show little association with DA.
 For SNR-based surrogates, however, performance depends strongly on how noise is defined, with some noise estimates yielding substantially stronger associations than others. 
 These findings suggest that benchmarks whose rankings stabilize early in training and whose scores exhibit less evaluation noise are also more likely to preserve the ranking of model variants across scales.
-Stronger associations emerge for individual benchmarks, up to \(\rho=0.93\) for HellaSwag,
+Stronger associations emerge for individual benchmarks, up to \(\rho=0.80\) for HellaSwag (Appendix~\ref{app:arr_surrogates}),
 % compared with a maximum of $\rho=0.75$ across all benchmarks, 
 demonstrating that predictability is benchmark-dependent.
 
@@ -355,7 +355,7 @@ This highlights the distinction between reliably measuring performance differenc
 
 \begin{rqfinding}
 % Early-checkpoint ranking agreement and the relative-standard-deviation SNR provide the strongest overall association with DA ($\rho = 0.54$--$0.62$ and $0.53$--$0.60$ across proxy sizes), suggesting that
-\textbf{Summary.} No metrics computed from proxy evaluations predicts DA consistently across benchmarks or proxy sizes. 
+\textbf{Summary.} No metric computed from proxy evaluations predicts DA consistently across benchmarks or proxy sizes. 
 The two metrics with the strongest association are early-checkpoint ranking agreement, the DA between a run's 10\% checkpoint and final checkpoint ($\rho = 0.54$--$0.62$), and the relative-standard-deviation SNR, the spread of the variants' final scores divided by checkpoint noise ($\rho = 0.53$--$0.60$). 
 %Signal alone, the spread without the noise denominator, and the margin above chance show almost no association.
 \end{rqfinding}
