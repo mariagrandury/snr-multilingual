@@ -311,7 +311,7 @@ on four families lengthens the lever arm from about 3.1 to about 4.3 doublings, 
 ### One sentence for the rebuttal
 
 "For the camera-ready we will add four 7B models trained compute-optimally (20 tokens per parameter) on the same
-four language settings as our 3B scheme-A runs, about 7,700 node-hours (4 GH200 GPUs each, scaled from our measured 3B step time) including evaluation, and report decision
+four language settings as our 3B scheme-A runs, about 7,700 node-hours (on nodes of four GH200 GPUs, scaled from our measured 3B step time) including evaluation, and report decision
 accuracy to that 7B reference against the 1.7B and 3B references on identical decisions with bootstrap intervals,
 together with the public-model analysis re-run on our full benchmark suite (with bBPB and late checkpoints of the
 32–70B models, under 1,000 node-hours). We will state its power: this design can rule out changes larger than about
