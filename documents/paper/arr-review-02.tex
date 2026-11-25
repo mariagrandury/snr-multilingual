@@ -1,0 +1,91 @@
+# Response to reviewer LHi5
+
+Confidence: 4 = Quite sure. I tried to check the important points carefully. It's unlikely, though conceivable, that I missed something that should affect my ratings.
+Soundness: 4 = Strong: This study provides sufficient support for all of its claims. Some extra experiments could be nice, but not essential.
+Excitement: 3.5
+Overall Assessment: 3 = Findings: I think this paper could be accepted to the Findings of the ACL.
+
+Paper Summary:
+This paper studies whether small proxy models can reliably inform pretraining decisions for multilingual LLMs. The authors train 218 models across different scales and pretraining configurations and evaluate how well decisions made using smaller models agree with those from a 1.7B reference model. The results show that many benchmarks are not measurable at small scales, and even when they are, agreement with the larger model is often weak. BPB-based scoring improves agreement, but the proposed surrogate metrics are still not reliable enough to consistently predict when proxy-model decisions will transfer.
+
+Summary Of Strengths:
+The research question itself is important and very practical. Small proxy models are commonly used to make pretraining decisions, but it is not obvious that these decisions will hold at larger scales. This becomes even more challenging in the multilingual setting, where languages can behave quite differently.
+The paper trains a controlled set of 218 multilingual models, requiring roughly 199K GPU hours. If the models, checkpoints, and evaluation results are released as planned, this could be a useful resource for future work on multilingual scaling, data mixtures, and evaluation.
+Several results are directly relevant when designing small-scale ablations. In particular, the paper shows that letter-based multiple-choice benchmarks such as Belebele, Global-MMLU, and INCLUDE are often not informative at small scales. Reformulating them as cloze tasks substantially improves measurability, while BPB-based scoring tends to produce more stable rankings than accuracy.
+
+
+Summary Of Weaknesses:
+
+Thank you for a careful review. The 218-model ladder lets us answer both weaknesses on the same models: reference noise explains most of the accuracy shortfall (W1), and the SNR surrogate is not detectably weaker on English than on non-English tasks of the same benchmarks (W2). Your third strength gets firmer support: on the same multi-axis decisions, bBPB agrees with the 1.7B reference more often than accuracy, by +0.07 to +0.12 (every Holm-corrected p ≤ 0.014, benchmark tasks scored both ways). We will release the models and all checkpoints under Apache 2.0, the reformulated benchmarks as freely as each original benchmark's licence allows, the data mixtures under [TBD with co-authors: data-mixture licence], and the evaluation results. We will release the code. The revision also adds evidence on three of the limitations you found honestly stated: single seeds, scale and LLM reformulation.
+
+Unless stated: proxies 90M–1B (seed 1904) against the single-seed 1.7B final, 368–555 accuracy tasks above chance at the proxy and at 1.7B, and 906 bBPB tasks (fewer where an analysis needs a seed SD or replicate seeds, as stated there). Mono-axis pairs move one design axis (77 of the 496 multi-axis pairs). Brackets are 95% bootstrap intervals. Unless a point names another unit, they are two-way cluster bootstraps over task clusters and configuration families. In W2 the ρ intervals, and the K = 1 DA difference over all pairs and the size slopes of the K = 1 and DataDecide comparisons, resample benchmark families unless marked, the 36-model sweep resamples benchmark families and seeds, the size-gap slope benchmark families, and the reformulation medians languages. One noise unit is √2 s, with s the seed SD pooled per benchmark family.
+
+## W1. How much of the low agreement is reference noise
+
+I would suggest checking how much of the low agreement is actually due to noise in the reference model. Most configurations, including the 1.7B reference, use only one seed. Interestingly, the paper itself shows that when the reference separates two choices by more than two seed standard deviations, agreement improves quite substantially.
+
+
+On accuracy, most of it. One 1.7B seed caps the decision accuracy (DA) any proxy can show at 0.54–0.57 (deconvolved, both pair sets, or 0.62–0.65 by the upward-biased plug-in estimate), and counted the same way the proxies sit level with the deconvolved cap. These use the family-pooled seed SD. Over the four seed-SD estimates we tried, the deconvolved cap is 0.52–0.69 and the proxies sit between 0.05 above and 0.12 below it, so under every estimate reference noise alone accounts for at least 71% of the gap between the proxies' DA (ties counted half) and 1. DA should be read against it, not against 1.
+
+- **Ceiling.** On the tasks with a seed SD (364–549 accuracy, 814 bBPB), a noiseless proxy would agree with the reference on 0.540–0.546 [0.527, 0.576] of mono-axis and 0.568–0.573 [0.553, 0.606] of multi-axis accuracy decisions (deconvolved with the family-pooled seed SD, the primary estimate). The plug-in estimate, biased upward, is 0.619–0.623 and 0.640–0.646. Observed accuracy DA is 0.504–0.521 (1B 0.521 [0.486, 0.564]) mono and 0.530–0.560 (1B 0.560 [0.528, 0.596]) multi. Counting ties as 1/2, like the ceiling, the proxies reach 0.535–0.554 [0.505, 0.595] (mono) and 0.560–0.593 (multi), within −0.013 to +0.024 of the deconvolved ceiling, every interval including 0. bBPB DA is higher (mono 0.549–0.590, multi 0.583–0.605) and exceeds its modelled ceiling in every cell (detectably in 7 of 10), so the noise model is no bound for bBPB.
+- **Why the cap is low.** Over both pair sets, two thirds of pairs lie below one noise unit at 1.7B (accuracy 62–67%, bBPB 66–70%). There accuracy DA is at chance (0.476–0.507) and bBPB DA 0.52–0.56. DA rises with the reference gap in every bin, to 0.71–0.84 on accuracy and 0.68–0.85 on bBPB above three units.
+- **Your observation holds.** On pairs the 1.7B run separates by more than two noise units, accuracy DA is 0.63–0.69 (mono) and 0.65–0.75 (multi, 1B 0.746 [0.675, 0.811]), bBPB DA 0.65–0.72 and 0.75–0.79. This is conditional on the observed gap. There a larger proxy helps on multi-axis accuracy: 1B minus 90M is +0.134 [0.052, 0.215] (Holm p = 0.022), against +0.049 [0.017, 0.083] (Holm p = 0.064) on all pairs. Not on mono-axis pairs, and not on bBPB.
+- **Direct test.** Four 1B configurations have three seeds. Their three-seed mean as reference raises the DA of the 90M–600M proxies by +0.004 to +0.056 on accuracy (116–273 decisions per cell) and +0.009 to +0.054 on bBPB, where the noise model predicts +0.016 to +0.024 and +0.010 to +0.028. Every interval includes 0, so at this power the predicted gain cannot be told from none, and gains up to +0.12 to +0.20 (accuracy) and +0.10 to +0.17 (bBPB) cannot be excluded.
+- **Three seeds at both ends, a second recipe.** In our earlier 36-model sweep (175M–600M against 1B, 30/60/90% English mixtures, 36–45 tasks, accuracy only, another harness, never pooled), averaging three seeds at both ends raises DA by +0.071 [0.028, 0.124] at 175M and +0.111 [0.044, 0.192] at 600M, not detectably at 350M (+0.016 [−0.071, +0.104]). With the two vLLM seeds only: +0.032, +0.036 and +0.074 [0.000, 0.163].
+
+**What the noise costs.** A single-task proxy decision loses 0.445–0.470 of the attainable mono-axis 1.7B gain on accuracy and 0.418–0.454 on bBPB (a coin flip loses 0.5). Scored against the seed-1904 1B run, a 1B rerun of the reference recipe with another seed loses 0.365 [0.180, 0.624] (accuracy) and 0.394 [0.253, 0.584] (bBPB) on six multi-axis pairs, and there the 1B proxy, scored against 1.7B, is indistinguishable from it (−0.011 [−0.255, +0.247] and +0.090 [−0.235, +0.360]). One 1.7B run costs 577 pretraining node-hours on CSCS nodes of four GH200 GPUs (1.71e21 FLOPs). Buying back the expected loss of one single-task mono-axis 1B decision takes 196 [157, 248] node-hours on accuracy and 453 [299, 848] on bBPB.
+
+**Changes.** New appendices on reference noise (ceiling, three-seed test, DA against the reference gap) and on the cost of wrong decisions. In §5, the sentences from "Seed-to-seed noise" to "0.69 to 0.73" become: "Seed noise in the single-seed 1.7B reference alone limits the accuracy DA a proxy can show to about 0.54–0.57 (0.52–0.69 over seed-SD estimates), so DA should be read against this ceiling rather than 1. Counted alike, under every seed-SD estimate, reference noise alone accounts for at least 71% of the gap between the proxies' DA and 1. On pairs the reference separates by more than two noise units, accuracy DA is 0.63–0.75 and bBPB DA 0.65–0.79 (single-axis and all pairs)."
+
+## W2. English-only control on the same ladder
+
+The paper argues that surrogates previously studied in monolingual settings do not transfer well to the multilingual setting, but I did not see a clean English-only analysis on this same model ladder. Without that comparison, it is difficult to separate effects of multilinguality from other aspects of the setup, such as single seeds, limited variant pairs, or the relatively small reference model. An English-only control using the same setup would make this claim much more convincing.
+
+
+We agree, ran the control, and narrow the claim. On the same benchmarks the SNR surrogate is not detectably weaker on English tasks, and English-only models do not rank English tasks detectably better. English and non-English tasks share the single seeds and the 1.7B reference, so the weakness we report is not specific to non-English tasks. The surrogates weaken with few configurations and, on the 70 English task clusters, when a decision does not change English data, and accuracy DA itself is at chance where the reference gap is below one noise unit (W1). ρ is the Spearman correlation of the relative-std SNR with DA (accuracy and bBPB pooled, except on DataDecide and the nine OLMES tasks, which use benchmark accuracy).
+
+- **Same benchmarks, English vs non-English tasks** (Figure 4's population without its English-text cultural benchmarks, the 14 families with both, 143 English rows): ρ = 0.615 [0.383, 0.791] against 0.621 [0.540, 0.685], difference −0.006 [−0.196, +0.156]. Over all 39 families English is lower (0.423 against 0.581, difference −0.157 [−0.300, +0.021]), a difference the family bootstrap cannot confirm. It comes from English-only families such as BBH and ACP-Bench (ρ = 0.310 [0.162, 0.433], task clusters resampled), whose DA is also lower (0.52, against 0.59 for English tasks of the 14 shared families), so the lower all-benchmark ρ reflects those benchmarks.
+- **English-only vs multilingual models, same decision.** On the one decision both regimes share (deep against shallow, 40 accuracy and 98 bBPB English tasks), English-only models do not rank English tasks detectably better than multilingual ones (+0.022 [−0.103, +0.130] accuracy, +0.041 [−0.018, +0.108] bBPB). Both DAs sit near 0.5 (accuracy 0.491 against 0.469), so depth is hard to call at every language count.
+- **English-only models alone** (the four K = 1 configurations, 6 pairs): ρ = 0.46 [−0.13, 0.80] on the nine OLMES tasks, 0.32 [0.21, 0.42] on all 70 English task clusters (task clusters resampled). Over all their pairs they look better (on the nine OLMES tasks, DA 0.705 against 0.483 at 15 languages, +0.222 [0.010, 0.435]), because five of their six pairs swap the English corpus, while at K = 15 and 30 the pairs change non-English data, depth or both, where DA on all 70 English task clusters is 0.485–0.489 and ρ −0.03 to +0.03.
+- **DataDecide** (Magnusson et al., 2025, English, 25 recipes, 1B reference). Our own analysis, to be added to the paper, reproduces the strong SNR–DA relation (ρ = 0.89 [0.44, 0.96], 8 task families). Cut to 4 recipes (our 6 pairs), the median ρ falls from 0.86 (all 25 recipes, on the checkpoints the subsets use) to 0.56 (95% of subsets 0.21–0.79), a range containing our 0.46. Over its 90M–750M proxies its DA rises by +0.038 [0.016, 0.062] per doubling of proxy size, like our English-only ladder (+0.066 [0.018, 0.106]). A 1B reference alone removes neither the correlation nor the size trend.
+- **English share as the decision** (36-model sweep, three seeds): 175M–600M proxies rank the 30/60/90% English mixtures like 1B at 0.660 [0.491, 0.810] to 0.722 [0.578, 0.843], above the seed null by +0.219 [0.068, 0.352] to +0.270 [0.101, 0.407] (two seeds: 0.671–0.726, +0.181 to +0.259).
+
+**A larger reference.** On identical decisions of the six 3B configurations (five for bBPB), DA against 3B minus DA against 1.7B is −0.036 to +0.021 (accuracy) and −0.049 to +0.037 (bBPB) over both pair sets, every interval including 0. Changes below 0.11–0.15 (accuracy) and 0.12–0.22 (bBPB) could go undetected. Above 3B, on public base models (accuracy only, 128 tasks), the 4–8B members of four lines (gemma-3, OLMo-2, Olmo-3, Apertus) order the six line pairs like their 27–70B members with DA 0.712. Intervals resample task families and line pairs.
+
+| baseline | what it uses | DA minus baseline |
+|---|---|---|
+| independence (the honest null) | reference outcomes shuffled across tasks | +0.089 [0.035, 0.148], κ ≈ 0.24 |
+| proxy-only majority | each line pair's most frequent small-model order across tasks | +0.053 [−0.073, +0.182] |
+| coin flip | nothing | +0.21 [0.011, 0.377] |
+| oracle majority | the reference outcomes | −0.12 [−0.338, +0.042] |
+
+Between-lab decisions have large effects, so this bounds our one-axis decisions from above. The margin over independence falls by 0.10 [0.06, 0.13] per tenfold size ratio across all public line pairs (benchmark families resampled), so we make no claim that it rises above 3B. [OPTIONAL, pending compute decision: For the camera-ready we will add four 7B models trained compute-optimally (20 tokens per parameter) on the same four language settings as our 3B scheme-A runs, about 7,700 node-hours (on nodes of four GH200 GPUs, scaled from our measured 3B step time) including evaluation, and report decision accuracy to that 7B reference against the 1.7B and 3B references on identical decisions with bootstrap intervals, together with the public-model analysis re-run on our full benchmark suite (with bBPB and late checkpoints of the 32–70B models, under 1,000 node-hours). We will state its power: this design can rule out changes larger than about 0.15 directly, or about 0.05 under a log-linear trend, but not detect a 0.05 change directly.]
+
+**Changes.** We will add an appendix on the English control (language split, K = 1 control, DataDecide, English-share sweep) and one on scale (reference-size trend, 3B, public models). The introduction's "statistics computed from the proxy runs alone, used to predict ranking agreement in monolingual settings, do not transfer to our multilingual ladder" becomes "Statistics computed from the proxy runs alone predict ranking agreement moderately (ρ = 0.53–0.62 for the two strongest), with no detectable difference in the SNR correlation between English and non-English tasks of the same benchmarks. They weaken when a decision compares few configurations and, on English tasks, when it does not change English data." "Cannot be transferred directly" becomes "need not transfer".
+
+## Limitations: LLM reformulation and contamination
+
+We checked reformulation per language. On the 57 above-chance Belebele languages and the 21 of the 23 above-chance INCLUDE languages with a sound alignment, the item difficulty of the LLM rewrite agrees with the letter-free original at a median ceiling-corrected 0.731 [0.716, 0.745] and 0.834 [0.794, 0.855]. Median excess answer-key flips are 2.7% [2.4, 2.9] and 2.0% [1.5, 2.2] of all items. A flip can only show on an item the programmatic version answers confidently, and per such item the median excess is 9.3% (Belebele) and 8.0% (INCLUDE), an upper bound on the defect rate if defects do not depend on difficulty, consistent with the 5–7% of our manual review (230 items over 23 tasks). After Holm, Thai (Belebele) and Azerbaijani (INCLUDE) are flagged for manual review, and Arabic (INCLUDE, agreement only) and Azerbaijani (Belebele, robust cross-lingual test only). We will add an appendix on reformulation consistency with the per-language table. Contamination remains unchecked, as Limitations state. It matters most for the public-model comparison above, whose training data we did not check.
+
+## L381–382
+
+Comments Suggestions And Typos:
+L381–382: "Full results are in Figure 7 and" is an unfinished sentence.
+
+In the submitted PDF the sentence is complete: "Full results are in Figure 7." (l. 382). We will make sure the revision reads the same.
+
+## Ethics
+
+Limitations And Societal Impact:
+The limitations section is honest and covers the key points: compute limits on scale, mostly single seeds, uneven benchmark coverage across languages, no contamination check, and possible errors from LLM-based reformulation.
+
+Ethical Concerns:
+There are no concerns with this submission
+
+Needs Ethics Review: No
+
+## Reproducibility
+
+Reproducibility: 4 = They could mostly reproduce the results, but there may be some variation because of sample variance or minor variations in their interpretation of the protocol or method.
+Datasets: 4 = Useful: I would recommend the new datasets to other researchers or developers for their ongoing work.
+Software: 4 = Useful: I would recommend the new software to other researchers or developers for their ongoing work.
