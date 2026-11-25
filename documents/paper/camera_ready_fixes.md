@@ -30,4 +30,11 @@ Fixes left for the camera-ready. Each says what is wrong, what it moves and how 
 
 - **Data-mixture licence:** decide with the co-authors under which licence the data mixtures are released. The rebuttal answers carry a TBD note for this.
 - **Licences to state:** models and checkpoints are Apache 2.0. Reformulated benchmarks are released as freely as each original benchmark's licence allows.
+- **§4.2: Belebele's cloze rewrites pass the gate without the language.** The paper says every model size passes the above-chance filter on Belebele after reformulation. Part of that pass needs no exposure to the language:
+  - An English-only 1.7B model scores 9.1 points [8.2, 10.4] above chance on the LLM rewrite of Belebele, in 48 languages it never saw.
+  - On never-trained runs, the cloze versions are above chance on 0.98–1.00 (LLM rewrite) and 0.71–0.89 (programmatic) of runs, at every size.
+  - Of the +6.1 to +6.4 point LLM-minus-programmatic gain, +4.3 [3.7, 4.9] also appears on the English-only run.
+  - INCLUDE does not show this: its floor is +1.4 points [0.5, 2.3], and its gain on the English-only run is −0.1 [−0.6, +0.4].
+  - **Fix:** qualify the §4.2 sentence (and Figure 7's reading) and read Belebele's cloze versions against the never-trained floor instead of chance.
+  - **Caveat:** these numbers come from the FRESH pipeline (`arr-review-numbers2.md`, rows G4, G6, G7 and G12–G15, `rq00_task_reformulation/.../review2/reformulation_no_exposure_summary.csv`). The senior audit did not check them, so re-verify before quoting.
 - **Promises in the rebuttal:** check every "we will add … to the paper/appendix" in `arr-review-0{1,2,3}-answer.md` against the camera-ready before submitting it.

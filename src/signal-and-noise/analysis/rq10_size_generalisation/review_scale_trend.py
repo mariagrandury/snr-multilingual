@@ -76,6 +76,8 @@ Outputs (rq10_size_generalisation/pretraining/predictivity/review/):
     scale_trend_da_size_3B_vs_1.7B_both_axes.csv   the 3B families: -> 3B and -> 1.7B on identical decisions
     scale_trend_effect_vs_seed_sd_both_axes.csv    median |delta| / seed SD per size, per block (ladder 90M-1.7B; 3B families to 3B)
     (the seed SD itself is rq02_decision_accuracy/pretraining/predictivity/arr/seed_sd.csv, `seed_table`)
+    scale_trend_decisive_share_3B_vs_1.7B_both_axes.csv  the 3B families: share of decisions beyond two noise units
+                                                   (family-pooled SD) at 1.7B and 3B on the same decisions, and the change
     scale_trend_da_size_by_L1_both_axes.csv        decisions within K = 1 (100 % English) against within K > 1
                                                    on the K = 1 tasks, the difference with its CI
     scale_trend_da_size_by_axis_mono_axis.csv      DA to 1.7B per moved axis, and without the unmatched 600M depth
@@ -261,6 +263,40 @@ def effect_vs_noise(fin, rule, mask, fams, sizes, sd, per_size) -> pd.DataFrame:
     return out.sort_values(["population", "rule", "axes", "non_emb"]).drop(columns="non_emb")
 
 
+def decisive_share(fin, rule, mask, fams, s, sizes=(TARGET_SIZE, REFERENCE)) -> pd.DataFrame:
+    """Share of decisive decisions (|delta| / (sqrt 2 s) > 2, s the family-pooled seed SD) at each of `sizes`, on the
+    (task, pair) decisions gated at both, with the paired difference; same two-way cluster bootstrap as above."""
+    grid = fin[(fin["seed"] == GRID_SEED) & fin["family"].isin(fams) & fin["task"].isin(s.index)]
+    sets, fi, rng, rows = pair_sets(design_axes(grid)), {f: i for i, f in enumerate(fams)}, np.random.default_rng(0), []
+    for axes in ("mono-axis", "multi-axis"):
+        long = []
+        for size in sizes:
+            W = grid[grid["size"] == size].pivot_table(index="task", columns="family", values="primary_score")
+            W = W[passes_gate(mask, W.index, size).to_numpy()]
+            pl = [(a, b) for a, b in sets[axes] if a in W and b in W]
+            z = np.abs(W[[a for a, _ in pl]].to_numpy() - W[[b for _, b in pl]].to_numpy()) / np.sqrt(2)
+            z /= s.reindex(W.index).to_numpy()[:, None]
+            D = pd.DataFrame(np.where(np.isnan(z), np.nan, z > 2), W.index, [f"{a}|{b}" for a, b in pl])
+            long.append(D.stack().rename(size).rename_axis(["task", "pair"]))      # stack drops the missing decisions
+        w = pd.concat(long, axis=1, join="inner").reset_index()
+        for r, y in w.groupby(w["task"].map(rule)):
+            t = pd.factorize(y["task"].map(G.base))[0]
+            ab = y["pair"].str.split("|", expand=True)
+            a, b, v = ab[0].map(fi).to_numpy(), ab[1].map(fi).to_numpy(), y[list(sizes)].to_numpy()
+            reps = []
+            for _ in range(B):
+                ww = (np.bincount(rng.integers(0, t.max() + 1, t.max() + 1), minlength=t.max() + 1)[t]
+                      * (wf := np.bincount(rng.integers(0, len(fams), len(fams)), minlength=len(fams)))[a] * wf[b])
+                reps.append(v.T @ ww / ww.sum() if ww.sum() else [np.nan] * len(sizes))
+            reps = np.array(reps)
+            row = {"rule": r, "axes": axes, "n_tasks": y["task"].nunique(), "n_decisions": len(y)}
+            for i, size in enumerate(sizes):
+                row |= {f"share_{size}": v[:, i].mean(), **dict(zip((f"lo_{size}", f"hi_{size}"), np.nanpercentile(reps[:, i], [2.5, 97.5])))}
+            d = reps[:, 1] - reps[:, 0]
+            rows.append(row | {"diff": v[:, 1].mean() - v[:, 0].mean(), "diff_lo": np.nanpercentile(d, 2.5), "diff_hi": np.nanpercentile(d, 97.5)})
+    return pd.DataFrame(rows)
+
+
 def figure(c: pd.DataFrame, c3: pd.DataFrame, ev: pd.DataFrame, path: Path) -> None:
     """Row 1: DA(p -> r) against the reference size, a line per proxy (ladder block, all gated tasks, mono-axis),
     the 3B families' DA to 3B as open markers (fixed decisions). Row 2: median |delta| / seed SD per size, both
@@ -430,6 +466,8 @@ def main(finals_pkl: Path | None) -> None:
                     effect_vs_noise(fin, rule, mask, three, [*ANALYSIS_SIZES, REFERENCE], sd, per_size).assign(block="3B")],
                    ignore_index=True)
     ev.to_csv(OUT / "scale_trend_effect_vs_seed_sd_both_axes.csv", index=False); print(ev.round(3).to_string())
+    ds = decisive_share(fin, rule, mask, three, fsd)
+    ds.to_csv(OUT / "scale_trend_decisive_share_3B_vs_1.7B_both_axes.csv", index=False); print(ds.round(3).to_string())
     figure(cells[cells["block"] == "ladder"], cells[(cells["block"] == "3B") & (cells["population"] == "fixed")],
            ev[ev["block"] == "ladder"], OUT / "scale_trend_da_size_by_reference_both_axes.png")
 

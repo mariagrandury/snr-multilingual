@@ -9,7 +9,7 @@ Unless stated, a decision orders two configurations on one task, read at a 90M�
 We agree that DA counts a near-tie and a reversal alike, so we now measure the loss. Normalised regret is the share of the attainable 1.7B gain lost when the proxy orders a pair against the reference (oracle 0, coin flip 0.5).
 
 - **A single task loses close to a coin's share.** The proxy loses 0.39–0.47 of the gain on accuracy and 0.40–0.45 on bBPB (1B, all pairs: 0.400 [0.348, 0.444] and 0.416 [0.368, 0.466]). Per-language BPB loses only 1–5% (13% at 600M on single-axis pairs, whose depth pairs are not size-matched).
-- **Large reversals are rare.** On pairs the 1.7B run separates by more than two noise units, 2.9–4.9% of accuracy and 2.5–3.2% of bBPB decisions reverse. They are 7–12% of the wrong accuracy decisions (6.1–7.5% on bBPB), against a base rate of 11–15% (9.5–12.4%), so errors do not concentrate on clearly separated pairs. A wrong decision costs 1.1–1.3 seed SDs (bBPB 1.0–1.1). Weighting decisions by the 1.7B gap raises accuracy DA by only 2.6–5.5 points, to 0.53–0.61, and bBPB DA not at all.
+- **Large reversals are rare.** On pairs the 1.7B run separates by more than two noise units, 2.9–4.9% of accuracy and 2.5–3.2% of bBPB decisions reverse. So 88–93% of wrong accuracy decisions (93–94% on bBPB) fall on pairs the 1.7B run cannot separate from seed noise, more than the 85–89% (88–91%) share of such pairs among all decisions. A wrong decision costs 1.1–1.3 seed SDs (bBPB 1.0–1.1). Weighting decisions by the 1.7B gap raises accuracy DA by only 2.6–5.5 points, to 0.53–0.61, and bBPB DA not at all.
 - **A rerun of the reference loses almost as much.** A 1B rerun of the same recipe with another seed loses 0.365 [0.180, 0.624] on accuracy and 0.394 [0.253, 0.584] on bBPB (4 configurations, 6 pairs). On those decisions the 1B proxy minus the rerun is −0.011 [−0.255, +0.247] (accuracy) and +0.090 [−0.235, +0.360] (bBPB): no detectable difference, though gaps up to about 0.25 cannot be excluded.
 - **Averaging accuracy recovers most of the gain.** Choosing by mean accuracy over the suite, with tasks picked at the proxy, cuts the loss to 0.06–0.16 from 175M up (1B, all pairs: 0.075 [0.039, 0.263], DA 0.69–0.82). It fails at 90M (all pairs 0.599 [0.226, 0.742]) and for bBPB (0.33–0.53, 1B 0.459 [0.268, 0.624]).
 
@@ -25,7 +25,7 @@ We make no claim beyond 3B for controlled decisions. But accuracy agreement does
 
 - **Reference size.** Accuracy DA is 0.50–0.56 for every proxy and every reference from 350M to 1.7B (bBPB 0.55–0.64). At a fixed proxy-to-reference ratio, each doubling of the reference changes accuracy DA by +0.002 [−0.010, +0.012] (single-axis) and +0.006 [−0.003, +0.014] (all pairs), so any rise is at most 1.2–1.4 points per doubling. bBPB DA falls by 0.018–0.021 per doubling (significant after Holm).
 - **Clearly separated decisions.** On decisions the 1.7B run separates by more than two noise units, 350M–1B references agree with it at 0.60–0.70 on accuracy and 0.65–0.77 on bBPB. The stratum is selected by the 1.7B run, so this is partly built in.
-- **3B.** On identical decisions of the six 3B configurations, DA against 3B minus DA against 1.7B is −0.036 to +0.021 (accuracy) and −0.049 to +0.037 (bBPB), every interval including 0. Changes below 0.11–0.15 (accuracy) and 0.12–0.22 (bBPB) would go undetected.
+- **3B.** On identical decisions of the six 3B configurations, DA against 3B minus DA against 1.7B is −0.036 to +0.021 (accuracy) and −0.049 to +0.037 (bBPB), every interval including 0. Changes below 0.11–0.15 (accuracy) and 0.12–0.22 (bBPB) would go undetected. Design effects do not outgrow seed noise either: on the same decisions, 8.0% [3.9, 12.1] of accuracy decisions exceed two noise units at 3B against 8.5% at 1.7B (change −0.005 [−0.043, +0.044], bBPB −0.003 [−0.041, +0.035]).
 
 **Public models above 3B.** Do the 4–8B members of four lines (gemma-3, OLMo-2, Olmo-3, Apertus) order the six line pairs like the 27–70B members? (128 tasks, accuracy only, intervals over task families and line pairs.) Between-lab decisions have large effects, so this is an upper bound for our one-axis decisions. DA is 0.712:
 
@@ -56,7 +56,7 @@ Agreement beats independence but is modest, and falls by 0.10 [0.06, 0.13] per t
 
 ## W3. The 3B configurations
 
-Appendix E.6 is correct and Table 3 was wrong. The six 3B runs are deep, seed 1904: scheme A at K ∈ {8, 15, 30, 50} and scheme B at K ∈ {8, 15}. Every 3B result uses these six (239–938 accuracy tasks each), and bBPB five (209–816 tasks, A at K = 30 has no bBPB evaluation). We will correct Table 3.
+Appendix E.6 is correct and Table 3 was wrong. The six 3B runs are deep, seed 1904: scheme A at K ∈ {8, 15, 30, 50} and scheme B at K ∈ {8, 15}. Every 3B result uses these six (239–938 accuracy tasks each), and bBPB five (209–816 tasks, A at K = 30 has no bBPB evaluation). In Table 3 the scheme-A deep row becomes "90M–1.7B and 3B at K ∈ {8, 15, 30, 50}, 58 runs" and the scheme-B deep row "90M–1.7B and 3B at K ∈ {8, 15}, 22 runs".
 
 ## Comment. Does the reformulation preserve meaning?
 
