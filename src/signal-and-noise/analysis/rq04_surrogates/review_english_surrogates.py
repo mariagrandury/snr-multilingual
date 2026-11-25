@@ -12,7 +12,12 @@ pairs) with a 95 % cluster bootstrap (`auto_surrogates.boot_rho`; a cluster is a
    ENGLISH_TEXT (INCLUDE v2 EN, CulturalBench, BLEnD: English text tagged with the
    culture's language) is left out of both groups, so a group is the language of the text. Groups: English, non-English, and the non-English tasks with
    >= MANY_PAIRS pairs (English DA runs over 378-496 pairs, non-English over a
-   median of 78; every-benchmark stratum only). Strata: every benchmark, and the PRIMARY one, the parallel
+   median of 78; every-benchmark stratum only). Two more readings (2026-11-25): the
+   one-language-group families (SINGLE stratum: English-only families such as BBH and
+   ACP-Bench, and the non-English-only ones), where the every-benchmark English rho
+   falls; and `all tasks (Figure 4)`, every task of the every-benchmark stratum with the
+   ENGLISH_TEXT families kept (Figure 4's own population), for the two strongest
+   statistics, pooled scorings, with the cluster interval Figure 4 does not draw. Strata: every benchmark, and the PRIMARY one, the parallel
    benchmarks (families with both English and non-English tasks), which removes
    the English-only families (BBH, ACP-Bench, ...). Ranks within each proxy for
    `all proxies`; scorings pooled, within scoring, within benchmark family,
@@ -29,15 +34,21 @@ pairs) with a 95 % cluster bootstrap (`auto_surrogates.boot_rho`; a cluster is a
    of it, have no chance level and pass the gate by rule 1). rel_std SNR only.
    The decisions differ by group: at L1 three of six pairs move the English
    corpus, at L >= 15 they move non-English data, so English DA is near a coin
-   flip there (mean DA reported beside rho).
+   flip there (mean DA reported beside rho, `mean_da_lo`/`_hi` resampling task
+   clusters with the six pairs held fixed).
 3. DataDecide subsampled to our design: the cached `core` split (last five
    checkpoints of 25 recipes, seed index 2) on the nine OLMES tasks of rq13's
    `allenai_snr.py`, read on rq07's metric mapping; rel_std SNR with the
    detrended noise over those five checkpoints; DA-size 150M/300M/750M -> 1B;
-   N_SUBSETS random subsets of k recipes (k = 4 is our 6 pairs). Differences from
-   rq07/rq13's DataDecide table (0.89): the core split's window is its last five
-   checkpoints (about 86.5-100 % of the run) rather than rule 4's k/20 grid; not
-   gated (neither is rq13's); three proxies against a 1B reference.
+   N_SUBSETS random subsets of k recipes (k = 4 is our 6 pairs). All 25 recipes
+   carry a 95 % bootstrap over the 8 benchmark families (ARC easy and challenge
+   one family, as rq13's review_english_reading); a subset's range is over recipe
+   draws only. Differences from rq07/rq13's DataDecide table (0.89 [0.44, 0.96],
+   intermediate split): the core split's window is its last five checkpoints
+   (about 86.5-100 % of the run) rather than rule 4's k/20 grid; not gated
+   (neither is rq13's); three proxies against a 1B reference. The two all-recipe
+   values estimate one quantity on two checkpoint windows; the subsets are drawn
+   from the core split, so the core value is the one to set them against.
 5. Verdict. On benchmarks present in both languages, the surrogate-DA correlation is
    the same for English and non-English tasks (the language of the benchmark is not
    the driver). The English-only control (L1, 4 designs, 6 pairs) gives rho 0.46 on
@@ -98,6 +109,8 @@ RQ13 = Path(__file__).resolve().parents[1] / "rq13_english_only" / "pretraining"
 DD_CORE = Path(DATA_DIR) / "data" / "core-00000-of-00001.parquet"
 DD_SIZES, DD_REF = ["150M", "300M", "750M"], "1B"
 EN, NON_EN, MANY = "English", "non-English", "non-English, >= 190 pairs"
+TEXT, ALL_TASKS = "English text, culture's language", "all tasks (Figure 4)"
+SINGLE = "one-language-group families"     # the families of one group only: English-only (BBH, ACP-Bench, ...) or non-English-only
 MANY_PAIRS = 190          # the languages >= 20 families train (es, de, ja, zh, ru, it, fr, fa)
 # English text tagged with the culture's language (configs/tasks.json prompts): in neither group
 ENGLISH_TEXT = ("include_v2_en", "cultural_bench_easy", "cultural_bench_hard", "blend_sample")
@@ -112,6 +125,7 @@ META = ("task", "language", "proxy", "da", "n_pairs", "scoring", "cluster", "fam
 def fit_r2(finals: Path) -> pd.DataFrame:
     """`analyze.proxy_fit_r2` on cached finals instead of a ladder-frame load."""
     fin = pd.read_pickle(finals)
+    fin = fin[fin["frac"] > .99]          # the bBPB store stops early on 11 cells: a last row before the end is no final
     out = {}
     for s in SMALL_SIZES:
         rungs = EVAL_SIZES[:EVAL_SIZES.index(s) + 1]
@@ -140,10 +154,10 @@ def long_frame(finals: Path) -> pd.DataFrame:
     d["scoring"] = np.where(d["task"].str.startswith(BBPB), "bBPB", "accuracy")
     d["cluster"] = d["task"].map(G.base)
     d["family"] = d["task"].map(lambda t: G.base(benchmark_family(t)))
-    print(f"left out ({ENGLISH_TEXT}, English text): {d['family'].isin(ENGLISH_TEXT).sum()} (task, proxy) rows")
-    d = d[~d["family"].isin(ENGLISH_TEXT)]
-    d["group"] = np.where(d["language"] == "en", EN, NON_EN)
-    both = d.groupby("family")["group"].nunique()
+    print(f"in neither group ({ENGLISH_TEXT}, English text): {d['family'].isin(ENGLISH_TEXT).sum()} (task, proxy) rows")
+    # kept for the all-task (Figure 4) reading only: no English / non-English group, no family of both
+    d["group"] = np.where(d["family"].isin(ENGLISH_TEXT), TEXT, np.where(d["language"] == "en", EN, NON_EN))
+    both = d[d["group"] != TEXT].groupby("family")["group"].nunique()
     d["parallel"] = d["family"].isin(both[both == 2].index)
     print("parallel families:", sorted(both[both == 2].index))
     return d
@@ -171,16 +185,20 @@ def strata(d: pd.DataFrame):
 
 
 def split_rho(d: pd.DataFrame) -> pd.DataFrame:
+    """Per stratum, group, proxy, scoring and statistic. Beside the matched strata: the English tasks of the
+    one-language-group families (where the every-benchmark English rho falls), and Figure 4's whole population
+    (every task, the English-text families included) for its two strongest statistics, pooled."""
     rows = []
-    for stratum, ds in strata(d):
+    single = d[~d["parallel"] & (d["group"] != TEXT)]
+    for stratum, ds in [*strata(d), (SINGLE, single)]:
         groups = [(EN, ds[ds["group"] == EN]), (NON_EN, ds[ds["group"] == NON_EN])]
         if stratum == ALL_B:          # the pair-count control on the full population only
-            groups.append((MANY, ds[(ds["group"] == NON_EN) & (ds["n_pairs"] >= MANY_PAIRS)]))
+            groups += [(MANY, ds[(ds["group"] == NON_EN) & (ds["n_pairs"] >= MANY_PAIRS)]), (ALL_TASKS, ds)]
         for grp, g in groups:
             for proxy in SMALL_SIZES + [ALL]:
-                for sc in SCORINGS:
+                for sc in (("pooled",) if grp == ALL_TASKS else SCORINGS):
                     gs = select(g, proxy, sc)
-                    for st in stats(d):
+                    for st in ((SNR, EARLY) if grp == ALL_TASKS else stats(d)):
                         x = gs[gs[st].notna() & np.isfinite(gs[st])]
                         if len(x) < MIN_TASKS:
                             continue
@@ -249,10 +267,15 @@ def four_family() -> pd.DataFrame:
                     continue
                 r, lo, hi, n, nc = boot_rho(gs["snr"], gs["da"], gs["cluster"], N_BOOT,
                                             within=gs["size"] if proxy == ALL else None)
+                rng = np.random.default_rng(0)      # mean DA: task clusters resampled (the six pairs held fixed)
+                idx = list(gs.groupby("cluster").indices.values())
+                da_v = gs["da"].to_numpy()
+                mlo, mhi = np.percentile([np.mean(np.concatenate([da_v[idx[j]] for j in rng.integers(0, len(idx), len(idx))]))
+                                          for _ in range(N_BOOT)], [2.5, 97.5])
                 rows.append({"group": grp, "models": "English-only (K=1)" if grp == "L1" else f"multilingual (K={grp[1:]})",
                              "proxy": proxy, "scoring": sc, "statistic": SNR, "rho": r, "lo": lo, "hi": hi, "n": n,
                              "n_clusters": nc, "n_pairs": int(gs["n_pairs"].iloc[0]), "mean_da": gs["da"].mean(),
-                             "sd_da": gs["da"].std()})
+                             "mean_da_lo": mlo, "mean_da_hi": mhi, "sd_da": gs["da"].std()})
     return pd.DataFrame(rows)
 
 
@@ -283,10 +306,13 @@ def datadecide_subsets() -> pd.DataFrame:
                     q = per[task, s].loc[sub]
                     snr = rel_std_snr(q["noise"].to_numpy(), q["final"].to_numpy(),
                                       np.full(k, q["final"].std(ddof=0)), q["last_n"].to_numpy())[2]
-                    pts.append((s, snr, pair_agreement(q["final"].to_dict(), ref)[0]))
-            p = pd.DataFrame(pts, columns=["proxy", "snr", "da"]).dropna()
+                    pts.append((s, snr, pair_agreement(q["final"].to_dict(), ref)[0], G.base(benchmark_family(ours[task]))))
+            p = pd.DataFrame(pts, columns=["proxy", "snr", "da", "family"]).dropna()
+            # all recipes: the interval resamples benchmark families (ARC easy + challenge one), as rq13's 0.89
+            ci = boot_rho(p["snr"], p["da"], p["family"], N_BOOT)[1:3] if k == len(recipes) else (np.nan, np.nan)
             rows.append({"k_recipes": k, "n_pairs": k * (k - 1) // 2, "subset": i, "n_points": len(p),
                          "rho_pooled": spearmanr(p["snr"], p["da"]).statistic,
+                         "rho_pooled_lo": ci[0], "rho_pooled_hi": ci[1], "n_families": p["family"].nunique(),
                          "rho_within_proxy": rho_within(p["snr"], p["da"], p["proxy"]), "mean_da": p["da"].mean(),
                          "tasks": ",".join(ours[t] for t in OLMES.values())})
     return pd.DataFrame(rows)
@@ -308,12 +334,14 @@ def literature(t: pd.DataFrame, k: pd.DataFrame, dd: pd.DataFrame) -> pd.DataFra
              "lo": r.ci_low, "hi": r.ci_high, "n": r.n_points} for r in s.itertuples()]
     for kk, g in dd.groupby("k_recipes"):
         q = np.nanpercentile(g["rho_pooled"], [2.5, 50, 97.5])
+        if len(g) == 1:                                   # all recipes: one value, its family-bootstrap interval
+            q = [g["rho_pooled_lo"].iloc[0], g["rho_pooled"].iloc[0], g["rho_pooled_hi"].iloc[0]]
         lit.append({"source": f"this script, DataDecide {kk} recipes" + (" (all)" if len(g) == 1 else f" ({len(g)} subsets)"),
                     "file": here + f"{STEM}_datadecide_subsets{AX}.csv",
                     "population": f"DataDecide core split (last 5 checkpoints), 150M-750M -> 1B, {kk * (kk - 1) // 2} pairs, "
                                   "9 OLMES tasks", "gated": "no",
-                    "statistic": "Spearman rho, rel_std SNR vs DA-size, (task, proxy) points pooled; "
-                                 "median and 95 % range over subsets", "value": q[1], "lo": q[0], "hi": q[2],
+                    "statistic": "Spearman rho, rel_std SNR vs DA-size, (task, proxy) points pooled; " + (
+                        "95 % bootstrap over the 8 benchmark families" if len(g) == 1 else "median and 95 % range over subsets"), "value": q[1], "lo": q[0], "hi": q[2],
                     "n": g["n_points"].median()})
     for grp in (EN, NON_EN):
         r = t.query("stratum == @PARALLEL and group == @grp and proxy == @ALL and scoring == 'pooled' "

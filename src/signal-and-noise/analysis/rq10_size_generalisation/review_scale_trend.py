@@ -46,7 +46,11 @@ consecutive rungs alone (ratios 2.0 for 175M -> 350M, ~1.7 elsewhere). A
 bootstrap replicate that leaves a cell without a decision is NaN there and is
 dropped from that line's fit (`n_reps` says how many were kept: all 500 in the
 ladder block, fewer in the 3B block, whose CIs are therefore conditional on a
-replicate covering every cell; `low_coverage` flags n_reps < 0.8 B). A line
+replicate covering every cell; `low_coverage` flags n_reps < 0.8 B). `p_boot` is the
+two-sided p of a coefficient = 0 on the bootstrap's normal approximation (SE = CI width /
+3.92; the percentile p cannot go below 1/B, which Holm over 30 lines would make 0.06), `p_holm` its Holm adjustment per (block, model,
+term) over scorings, pair sets and populations: a slope read as non-zero on one line only
+needs `p_holm` < 0.05. A line
 whose cells do not vary (BPB at DA = 1) has no fit. Effect vs noise: per size, |delta| of every seed-1904
 design pair over the task's seed SD (`auto_reference_noise.seed_table`: the
 replicate seeds): first over the SD of the same size where it is replicated
@@ -55,12 +59,16 @@ where that pooled SD is extrapolated: 90M, 350M, 1.7B, 3B), gated at the size;
 `fixed` keeps the (task, pair) decisions present at every size. Every row is
 restricted to the tasks with a same-size SD at all three replicated sizes, so
 the columns share one task set; the replicated configurations still differ
-by size (175M and 600M: deep A L1, L2, L50; 1B: deep L1, L2, L30-A, L30-B).
+by size (175M and 600M: deep A L1, L2, L50; 1B: deep L1, L2, L30-A, L30-B). Each median carries a 95 %
+interval (`_lo`/`_hi`): the weighted median under the same two-way cluster bootstrap (task clusters x
+families, B draws); it treats the seed SD as known, so it understates the uncertainty of the ratio.
 K = 1 against K > 1: decisions to 1.7B within the K = 1 (100 % English)
 families against within K > 1, rule 5 re-applied per (task, proxy, regime),
 on the (scoring, pair set, task) cells the K = 1 regime keeps, the difference bootstrapped with
 shared weights. Per-language BPB is left out (one task, bpb_dclm, at K = 1).
-The two regimes move different axes (`axes_moved`), a confound the table states.
+The two regimes move different axes (`axes_moved`), a confound the table states; the
+`mono-axis, deep vs shallow` rows are the like-for-like reading, the one decision both regimes make (the
+`arch` pairs of those rows: L1 has one, so rule 5 is met by the regime's (task, proxy) cell, not by the pair).
 
 Outputs (rq10_size_generalisation/pretraining/predictivity/review/):
     scale_trend_da_size_both_axes.csv              DA(p -> r) per block, population, scoring, pair set
@@ -88,6 +96,8 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from scipy.stats import norm
+from statsmodels.stats.multitest import multipletests
 
 _REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(_REPO), str(_REPO.parent)]
@@ -221,6 +231,32 @@ def effect_vs_noise(fin, rule, mask, fams, sizes, sd, per_size) -> pd.DataFrame:
                          "median_pooled_sd": k * sd.reindex(z["task"].unique()).median(),
                          "share_z_gt_2_pooled_sd": float((z["ratio"] / np.sqrt(2) > 2).mean())})
     out = pd.DataFrame(rows)
+    # 95 % intervals of the two medians: weighted medians under the two-way cluster bootstrap (task clusters x
+    # families, a decision weighing by its cluster's multiplicity times its two families'), shared draws
+    rng = np.random.default_rng(0)
+    fi = {f: i for i, f in enumerate(fams)}
+    t = pd.factorize(x["task"].map(G.base))[0]; nt = t.max() + 1
+    ab = x["pair"].str.split("|", expand=True)
+    x = x.assign(t=t, fa=ab[0].map(fi).to_numpy(), fb=ab[1].map(fi).to_numpy())
+    draws = [(np.bincount(rng.integers(0, nt, nt), minlength=nt), np.bincount(rng.integers(0, len(fams), len(fams)),
+                                                                              minlength=len(fams))) for _ in range(B)]
+    full = x.groupby(["axes", "task", "pair"])["size"].transform("nunique") == len(sizes)
+    ci = {}
+    for pop, y in (("all gated", x), ("fixed", x[full])):
+        for key, z in y.groupby(["rule", "axes", "size"]):
+            for col in ("ratio_size_sd", "ratio"):
+                q = z.dropna(subset=[col]).sort_values(col)
+                if q.empty:
+                    continue
+                v, tt, a, b = (q[c].to_numpy() for c in (col, "t", "fa", "fb"))
+                med = []
+                for wt, wf in draws:
+                    c = np.cumsum(wt[tt] * wf[a] * wf[b])
+                    med.append(v[np.searchsorted(c, c[-1] / 2)] if c[-1] > 0 else np.nan)
+                ci[(pop, *key, col)] = np.nanpercentile(med, [2.5, 97.5])
+    for col, name in (("ratio_size_sd", "median_delta_over_size_sd"), ("ratio", "median_delta_over_pooled_sd")):
+        lohi = [ci.get((p, r, a, sz, col), (np.nan, np.nan)) for p, r, a, sz in out[["population", "rule", "axes", "size"]].to_numpy()]
+        out[f"{name}_lo"], out[f"{name}_hi"] = np.array(lohi).T
     out["non_emb"] = out["size"].map(NON_EMB)
     return out.sort_values(["population", "rule", "axes", "non_emb"]).drop(columns="non_emb")
 
@@ -253,9 +289,12 @@ def figure(c: pd.DataFrame, c3: pd.DataFrame, ev: pd.DataFrame, path: Path) -> N
             h = ev[(ev["rule"] == r) & (ev["axes"] == axes) & (ev["population"] == "fixed")]
             h = h.assign(x=h["size"].map(NON_EMB)).sort_values("x")
             q = h.dropna(subset=["median_delta_over_size_sd"])
-            ax.plot(q["x"], q["median_delta_over_size_sd"], ls=ls, marker="o", ms=4, color=S.INK,
-                    label=f"{axes}, same-size SD ({int(h['n_tasks'].median()) if len(h) else 0} tasks)")
+            ax.errorbar(q["x"], q["median_delta_over_size_sd"], yerr=[q["median_delta_over_size_sd"] - q["median_delta_over_size_sd_lo"],
+                        q["median_delta_over_size_sd_hi"] - q["median_delta_over_size_sd"]], ls=ls, marker="o", ms=4,
+                        capsize=2, color=S.INK, label=f"{axes}, same-size SD ({int(h['n_tasks'].median()) if len(h) else 0} tasks)")
             ax.plot(h["x"], h["median_delta_over_pooled_sd"], ls=ls, lw=.8, color=S.MUTED, label=f"{axes}, pooled SD")
+            ax.fill_between(h["x"], h["median_delta_over_pooled_sd_lo"], h["median_delta_over_pooled_sd_hi"], color=S.MUTED,
+                            alpha=.15, lw=0)
             drawn.append(h.assign(panel="effect / seed SD"))
         ax.set_xscale("log"); sz = size_order(ev["size"].unique())
         ax.set_xticks([NON_EMB[s] for s in sz]); ax.set_xticklabels(sz); ax.minorticks_off()
@@ -268,7 +307,8 @@ def figure(c: pd.DataFrame, c3: pd.DataFrame, ev: pd.DataFrame, path: Path) -> N
     fig.suptitle("DA(p → r): lines, the 32 seed-1904 families complete to 1.7B, all gated decisions; open markers, the"
                  " six 3B families → 3B, the decisions present at every (p, r) (bBPB: five families);\n"
                  "below: design-pair gap over the seed SD (same size where replicated, else pooled), "
-                 "decisions present at every size, multi-axis dashed", fontsize=8.5)
+                 "decisions present at every size, multi-axis dashed; bars and bands: 95 % cluster bootstrap of the median "
+                 "(tasks x families, seed SD held fixed)", fontsize=8.5)
     fig.tight_layout()
     S.save(fig, path)
     pd.concat(drawn, ignore_index=True).to_csv(path.with_suffix(".csv"), index=False)
@@ -277,6 +317,7 @@ def figure(c: pd.DataFrame, c3: pd.DataFrame, ev: pd.DataFrame, path: Path) -> N
 def main(finals_pkl: Path | None) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     fin = pd.read_pickle(finals_pkl) if finals_pkl else finals(ladder_frame("predictivity_seeds", above_reference=True))
+    fin = fin[fin["frac"] > .99]          # the bBPB store stops early on 11 cells: a last row before the end is no final
     rule = rule_of(fin["task"].unique())
     rule = rule[rule.isin(SCORINGS)]
     mask = gate_mask(fin, POOL, REFERENCE)
@@ -311,7 +352,7 @@ def main(finals_pkl: Path | None) -> None:
         moves_arch = arch[d["a"].to_numpy()] != arch[d["b"].to_numpy()]
         at600 = (d["size"].astype(str) == "600M") | (d["ref"].astype(str) == "600M")
         cs, fs = [], []
-        pops = [("all gated", d), ("fixed", fixed(d)), ("size-matched", rule5(d[~(moves_arch & at600.to_numpy())]))]
+        pops = [("all gated", d), ("fixed", rule5(fixed(d))), ("size-matched", rule5(d[~(moves_arch & at600.to_numpy())]))]
         if block == "ladder":
             dec = d.loc[(d["ref"] == TARGET_SIZE) & (d["z"] > 2), ["rule", "axes", "task", "pair"]].drop_duplicates()
             early = d[d["ref"] != TARGET_SIZE].merge(dec, on=["rule", "axes", "task", "pair"])
@@ -325,6 +366,10 @@ def main(finals_pkl: Path | None) -> None:
     cells["ratio"] = cells["ref"].astype(str).map(NON_EMB) / cells["size"].astype(str).map(NON_EMB)
     cells.to_csv(OUT / "scale_trend_da_size_both_axes.csv", index=False)
     fit = pd.concat([out[b][2] for b in out], ignore_index=True)
+    # two-sided bootstrap p of b = 0 and Holm per (block, model, term) over scorings, pair sets and populations:
+    # "the reference trend is significant on X only" is a pick among those lines
+    fit["p_boot"] = 2 * norm.sf(np.abs(fit["coef"]) / ((fit["hi"] - fit["lo"]) / (2 * norm.ppf(.975))))
+    fit["p_holm"] = fit.groupby(["block", "model", "term"])["p_boot"].transform(lambda p: multipletests(p, method="holm")[1])
     fit.to_csv(OUT / "scale_trend_da_size_fit_both_axes.csv", index=False)
     print(fit.round(3).to_string())
 
@@ -333,7 +378,7 @@ def main(finals_pkl: Path | None) -> None:
     d3 = d3[d3["ref"].isin([TARGET_SIZE, REFERENCE]) & (d3["size"].astype(str) != TARGET_SIZE)]
     k = ["rule", "axes", "task", "size", "pair"]
     both = d3.groupby(k, observed=True)["ref"].transform("nunique") == 2
-    c, reps = boot_cells(d3[both], ["rule", "axes", "size", "ref"], len(three))
+    c, reps = boot_cells(rule5(d3[both]), ["rule", "axes", "size", "ref"], len(three))
     i3 = c.index[c["ref"] == REFERENCE]; i17 = c.index[c["ref"] == TARGET_SIZE]
     diff = reps[:, i3] - reps[:, i17]
     cmp_ = (c.loc[i3, ["rule", "axes", "size", "n_pairs", "n_tasks"]].reset_index(drop=True)
@@ -360,6 +405,15 @@ def main(finals_pkl: Path | None) -> None:
     mix = (d[d["axes"] == "mono-axis"].drop_duplicates(["regime", "pair"]).groupby("regime", observed=True)["axis"]
            .agg(lambda v: ", ".join(f"{k} {n}" for k, n in v.value_counts().items() if n)))
     c["axes_moved"] = c["regime"].map(mix).where(c["axes"] == "mono-axis")
+    # like for like: the one decision both regimes make, deep vs shallow (the mono-axis `arch` pairs of the
+    # rows above, so rule 5 is met by the regime's (task, proxy) cell and the DA reads one of its pairs)
+    a = d[(d["axes"] == "mono-axis") & (d["axis"] == "arch")].assign(axes="mono-axis, deep vs shallow")
+    ca, reps = boot_cells(a, ["rule", "axes", "regime"], len(ladder))
+    j1, j2 = ca.index[ca["regime"] == "within K=1"], ca.index[ca["regime"] == "within K>1"]
+    ca.loc[j1, "diff_vs_K>1"] = ca.loc[j1, "da"].to_numpy() - ca.loc[j2, "da"].to_numpy()
+    diff = reps[:, j1] - reps[:, j2]
+    ca.loc[j1, "diff_lo"], ca.loc[j1, "diff_hi"] = np.nanpercentile(diff, 2.5, axis=0), np.nanpercentile(diff, 97.5, axis=0)
+    c = pd.concat([c, ca.assign(axes_moved="arch")], ignore_index=True)
     c.to_csv(OUT / "scale_trend_da_size_by_L1_both_axes.csv", index=False); print(c.round(3).to_string())
 
     # recipe breadth: DA to 1.7B per moved axis, pooled over the proxies, the 600M depth pairs flagged

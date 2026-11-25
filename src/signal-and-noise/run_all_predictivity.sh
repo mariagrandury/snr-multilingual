@@ -408,6 +408,31 @@ run $PY analysis/rq10_size_generalisation/reference_consistency.py --pool predic
 # two other references: the 1B rung at each of its three seeds, and the one 3B family at K = 30
 run $PY analysis/rq10_size_generalisation/reference_choice.py --pool predictivity
 
+pass "ARR review — the analyses behind the rebuttal (outputs in <rq>/pretraining/predictivity/review/)"
+# They read one pickle of the finals of predictivity_seeds with the 3B rung (above_reference=True: rq10's rule-10
+# exemption; every script but scale_trend drops 3B itself), built once here; the decision-accuracy, noise and
+# surrogate tables of rq02-rq04, rq07 and rq13 are read as functions or files, so the lane waits for them.
+# review_cost reads review_regret's helpers and must follow it; english_share and external_scale read the
+# 36-sweep and reference_hf parquets; reformulation_consistency reads the per-item store (nothing without it).
+lane review gate rq00 rq01 da rq02 rq03 rq04 rq07 rq10 rq13
+REVIEW_DIR=${REVIEW_DIR:-${TMPDIR:-/tmp}/snr-review}; mkdir -p "$REVIEW_DIR/coverage"
+REVIEW_FINALS=$REVIEW_DIR/finals_seeds_aboveref.pkl
+fresh "$REVIEW_FINALS" || run $PY -c "import sys; from analysis.utils import finals, ladder_frame; finals(ladder_frame('predictivity_seeds', above_reference=True)).to_pickle(sys.argv[1])" "$REVIEW_FINALS"
+run $PY analysis/rq02_decision_accuracy/review_regret.py --finals "$REVIEW_FINALS"
+run $PY analysis/rq02_decision_accuracy/review_cost.py --finals "$REVIEW_FINALS"
+run $PY analysis/rq02_decision_accuracy/review_coverage.py --finals "$REVIEW_FINALS" --cache "$REVIEW_DIR/coverage"
+run $PY analysis/rq02_decisive_pairs/review_reference_noise.py --finals "$REVIEW_FINALS"
+run $PY analysis/rq04_surrogates/review_english_surrogates.py --finals "$REVIEW_FINALS"
+run $PY analysis/rq10_size_generalisation/review_scale_trend.py --finals "$REVIEW_FINALS"
+run $PY analysis/rq10_size_generalisation/review_external_scale.py
+# the public base models beyond the ladder: honest nulls, size tiers, late checkpoints, the size gap (reference_hf parquet)
+run $PY analysis/rq10_size_generalisation/review_external_complement.py
+run $PY analysis/rq13_english_only/review_english_reading.py
+# the 36-model English-share replication: seeds 28/1797 (vLLM only), then all three seeds (the headline)
+run $PY analysis/rq02_decision_accuracy/review_english_share.py
+run $PY analysis/rq02_decision_accuracy/review_english_share.py --seeds 28 1797 1904
+run $PY analysis/rq00_task_reformulation/review_reformulation_consistency.py
+
 pass "rq11 — the evaluation recipe"
 # which benchmark, posed how (original, rf, rfgm) and scored how (accuracy, bBPB), reads the reference
 # from the smallest proxy: reads rq02's per-task early-small table, so it runs after rq02 (tau = utils.RELIABLE_DA)
@@ -415,7 +440,7 @@ lane rq11 rq02
 run $PY analysis/rq11_evaluation_recipe/recipe.py --pool predictivity
 
 pass "report figures and the rules check"
-lane final bpb gate rq00 rq01 da rq02 rq04snr rq04 rq05 rq03 rq06 rq07 rq13 rq08 rq12 rq09 rq09da rq10 rq11
+lane final bpb gate rq00 rq01 da rq02 rq04snr rq04 rq05 rq03 rq06 rq07 rq13 rq08 rq12 rq09 rq09da rq10 review rq11
 run $PY analysis/report_figures/make_figures.py
 # every table on disk against analysis/RULES.md (rule 14)
 run $PY analysis/check_rules.py --quiet

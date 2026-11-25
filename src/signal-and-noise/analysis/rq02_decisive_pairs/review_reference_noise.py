@@ -57,8 +57,13 @@ accuracy unless named, 90M-1B proxies, ranges over sizes).
   - DA(90M) on multi-axis accuracy +0.05 [0.02, 0.08] at k = 0, +0.13 [0.05,
   0.22] at k = 2, +0.15 [0.05, 0.26] at k = 3; on mono-axis accuracy +0.03 to
   +0.10 with intervals including 0 at k <= 2 (+0.16 [0.005, 0.33] at k = 3 on
-  309 pairs); bBPB does not rise with size. The size trend is a multi-axis
-  accuracy effect.
+  309 pairs); bBPB does not rise with size. Holm over the 24 rows (2 pair
+  sets x 3 scorings x 4 k): multi-axis accuracy p_holm 0.06 (k = 0), 0.02
+  (k = 1, 2), 0.06 (k = 3); every mono-axis row >= 0.96. The size trend is a
+  multi-axis accuracy effect, significant after Holm on the k = 1-2 strata only.
+- Ties. A tie on either side (7 % of accuracy decisions) is a miss for DA and
+  1/2 for the ceiling; counted 1/2, accuracy DA is 0.536-0.554 (mono) and
+  0.560-0.593 (multi), level with the deconvolved ceiling.
 - bBPB against accuracy on the same benchmark task, size and pair
   (decisive_da_size_bbpb_vs_acc_both_axes.csv): multi-axis +0.07 to +0.12 at
   k = 0 (every interval excludes 0), +0.03 to +0.14 at k = 2 (lower bounds
@@ -79,7 +84,11 @@ Sensitivity analysis (model-based; read after the above).
   (intervals 0.527-0.576) and 0.568-0.573 multi (0.553-0.606); bBPB 0.531
   [0.520, 0.547] mono and 0.549 [0.535, 0.557] multi; 0.52-0.69 over the four
   sd choices (task sd highest, extrap lowest). Accuracy DA sits 0.01-0.04
-  below the deconvolved family ceiling.
+  below the deconvolved family ceiling. Ties: DA counts a tie on one side only
+  (accuracy is quantised by the item count) as a miss and a tie on both sides
+  as agreement (0.4-0.5 % of accuracy decisions), the ceiling scores any tie
+  1/2; `da_ties_half` counts a tie on either side 1/2 and is the like-for-like comparator
+  (`share_tie`, `da_ties_half_minus_ceiling_deconv`).
 - q, the DA against a noiseless reference, depends on how the proxy's
   agreement with the true sign varies with the true gap: q(m) constant
   (q_const), Phi(k m) (q_phi_km, k fitted to the DA) or Phi(a + k m)
@@ -112,7 +121,10 @@ Sensitivity analysis (model-based; read after the above).
    (1 - DA) beside share_coin_flip = 2 (1 - oracle) (what a DA = 1/2 proxy
    scores: share_noise does not tell a useful proxy from a coin flip); ranges
    over sd choices in _min/_max, 95 % intervals for the family sd from the
-   same resamples; the deconvolved ceilings and q models above.
+   same resamples; the deconvolved ceilings and q models above. share_z_below_1 /
+   share_z_above_2: the share of decisions the reference separates by less than one /
+   more than two noise units (family sd). ceiling_deconv_minus_da and
+   da_ties_half_minus_ceiling_deconv carry intervals paired on the ceiling's 50 resamples.
 2. seed_reference_da_size_both_axes.csv: the four 1B designs trained at three
    seeds (deep L1, L2, L30-A, L30-B; seeds 1904, 28, 1797; L1 trains English
    only, so 40-52 accuracy and 116 bBPB tasks). Proxies 90M-600M (seed 1904)
@@ -134,7 +146,9 @@ Sensitivity analysis (model-based; read after the above).
    DA(90M proxy) on the same (task, pair) rows; decisive_da_size_bbpb_vs_acc_
    both_axes.csv: DA(bBPB twin vs bBPB at 1.7B) - DA(accuracy) on the same
    (benchmark task, size, pair), each decisive under its own sd, rule 5 after
-   every merge. decisive_da_size_by_z_both_axes.csv: DA per bin of z (family
+   every merge; both carry the two-sided bootstrap p of 0 and its Holm adjustment over
+   every row of the table (`p_holm`, the column a "on X only" claim reads).
+   decisive_da_size_by_z_both_axes.csv: DA per bin of z (family
    sd; < 1, 1-1.5, 1.5-2, 2-3, > 3), rule 5 within each bin, with pairs, tasks
    and intervals (finer bins than arr/da_by_z.csv).
 4. Intervals: 95 % two-way cluster bootstrap over tasks (twins one cluster)
@@ -248,6 +262,24 @@ def resampled_means(d: pd.DataFrame, keys: list, cols: dict, B: int = 1000) -> d
     return out
 
 
+def with_p(t: pd.DataFrame, d: pd.DataFrame, v, keys=KEYS) -> pd.DataFrame:
+    """`booted`'s table `t` of the mean of `v` with its two-sided p of 0 on the normal approximation of `boot`'s
+    resamples (estimate / bootstrap SE: a percentile p cannot go below 1/1000, too coarse for Holm)."""
+    r = resampled_means(d, keys, {"v": v})["v"]
+    est = pd.Series(np.asarray(v, float)).groupby(d.groupby(keys, sort=False).ngroup().to_numpy()).mean().to_numpy()
+    return t.assign(p_boot=2 * norm.sf(np.abs(est) / np.nanstd(r, axis=0)))
+
+
+def holm(t: pd.DataFrame) -> pd.DataFrame:
+    """Holm over every row of a table: a claim that an effect holds on one pair set, scoring or k and not on the
+    others is a pick among the rows, so only `p_holm` supports it."""
+    from statsmodels.stats.multitest import multipletests
+    ok = t["p_boot"].notna().to_numpy()
+    t = t.reset_index(drop=True)
+    t.loc[ok, "p_holm"] = multipletests(t.loc[ok, "p_boot"], method="holm")[1]
+    return t
+
+
 def readings_of(da, oracle) -> dict:
     """What a DA means against an oracle bound F (all from the script's model):
     q = 1/2 + (DA - 1/2) / (2F - 1), the DA against a noiseless reference; share_recovered = (q - DA) / (1 - DA),
@@ -323,7 +355,10 @@ def q_models(z, y, w0=None) -> dict:
 def decomposition(d: pd.DataFrame) -> pd.DataFrame:
     d = rule5(d.dropna(subset=[f"z_{c}" for c in SD_CHOICES]))
     p = {c: phi(d[f"z_{c}"]) for c in SD_CHOICES}
-    t = booted(d, {"da": d["agree"], "rest": p["family"] - d["agree"]} | {f"oracle_{c}": p[c] for c in SD_CHOICES})
+    tie = (d["gap"] == 0) | (d["zp"] == 0)              # a tie on either side: DA a miss (both tied: agree), the ceiling 1/2
+    t = booted(d, {"da": d["agree"], "da_ties_half": np.where(tie, .5, d["agree"]), "share_tie": tie,
+                   "rest": p["family"] - d["agree"], "share_z_below_1": d["z"] < 1, "share_z_above_2": d["z"] > 2}
+               | {f"oracle_{c}": p[c] for c in SD_CHOICES})
     for c in SD_CHOICES:
         t = t.assign(**{f"{k}_{c}": v for k, v in readings_of(t["da"], t[f"oracle_{c}"]).items()})
     r = resampled_means(d, KEYS, {"da": d["agree"], "oracle": p["family"]})
@@ -335,13 +370,21 @@ def decomposition(d: pd.DataFrame) -> pd.DataFrame:
     rows, x = [], d[d["rule"] != "bpb"]
     cells = list(x.groupby(KEYS).groups.items())
     fits = [npmle(x.loc[ix, "z"])[0] for _, ix in cells]
-    reps = np.array([[npmle(x.loc[ix, "z"], wb[ix], w0=f)[0] @ norm.cdf(GRID) for (_, ix), f in zip(cells, fits)]
-                     for wb in (pd.Series(w, d.index) for w in resample_weights(d, 50))])   # the ceiling, resampled
-    for (key, ix), f, rep_ in zip(cells, fits, reps.T):
+    half = pd.Series(np.where(tie, .5, d["agree"]), d.index)
+    wmean = lambda v, w: (w * v).sum() / w.sum()
+    reps, da_reps, half_reps = [], [], []          # the ceiling resampled, and both DAs on the same 50 resamples
+    for wb in (pd.Series(w, d.index) for w in resample_weights(d, 50)):
+        reps.append([npmle(x.loc[ix, "z"], wb[ix], w0=f)[0] @ norm.cdf(GRID) for (_, ix), f in zip(cells, fits)])
+        da_reps.append([wmean(x.loc[ix, "agree"].astype(float), wb[ix]) for _, ix in cells])
+        half_reps.append([wmean(half[ix], wb[ix]) for _, ix in cells])
+    reps, da_reps, half_reps = np.array(reps), np.array(da_reps), np.array(half_reps)
+    for (key, ix), f, rep_, da_, half_ in zip(cells, fits, reps.T, da_reps.T, half_reps.T):
         g = x.loc[ix]
         r = q_models(g["z"], g["agree"], w0=f)
         r |= {f"ceiling_deconv_{c}": float(npmle(g[f"z_{c}"])[0] @ norm.cdf(GRID)) for c in SD_CHOICES[1:]}
         r["ceiling_deconv_family_lo"], r["ceiling_deconv_family_hi"] = np.percentile(rep_, [2.5, 97.5])
+        r["ceiling_deconv_minus_da_lo"], r["ceiling_deconv_minus_da_hi"] = np.percentile(rep_ - da_, [2.5, 97.5])
+        r["da_ties_half_minus_ceiling_deconv_lo"], r["da_ties_half_minus_ceiling_deconv_hi"] = np.percentile(half_ - rep_, [2.5, 97.5])
         rows.append(dict(zip(KEYS, key)) | r)
     t = t.merge(pd.DataFrame(rows).rename(columns={"ceiling_deconv": "ceiling_deconv_family"}), on=KEYS, how="left")
     qm = t[[f"q_{m}" for m in ("const", "phi_km", "phi_akm")]]
@@ -350,6 +393,8 @@ def decomposition(d: pd.DataFrame) -> pd.DataFrame:
                                                                       for c in ("q_model_min", "q_model_max")]
     for c in SD_CHOICES:
         t[f"da_below_ceiling_deconv_{c}"] = t["da"] <= t[f"ceiling_deconv_{c}"]
+    t["da_ties_half_minus_ceiling_deconv"] = t["da_ties_half"] - t["ceiling_deconv_family"]
+    t["ceiling_deconv_minus_da"] = t["ceiling_deconv_family"] - t["da"]
     return t.assign(interpretable=(t["rule"] != "bpb") & t["da_below_ceiling_deconv_family"])
 
 
@@ -447,15 +492,17 @@ def decisive(d: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]
             pd.MultiIndex.from_frame(t[KEYS])).to_numpy()))
         m = x[x["size"] == "90M"].merge(x[x["size"] == "1B"][on + ["rule", "agree"]], on=on + ["rule"], suffixes=("", "_1b"))
         m = rule5(m)
-        trend.append(booted(m.assign(size="1B-90M"), {"da_diff": m["agree_1b"] - m["agree"]}).assign(k=k))
+        m = m.assign(size="1B-90M", da_diff=m["agree_1b"] - m["agree"])
+        trend.append(with_p(booted(m, {"da_diff": m["da_diff"]}), m, m["da_diff"]).assign(k=k))
         acc, bb = x[x["rule"] == "accuracy"], x[x["rule"] == "bbpb"]
         m = acc.merge(bb.assign(task=bb["task"].str.replace(r"^bbpb_", "", regex=True))[on + ["size", "agree"]],
                       on=on + ["size"], suffixes=("", "_bb"))
         m = rule5(m)
-        twin.append(booted(m.assign(rule="bbpb-accuracy"), {"da_diff": m["agree_bb"] - m["agree"],
-                                                            "da_acc": m["agree"], "da_bbpb": m["agree_bb"]}).assign(k=k))
+        m = m.assign(rule="bbpb-accuracy")
+        twin.append(with_p(booted(m, {"da_diff": m["agree_bb"] - m["agree"], "da_acc": m["agree"], "da_bbpb": m["agree_bb"]}),
+                           m, m["agree_bb"] - m["agree"]).assign(k=k))
     flag = lambda x: x.assign(interpretable=x["rule"] != "bpb")      # BPB: the seed sd unit does not fit (decomposition)
-    return flag(pd.concat(tabs)), flag(pd.concat(trend)), pd.concat(twin)
+    return flag(pd.concat(tabs)), holm(flag(pd.concat(trend))), holm(pd.concat(twin))
 
 
 def figure(dec: pd.DataFrame, sr: pd.DataFrame, path: Path) -> None:
@@ -515,7 +562,7 @@ def figure(dec: pd.DataFrame, sr: pd.DataFrame, path: Path) -> None:
 def main(out: Path, cache: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     fin = pd.read_pickle(cache) if cache.exists() else finals(ladder_frame("predictivity_seeds", above_reference=True))
-    fin = fin[fin["size"] != "3B"]
+    fin = fin[(fin["size"] != "3B") & (fin["frac"] > .99)]          # the bBPB store stops early on 11 cells: no final
     rule = rule_of(fin["task"].unique())
     mask = load_mask(POOL)
     per_size, sd_task, st = seed_table(fin, rule)

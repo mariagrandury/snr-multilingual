@@ -4,7 +4,6 @@ token ratio at the 50 % threshold of Table 7. Reads only committed tables and
 configs (no ladder frame), writes nothing outside --out.
 
     accounting_flow.csv     the funnel: considered -> discarded / screened -> analysed -> gated -> figures
-    accounting_sizes.csv    analysed tasks passing the gate per size (90M-3B), with the 3B evaluation count
     accounting_table6.csv   Table 6 reconciliation: rows, tasks counted per format and per item set, per group
     threshold_ratio.csv     per Table 7 benchmark format: 50 % thresholds at 90M and 1.7B, the ratio or its bound
 
@@ -99,10 +98,7 @@ def flow(c: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
               for k, n in da.items() if k != "1.7B"]     # 1.7B is the reference, not a proxy
     lines += [(f"Fig. 4 at {k}", "accuracy above chance at proxy and 1.7B + bBPB", np.nan, int(n)) for k, n in sur.items()]
     out = pd.DataFrame(lines, columns=["step", "rule", "benchmarks", "tasks"])
-    sizes = pd.DataFrame({"size": SIZES, "evaluated": [int(gated[s].notna().sum()) for s in SIZES],
-                          "pass": [int((gated[s] == 1).sum()) for s in SIZES],
-                          "note": [""] * 6 + ["above the 1.7B reference (rule 10): the size-generalisation check only"]})
-    return out, sizes
+    return out
 
 
 def table6(c: pd.DataFrame) -> pd.DataFrame:
@@ -149,15 +145,14 @@ def thresholds() -> pd.DataFrame:
 def main(out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     c = considered()
-    f, sizes = flow(c)
+    f = flow(c)
     f.to_csv(out / "accounting_flow.csv", index=False)
-    sizes.to_csv(out / "accounting_sizes.csv", index=False)
     t6 = table6(c)
     t6.to_csv(out / "accounting_table6.csv", index=False)
     th = thresholds()
     th.to_csv(out / "threshold_ratio.csv", index=False)
     with pd.option_context("display.width", 250, "display.max_colwidth", 90):
-        print(f.to_string(index=False)); print(sizes.to_string(index=False)); print(t6.to_string(index=False))
+        print(f.to_string(index=False)); print(t6.to_string(index=False))
         print(th.drop(columns=["name"]).to_string(index=False))
     print("families in the threshold CSV:", len(th), "| in Table 7:", int(th["in_table7"].sum()),
           "| never 50% pooled over sizes:", int(th["never_50_pooled"].sum()), "| never 50% at any size:", int(th["never_50_at_any_size"].sum()),

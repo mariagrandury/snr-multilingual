@@ -9,7 +9,9 @@ agree normally, 0.72-0.80). Check 2 on the 33 parallel languages is within 2.5 S
 and 3 normal); azj_Latn is next (-2.4 SE). INCLUDE: 19 of 21 gated, aligned languages pass (median 0.83, excess flips
 2.0 %); azerbaijani is an outlier on agreement (0.55, z 5.16) and answer-key flips (6.0 %, z 4.50) with its alignment
 verified by ll/byte (0.67 against at most 0.09 shifted), likely a heavier rewrite, consistent with azj_Latn; arabic
-is borderline (z 2.98). INCLUDE japanese and malayalam cannot be aligned locally (korean and nepali only partly).
+is borderline (z 2.98). After Holm (one-sided, normal approximation of the robust z): tha_Thai (check 2, p_holm
+0.0007 on its SE), azerbaijani (agreement 3e-6, flips 7e-5) and arabic agreement (0.028) remain; azj_Latn only on
+its robust z (0.047), not on its SE (0.26). INCLUDE japanese and malayalam cannot be aligned locally (korean and nepali only partly).
 
 Population. The per-item store `rq08_subset_selection/per_item_store/predictivity_schemes` (final checkpoints,
 seed 1904, 90M-1.7B, each task read only on the runs that train its language, rule 2), families `rf_belebele` /
@@ -68,6 +70,14 @@ Checks.
                floor is near 0 in both families (median 0.05 % of items, at most 2.4 %), so the excess is close to
                the raw half-run rate.
   4 INCLUDE    checks 1 and 3 (INCLUDE is not parallel across languages, so no check 2).
+Medians over languages carry a 95 % bootstrap interval (languages resampled, `median_band`). Per language, the
+ceiling-corrected rho and the excess flip rate carry a 95 % item-bootstrap interval (`item_band`: ITEM_BOOT item
+resamples with the first ITEM_SPLITS run halves held fixed, on the items both twins score), the cross-lingual
+difference its item-bootstrap SE; the figure draws them as bars.
+Multiple comparisons: one test per language and check, so each flag also carries a one-sided p in the bad direction
+(normal approximation of the robust z; of `xl_diff_over_se` for check 2) and its Holm adjustment over the languages
+of its family and check in the headline population (`p_holm_<check>`, `holm_<check>` in the summary): a language is
+"flagged" only where p_holm < 0.05.
 Outlier languages: robust z (median, 1.4826 MAD) computed within each summary population, flagged at |z| >= 3 in
 the bad direction (low agreement, high excess flips), borderline from 2.5. The by-language table carries the z of
 the headline population (gated at 1B and 1.7B, alignment not uncertain); `_flipped_items.csv` lists every flipped
@@ -125,6 +135,7 @@ BOOT = 200
 GATE_SIZES = ("1B", TARGET_SIZE)
 MANUAL = (0.05, 0.07)                                      # the manual review's defect estimate
 RNG = np.random.default_rng(1904)
+ITEM_BOOT, ITEM_SPLITS = 200, 10                           # item_band: item resamples x fixed run halves
 
 
 def load(fam: str) -> tuple[dict[str, pd.DataFrame], pd.Series]:
@@ -226,6 +237,31 @@ def halves(cols: list[str]) -> list[tuple[list, list]]:
     return out
 
 
+def item_band(rf: pd.DataFrame, gm: pd.DataFrame, splits: list) -> dict:
+    """95 % item-bootstrap intervals of the ceiling-corrected rho and the excess flip rate: the items both twins
+    score resampled ITEM_BOOT times (its own generator, so RNG's draws are unchanged), the first ITEM_SPLITS run
+    halves of `per_language` held fixed, the ratio of the split means as in the point estimate."""
+    from scipy.stats import rankdata
+    idx = np.random.default_rng(0).integers(0, len(rf), (ITEM_BOOT, len(rf)))
+
+    def r(x, y):                                    # row-wise Spearman of x[idx] and y[idx]
+        a, b = rankdata(x[idx], axis=1), rankdata(y[idx], axis=1)
+        a, b = a - a.mean(1, keepdims=True), b - b.mean(1, keepdims=True)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            return (a * b).sum(1) / np.sqrt((a * a).sum(1) * (b * b).sum(1))
+    rel_rf = rel_gm = cross = floor = across = 0
+    for A, B in splits[:ITEM_SPLITS]:
+        ra, rb, ga, gb = (x[c].mean(1).to_numpy() for x, c in ((rf, A), (rf, B), (gm, A), (gm, B)))
+        rel_rf, rel_gm = rel_rf + r(ra, rb), rel_gm + r(ga, gb)
+        cross = cross + (r(ra, gb) + r(rb, ga)) / 2
+        flip = lambda h, l: ((h >= HI) & (l <= LO))[idx].mean(1)          # noqa: E731
+        floor, across = floor + (flip(ra, rb) + flip(rb, ra)) / 2, across + (flip(ra, gb) + flip(rb, ga)) / 2
+    with np.errstate(invalid="ignore"):
+        corr = cross / np.sqrt(rel_rf * rel_gm)
+    return {f"{c}_{k}": v for c, x in (("rho_ceiling_corrected", corr), ("flip_excess", (across - floor) / ITEM_SPLITS))
+            for k, v in zip(("lo", "hi"), np.nanpercentile(x, [2.5, 97.5]))}
+
+
 def per_language(task: str, m: dict) -> tuple[dict, pd.Series, pd.Series]:
     C, M = m["correct"], m["margin"]
     rf, gm = C["rf"], C["gm"]
@@ -252,6 +288,7 @@ def per_language(task: str, m: dict) -> tuple[dict, pd.Series, pd.Series]:
            "flip_excess": across - floor,
            "flip_given_rf_confident": down[ok].sum() / (dr[ok] >= HI).sum(),
            "flip_excess_given_rf_confident": (across - floor) / conf_half}
+    row |= item_band(rf[ok], gm[ok], splits)
     sb = lambda r: 2 * r / (1 + r)                                    # noqa: E731  Spearman-Brown, half -> full
     row |= {"rel_full_rf": sb(rel_rf), "rel_full_rfgm": sb(rel_gm)}
     flips = pd.DataFrame({"rf_share_right": dr, "rfgm_share_right": dg,
@@ -297,6 +334,25 @@ def zscores(g: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame({k: sign * robust_z(g[c]) for k, (c, sign) in Z.items() if c in g}, index=g.index)
 
 
+def holm_p(g: pd.DataFrame) -> pd.DataFrame:
+    """One-sided p in the bad direction per check (normal approximation of the robust z; for check 2 also of the
+    difference over its item-bootstrap SE) and its Holm adjustment over the languages of `g`."""
+    from scipy.stats import norm
+    from statsmodels.stats.multitest import multipletests
+    z = zscores(g)
+    if "xl_diff_over_se" in g:
+        z["cross_lingual_se"] = -g["xl_diff_over_se"]
+    out = {}
+    for k, v in z.items():
+        p = pd.Series(norm.sf(v), v.index).where(v.notna())
+        ok = p.notna()
+        out[f"p_{k}"] = p
+        out[f"p_holm_{k}"] = pd.Series(np.nan, v.index)
+        if ok.any():
+            out[f"p_holm_{k}"][ok] = multipletests(p[ok], method="holm")[1]
+    return pd.DataFrame(out, index=g.index)
+
+
 def populations(d: pd.DataFrame) -> dict[str, pd.Series]:
     ok = d["alignment"] != "uncertain"
     gated = (d[[f"gate_{tw}_{s}" for tw in ("rf", "rfgm") for s in GATE_SIZES]] == 1).all(axis=1)
@@ -332,7 +388,7 @@ def main() -> None:
             d = d.merge(cross_lingual(d, {k: pd.DataFrame(v) for k, v in D.items()}, nbytes),
                         left_on="lang", right_index=True)
         head = populations(d)["gated and alignment not uncertain"]
-        d = d.join(zscores(d[head]).add_prefix("z_"))
+        d = d.join(zscores(d[head]).add_prefix("z_")).join(holm_p(d[head]))
         tables.append(d)
     al = pd.DataFrame(aligns)
     al.to_csv(OUT / "reformulation_consistency_alignment.csv", index=False)
@@ -373,6 +429,15 @@ def pilot_validation(aligned: dict) -> None:
     print(u.groupby("task")["agree"].agg(["size", "sum"]).to_string())
 
 
+def median_band(v: pd.Series, n: int = 2000) -> tuple[float, float]:
+    """95 % percentile bootstrap interval of the median over languages (languages resampled)."""
+    v = v.dropna().to_numpy()
+    if len(v) < 2:
+        return np.nan, np.nan
+    m = np.median(v[np.random.default_rng(0).integers(0, len(v), (n, len(v)))], axis=1)
+    return tuple(np.percentile(m, [2.5, 97.5]))
+
+
 def summary(d: pd.DataFrame) -> None:
     rows = []
     for (fam, sub), g in [((f, name), g[sel.loc[g.index]]) for f, g in d.groupby("family")
@@ -381,6 +446,10 @@ def summary(d: pd.DataFrame) -> None:
         flagged = {f"{w}_{k}": " ".join(f"{g.at[i, 'lang']} ({v:+.2f})" for i, v in z[k].sort_values().items()
                                         if lo <= v < hi)
                    for k in z for w, lo, hi in (("flag", 3, np.inf), ("borderline", 2.5, 3))}
+        hp = holm_p(g)
+        flagged |= {f"holm_{k.removeprefix('p_holm_')}": " ".join(f"{g.at[i, 'lang']} ({v:.3g})"
+                                                                   for i, v in hp[k].sort_values().items() if v < .05)
+                    for k in hp if k.startswith("p_holm_")}
         rows.append({"family": fam, "languages": sub, "n": len(g), "items": g["items"].sum(),
                      **{f"median_{c}": g[c].median() for c in
                         ("rho", "rho_ceiling_corrected", "rel_half_rf", "rel_half_rfgm", "flip_right_to_wrong",
@@ -388,6 +457,9 @@ def summary(d: pd.DataFrame) -> None:
                      **({"n_cross_lingual": int(g["parallel_order"].sum()),
                          "min_xl_diff_over_se": g["xl_diff_over_se"].min(),
                          "max_xl_diff_over_se": g["xl_diff_over_se"].max()} if "xl_diff_over_se" in g else {}),
+                     **{f"median_{c}_{k}": v for c in ("rho_ceiling_corrected", "flip_excess", "flip_given_rf_confident",
+                                                       "xl_disatt_diff") if c in g
+                        for k, v in zip(("lo", "hi"), median_band(g[c]))},
                      "max_flip_right_to_wrong": g["flip_right_to_wrong"].max(), "max_flip_excess": g["flip_excess"].max(),
                      "max_flip_given_rf_confident": g["flip_given_rf_confident"].max(),
                      "share_noise_floor_zero": (g["flip_half_rf_vs_rf"] == 0).mean(),
@@ -419,6 +491,11 @@ def figure(d: pd.DataFrame) -> None:
     rank = d.groupby("family")["rho_ceiling_corrected"].rank(pct=True)
     for k, fam in enumerate(FAMILIES):
         f = d["family"] == fam
+        axs[0].errorbar(rank[f], d.loc[f, "rho_ceiling_corrected"], yerr=[d.loc[f, "rho_ceiling_corrected"] - d.loc[f, "rho_ceiling_corrected_lo"],
+                        d.loc[f, "rho_ceiling_corrected_hi"] - d.loc[f, "rho_ceiling_corrected"]], fmt="none", lw=.5,
+                        color=S.SERIES[k], alpha=.5)
+        axs[2].errorbar(d.loc[f, "flip_right_to_wrong"], d.loc[f, "flip_excess"], yerr=[d.loc[f, "flip_excess"] - d.loc[f, "flip_excess_lo"],
+                        d.loc[f, "flip_excess_hi"] - d.loc[f, "flip_excess"]], fmt="none", lw=.5, color=S.SERIES[k], alpha=.5)
         dots(axs[0], f, rank, d["rho_ceiling_corrected"], S.SERIES[k], fam)
         names(axs[0], f, rank, d["rho_ceiling_corrected"], "z_agreement")
         dots(axs[2], f, d["flip_right_to_wrong"], d["flip_excess"], S.SERIES[k], fam)
@@ -427,6 +504,8 @@ def figure(d: pd.DataFrame) -> None:
     axs[0].set(xlabel="languages, ranked", ylabel="ceiling-corrected Spearman rho",
                title="1  RF vs LLM-RF item difficulty")
     b = (d["family"] == "belebele") & (d["parallel_order"] == True)
+    axs[1].errorbar(d.loc[b, "xl_disatt_rf"], d.loc[b, "xl_disatt_rfgm"], yerr=1.96 * d.loc[b, "xl_diff_se"], fmt="none", lw=.5,
+                    color=S.SERIES[0], alpha=.5)
     dots(axs[1], b, d["xl_disatt_rf"], d["xl_disatt_rfgm"], S.SERIES[0], "belebele")
     names(axs[1], b, d["xl_disatt_rf"], d["xl_disatt_rfgm"], "z_cross_lingual")
     xy = d.loc[b, ["xl_disatt_rf", "xl_disatt_rfgm"]]
@@ -444,7 +523,7 @@ def figure(d: pd.DataFrame) -> None:
     fig.text(0.5, -0.06, "Per-item store, final checkpoints, seed 1904, trained languages, item difficulty = mean "
              "acc_norm of the 1B and 1.7B runs, ceiling from random halves of those runs, one point per language. "
              "Grey: a twin below chance at 1B or 1.7B. Hollow: alignment uncertain. Named: |robust z| >= 3 among the "
-             "gated, aligned languages.", ha="center", fontsize=7, color=S.MUTED, wrap=True)
+             "gated, aligned languages. Bars: 95 % item bootstrap (panel 2: of LLM-RF minus RF, drawn on LLM-RF).", ha="center", fontsize=7, color=S.MUTED, wrap=True)
     fig.tight_layout()
     S.save_figure(fig, OUT, "reformulation_consistency", dpi=150)
 

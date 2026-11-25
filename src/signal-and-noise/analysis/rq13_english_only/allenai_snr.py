@@ -135,6 +135,7 @@ def main() -> None:
     s = summary(p)
     p.to_csv(OUT / "english_only_allenai_snr_da.csv", index=False)
     s.to_csv(OUT / "english_only_allenai_snr_da_summary.csv", index=False)
+    p.to_csv(OUT / "english_only_allenai_snr_da_paper.csv", index=False)
     figure(p, s, OUT / "english_only_allenai_snr_da_paper.png")
     table(p, s, OUT / "english_only_allenai_snr_da.tex")
     print(s.round(3).to_string(index=False))

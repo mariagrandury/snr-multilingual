@@ -12,11 +12,20 @@ accuracy (in points; f1/mcc tasks left out, `rule_of`), bBPB and per-language BP
 Method.
   Per decision: regret = |Δ_ref| when the proxy orders the pair unlike 1.7B, |Δ_ref|/2 when the proxy ties
   (a coin flip), else 0; the DA column keeps the paper's convention (a proxy tie is a miss). Normalised regret = Σ regret / Σ |Δ_ref| (the share of the attainable gain lost; random
-  choice 0.5, an oracle 0) = 1 − |Δ_ref|-weighted DA. In noise units: regret / s, s the per-task seed SD of
+  choice 0.5, an oracle 0) = 1 − |Δ_ref|-weighted DA. In noise units: regret / s, s the seed SD of
   `auto_reference_noise.seed_table` (pooled within configuration over the replicate seeds, 175M-1B, used at
-  1.7B unchanged); a costly reversal is wrong with |Δ_ref| > 2√2 s (z > 2), the rest of the wrong ones are
-  within seed noise; regret / s is averaged per decision and per wrong decision. Tasks without replicates
-  have no s and are left out of the s-based columns only.
+  1.7B unchanged) pooled over the task's benchmark family (`review_reference_noise.family_sd`, the primary sd
+  there: a per-task sd rests on 2-10 df and inflates z); a costly reversal is a strict reversal (proxy not tied) with |Δ_ref| > 2√2 s (z > 2), the rest of the
+  reversals are within seed noise; regret / s is averaged per decision and per wrong decision. The `_task_sd` columns redo the
+  costly-reversal reading with the per-task sd (`seed_table`'s pooled-over-sizes sd of the task alone) as a
+  sensitivity: with 2-10 df that sd is often an underestimate, which inflates z and the costly share.
+  (2026-11-25: costly reversals 2.9-4.9 % with the family sd, 5.0-6.9 % with the task sd. On accuracy the task
+  sd is a median 0.81x the family sd; the within-family spread of log sd is 0.52 against 0.125 expected from
+  sampling alone: item count explains 36 % of it (slope 0.92 on -log(n)/2, binomial), tier 12-15 %, so the
+  item-scaled family sd of review_reference_noise (`items`) is the refinement, not a family x tier pool.) Tasks without replicates
+  have no s and are left out of the s-based columns only. `share_decisive` (`_task_sd`) is the share of decisions with
+  z > 2, the base rate `costly_among_wrong` is read against; `weighted_da_minus_da` is |Δ_ref|-weighted DA minus plain
+  DA, paired on each bootstrap replicate.
   Developer view: (i) choose between two configurations by the mean over the tasks of one benchmark
   (`benchmark_family`, a twin is its own benchmark) or over the suite mean of one scoring, i.e. over the
   tasks both configurations are evaluated on that the per-decision view keeps (accuracy: 40-555 per pair at
@@ -27,10 +36,20 @@ Method.
   every pair inside a mono-axis pair), per task and on the suite mean, over the tasks the per-decision
   mono-axis view keeps at that size (gate + rule 5): regret = best reference score − reference score of the
   proxy's argmax (a proxy tie averages over the tied members), against the random pick's (best − mean).
+  Gate of the developer views (`gate` column): a developer chooses the tasks before the reference is trained, so
+  (i) and (ii) are read on two populations, `proxy only` (accuracy tasks above chance at the proxy; the reading to
+  quote, no reference information in the choice, rule 11) and `proxy and 1.7B` (the per-decision view's).
+  On multi-axis pairs the two agree from 175M up (suite-mean normalised regret within 0.01); on mono-axis pairs
+  they differ at every size (1B: 0.106 both ends, 0.147 proxy only). At 90M the proxy-only gate admits 14 more
+  accuracy tasks, eight of them cultural_bench_easy countries above chance at 90M and not at 1.7B with mean
+  |Δ_ref| 12-22 points (the median task: about 1), and these few tasks turn the unweighted suite mean
+  (2026-11-25: DA 0.48 multi / 0.44 mono).
   Intervals: 95 % two-way cluster bootstrap (1000 reps, as `auto_reference_noise.boot`): task clusters
   (`grids.base`, an original with its rf_/rfgm_/bbpb_ twins; a BPB language alone; for (i) a benchmark with
   its twins) and configurations (a pair weighs by the product of its two families' multiplicities); the
-  suite mean resamples configurations only; best-of-set resamples task clusters and sets (sets share
+  suite mean resamples task clusters and configurations, recomputing each pair's mean over the drawn tasks
+  (`suite_band`, for da, norm_regret and mean_regret; the other suite-mean columns resample configurations
+  only); best-of-set resamples task clusters and sets (sets share
   configurations, so that interval is optimistic). Lines on fewer than 5 pairs or sets (T, optimizer,
   activation) are flagged `descriptive`.
 
@@ -61,6 +80,7 @@ from analysis import style as S  # noqa: E402
 from analysis.paths import DECISION_ACCURACY  # noqa: E402
 from analysis.rq00_gate_and_curves.above_random import load_mask  # noqa: E402
 from analysis.rq02_decisive_pairs.auto_reference_noise import pair_frame, pair_sets_of, rule_of, seed_table  # noqa: E402
+from analysis.rq02_decisive_pairs.review_reference_noise import family_sd  # noqa: E402
 from analysis.utils import (  # noqa: E402
     DESIGN_AXES, GRID_SEED, SMALL_SIZES, TARGET_SIZE, benchmark_family, design_axes, pair_sets, passes_gate)
 
@@ -72,11 +92,12 @@ COSTLY = 2                                             # z = |Δ_ref| / (√2 s)
 N_BOOT = 1000
 
 
-def boot_ratios(d: pd.DataFrame, keys: list, spec: dict, cluster: str, fams: list) -> pd.DataFrame:
+def boot_ratios(d: pd.DataFrame, keys: list, spec: dict, cluster: str, fams: list, diffs: dict | None = None) -> pd.DataFrame:
     """Σ num / Σ den per `keys` group for every (num, den) of `spec`, with the 95 % two-way cluster
     bootstrap of `auto_reference_noise.boot` (the `cluster` column and the `fams` columns resampled,
     a row weighed by its cluster's multiplicity times the product of its families'). `boot` itself bootstraps
-    the mean of one `agree` column; regret needs ratios of two weighted sums on one replicate's weights."""
+    the mean of one `agree` column; regret needs ratios of two weighted sums on one replicate's weights.
+    `diffs` {name: (a, b)}: the paired difference of two `spec` ratios, a - b on each replicate."""
     rng = np.random.default_rng(0)
     g = d.groupby(keys, sort=False).ngroup().to_numpy(); ng = g.max() + 1
     t = pd.factorize(d[cluster])[0]; nt = t.max() + 1
@@ -101,6 +122,9 @@ def boot_ratios(d: pd.DataFrame, keys: list, spec: dict, cluster: str, fams: lis
     for k in spec:
         out[k] = point[k]
         out[f"{k}_lo"], out[f"{k}_hi"] = np.nanpercentile(reps[k], [2.5, 97.5], axis=0)
+    for k, (a, b) in (diffs or {}).items():
+        out[k] = point[a] - point[b]
+        out[f"{k}_lo"], out[f"{k}_hi"] = np.nanpercentile(reps[a] - reps[b], [2.5, 97.5], axis=0)
     return out.reset_index()
 
 
@@ -124,6 +148,38 @@ def mean_choice(x: pd.DataFrame, by: list) -> pd.DataFrame:
                                                               n_tasks=("task", "size")).reset_index()
     return m.assign(agree=(np.sign(m["dp"]) == np.sign(m["dr"])).astype(float), wrong=cost(m["dp"], m["dr"]),
                     g_u=m["dr"].abs())
+
+
+def suite_band(x: pd.DataFrame, keys: list) -> pd.DataFrame:
+    """95 % intervals of the suite-mean view's ratios with the tasks resampled too: per replicate the task clusters
+    (`grids.base`) and the families are drawn as in `boot_ratios`, each pair's mean gaps are recomputed over its
+    drawn tasks, and the pair weighs by the product of its families' multiplicities. A suite mean that resampled
+    the configurations only would treat the task sample behind each mean as fixed."""
+    rng = np.random.default_rng(0)
+    k = x.groupby(keys + ["pair"], observed=True, sort=False).ngroup().to_numpy(); nk = k.max() + 1
+    first = pd.DataFrame({"k": k, "a": x["a"].to_numpy(), "b": x["b"].to_numpy()}).drop_duplicates("k").sort_values("k")
+    grp = pd.MultiIndex.from_frame(x[keys]).take(pd.Series(np.arange(len(x))).groupby(k).first().to_numpy())
+    g, cells = pd.factorize(grp); ng = len(cells)
+    t = pd.factorize(x["task"].map(G.base))[0]; nt = t.max() + 1
+    fa, fb = first["a"].to_numpy(), first["b"].to_numpy(); nf = max(fa.max(), fb.max()) + 1
+    dp, dr = x["dp_u"].to_numpy(), x["dr_u"].to_numpy()
+    reps = {c: np.empty((N_BOOT, ng)) for c in ("da", "norm_regret", "mean_regret")}
+    for i in range(N_BOOT):
+        wt = np.bincount(rng.integers(0, nt, nt), minlength=nt)[t]
+        wf = np.bincount(rng.integers(0, nf, nf), minlength=nf)
+        n = np.bincount(k, wt, nk)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            p_, r_ = np.bincount(k, wt * dp, nk) / n, np.bincount(k, wt * dr, nk) / n
+            pw = wf[fa] * wf[fb] * (n > 0)
+            p_, r_ = np.nan_to_num(p_), np.nan_to_num(r_)
+            reg = cost(p_, r_) * np.abs(r_)
+            reps["da"][i] = np.bincount(g, pw * (np.sign(p_) == np.sign(r_)), ng) / np.bincount(g, pw, ng)
+            reps["norm_regret"][i] = np.bincount(g, pw * reg, ng) / np.bincount(g, pw * np.abs(r_), ng)
+            reps["mean_regret"][i] = np.bincount(g, pw * reg, ng) / np.bincount(g, pw, ng)
+    out = pd.DataFrame(list(cells), columns=keys)
+    for c, r in reps.items():
+        out[f"{c}_lo"], out[f"{c}_hi"] = np.nanpercentile(r, [2.5, 97.5], axis=0)
+    return out
 
 
 def best_of_set(sets: list, W: pd.DataFrame, rule: pd.Series, mask, unit_r: pd.Series, pmean: dict,
@@ -206,12 +262,12 @@ def figure(t: pd.DataFrame, path: Path) -> None:
 def main(finals: Path, out: Path) -> None:
     out.mkdir(parents=True, exist_ok=True)
     fin = pd.read_pickle(finals)
-    fin = fin[fin["size"] != "3B"]                                   # rule 10
+    fin = fin[(fin["size"] != "3B") & (fin["frac"] > .99)]          # rule 10; frac: the bBPB store stops early on 11 cells
     rule = rule_of(fin["task"].unique())
     mask = load_mask(POOL)
-    _, sd, _ = seed_table(fin, rule)
-    d = pair_frame(fin, rule, sd, sd, mask, None, SMALL_SIZES)       # the sd05 slot only feeds z05, unused here
-    print(f"!!! seed SD: replicate seeds 175M-1B pooled per task, applied at {TARGET_SIZE}; "
+    per_size, sd_task, _ = seed_table(fin, rule)
+    sd = family_sd(per_size, rule)       # review_reference_noise's primary sd: a per-task sd (2-10 df) inflates z
+    print(f"!!! seed SD: replicate seeds 175M-1B pooled per benchmark family, applied at {TARGET_SIZE}; "
           f"{sd.reindex(rule.index).notna().sum()} of {len(rule)} tasks have one")
 
     grid = fin[fin["seed"] == GRID_SEED]
@@ -223,16 +279,26 @@ def main(finals: Path, out: Path) -> None:
     # mean over configurations at its size for what the proxy sees (no reference information, rule 11)
     pmean = {s: W[s].mean(axis=1) for s in SMALL_SIZES}
     sc = grid.set_index(["task", "size", "family"])["primary_score"]
-    dp = (sc.reindex(pd.MultiIndex.from_arrays([d["task"], d["size"], fams[d["a"]]])).to_numpy()
-          - sc.reindex(pd.MultiIndex.from_arrays([d["task"], d["size"], fams[d["b"]]])).to_numpy())
-    unit_p = np.where(d["rule"] == "accuracy", 100,
-                      100 / pd.concat(pmean, names=["size", "task"]).reindex(
-                          pd.MultiIndex.from_arrays([d["size"], d["task"]])).to_numpy())
-    d = d.assign(dr_u=d["gap"] * d["task"].map(unit_r).to_numpy(), dp_u=dp * unit_p,
-                 cluster=d["task"].map(G.base), benchmark=d["task"].map(benchmark_family))
-    assert ((np.sign(d["dp_u"]) == np.sign(d["gap"])) == d["agree"]).all()      # dp is pair_frame's proxy gap
-    d["wrong"] = cost(d["dp_u"].to_numpy(), d["gap"].to_numpy())
-    sets = pair_sets_of(d)
+
+    def frame(m) -> pd.DataFrame:
+        """pair_frame's decisions under gate mask `m`, with the proxy's and the reference's gaps in units."""
+        d = pair_frame(fin, rule, sd, sd_task, m, None, SMALL_SIZES)   # z: family sd; z05: the per-task sd (sensitivity)
+        dp = (sc.reindex(pd.MultiIndex.from_arrays([d["task"], d["size"], fams[d["a"]]])).to_numpy()
+              - sc.reindex(pd.MultiIndex.from_arrays([d["task"], d["size"], fams[d["b"]]])).to_numpy())
+        unit_p = np.where(d["rule"] == "accuracy", 100,
+                          100 / pd.concat(pmean, names=["size", "task"]).reindex(
+                              pd.MultiIndex.from_arrays([d["size"], d["task"]])).to_numpy())
+        d = d.assign(dr_u=d["gap"] * d["task"].map(unit_r).to_numpy(), dp_u=dp * unit_p,
+                     cluster=d["task"].map(G.base), benchmark=d["task"].map(benchmark_family))
+        assert ((np.sign(d["dp_u"]) == np.sign(d["gap"])) == d["agree"]).all()      # dp is pair_frame's proxy gap
+        return d.assign(wrong=cost(d["dp_u"].to_numpy(), d["gap"].to_numpy()))
+
+    # the per-decision view ranks against the reference, so it is gated at both ends (rule 1); the developer views
+    # choose the tasks before the reference exists, so they are read under the proxy-side gate as well (rule 11)
+    gates = {"proxy and 1.7B": pair_sets_of(frame(mask)), "proxy only": pair_sets_of(frame(mask.drop(columns=TARGET_SIZE)))}
+    sets = gates["proxy and 1.7B"]
+    print("!!! RULE 1: the developer views (benchmark mean, suite mean, best of set) are also read with the gate at "
+          "the proxy only (`gate` = proxy only): a developer picks the tasks before the reference is trained")
 
     # per decision
     long = []
@@ -243,38 +309,60 @@ def main(finals: Path, out: Path) -> None:
     L = pd.concat(long, ignore_index=True)
     agree, wrong, g_u = L["agree"].to_numpy(float), L["wrong"].to_numpy(), L["dr_u"].abs().to_numpy()
     zf = np.isfinite(L["z"].to_numpy()); z = np.nan_to_num(L["z"].to_numpy())
+    rev = (wrong == 1).astype(float)
+    zt = L["z05"].to_numpy(); ztf = np.isfinite(zt); zt = np.nan_to_num(zt)          # the per-task sd
     one = np.ones(len(L))
     spec = regret_spec(agree, wrong, g_u) | {
         "share_proxy_tie": ((L["dp_u"] == 0).to_numpy(float), one),
         "share_ref_tie": ((L["gap"] == 0).to_numpy(float), one),
         "mean_regret_sd_per_decision": (wrong * z * np.sqrt(2), zf.astype(float)),       # regret / s
         "mean_regret_sd_per_wrong": (wrong * z * np.sqrt(2), wrong * zf),
-        "share_costly_reversal": (wrong * (z > COSTLY), zf.astype(float)),
-        "share_wrong_within_noise": (wrong * (z <= COSTLY) * zf, zf.astype(float)),
-        "costly_among_wrong": (wrong * (z > COSTLY), wrong * zf)}
-    per = boot_ratios(L, ["pairs", "rule", "size", "line"], spec, "cluster", ["a", "b"])
+        # a reversal is a strict one (the proxy orders the pair against the reference): a proxy tie costs 1/2 in
+        # regret but reverses nothing, so it is not counted half a costly reversal
+        "share_costly_reversal": (rev * (z > COSTLY), zf.astype(float)),
+        "share_wrong_within_noise": (rev * (z <= COSTLY) * zf, zf.astype(float)),
+        "costly_among_wrong": (rev * (z > COSTLY), rev * zf),
+        # sensitivity: the per-task replicate sd (2-10 df, its 1/s biased up) in place of the family-pooled one
+        "share_costly_reversal_task_sd": (rev * (zt > COSTLY), ztf.astype(float)),
+        "costly_among_wrong_task_sd": (rev * (zt > COSTLY), rev * ztf),
+        "mean_regret_sd_per_decision_task_sd": (wrong * zt * np.sqrt(2), ztf.astype(float)),
+        "mean_regret_sd_per_wrong_task_sd": (wrong * zt * np.sqrt(2), wrong * ztf),
+        # the base rate a costly-among-wrong share is read against: the decisions the reference separates by z > 2
+        "share_decisive": ((z > COSTLY) * zf, zf.astype(float)),
+        "share_decisive_task_sd": ((zt > COSTLY) * ztf, ztf.astype(float))}
+    # what weighting by |Δ_ref| adds to plain DA, paired on each replicate
+    per = boot_ratios(L, ["pairs", "rule", "size", "line"], spec, "cluster", ["a", "b"],
+                      {"weighted_da_minus_da": ("weighted_da", "da")})
     per.to_csv(out / "regret_da_size_both_axes.csv", index=False)
 
     # developer view (i): benchmark means resample benchmarks with their twins (grids.base) and configurations;
-    # the suite mean is one cluster, so its interval resamples the configurations only. Per-language BPB is
+    # the suite mean is one decision per pair, so `suite_band` resamples the tasks inside each mean and the
+    # configurations. Per-language BPB is
     # one "benchmark" whose mean IS the suite mean, so it has no benchmark-mean row.
     dev = {"benchmark mean": [], "suite mean": []}
-    for name, x in sets.items():
-        for view, by in (("benchmark mean", ["rule", "size", "benchmark"]), ("suite mean", ["rule", "size"])):
-            m = mean_choice(x if view == "suite mean" else x[x["rule"] != "bpb"], by).assign(pairs=name)
-            m["cluster"] = m["benchmark"].map(G.base) if view == "benchmark mean" else name
-            dev[view].append(boot_ratios(m, ["pairs", "rule", "size"],
-                                         regret_spec(m["agree"].to_numpy(), m["wrong"].to_numpy(), m["g_u"].to_numpy()),
-                                         "cluster", ["a", "b"]))
+    for gate, gs in gates.items():
+        for name, x in gs.items():
+            for view, by in (("benchmark mean", ["rule", "size", "benchmark"]), ("suite mean", ["rule", "size"])):
+                m = mean_choice(x if view == "suite mean" else x[x["rule"] != "bpb"], by).assign(pairs=name, gate=gate)
+                m["cluster"] = m["benchmark"].map(G.base) if view == "benchmark mean" else name
+                t = boot_ratios(m, ["gate", "pairs", "rule", "size"],
+                                regret_spec(m["agree"].to_numpy(), m["wrong"].to_numpy(), m["g_u"].to_numpy()),
+                                "cluster", ["a", "b"])
+                if view == "suite mean":            # the tasks behind each mean resampled too
+                    band = suite_band(x.assign(pairs=name, gate=gate), ["gate", "pairs", "rule", "size"])
+                    t = t.drop(columns=[c for c in band if c.endswith(("_lo", "_hi"))]).merge(band, on=band.columns[:4].tolist())
+                dev[view].append(t)
     dev = {v: pd.concat(t, ignore_index=True) for v, t in dev.items()}
     dev["benchmark mean"].to_csv(out / "regret_da_size_benchmark_mean_both_axes.csv", index=False)
     dev["suite mean"].to_csv(out / "regret_da_size_suite_mean_both_axes.csv", index=False)
 
     # developer view (ii)
     # sets over the configurations with a scored task at the reference (lm-L1-swiglu has only train_loss)
-    kept = {s: set(g["task"]) for s, g in sets["mono-axis"].groupby("size")}
-    bs = best_of_set(axis_sets(design_axes(grid[grid["task"].isin(rule.index) & (grid["size"] == TARGET_SIZE)])),
-                     W, rule, mask, unit_r, pmean, kept)
+    members = axis_sets(design_axes(grid[grid["task"].isin(rule.index) & (grid["size"] == TARGET_SIZE)]))
+    bs = pd.concat([best_of_set(members, W, rule, m, unit_r, pmean,
+                                {s: set(g["task"]) for s, g in gates[gate]["mono-axis"].groupby("size")}).assign(gate=gate)
+                    for gate, m in (("proxy and 1.7B", mask), ("proxy only", mask.drop(columns=TARGET_SIZE)))],
+                   ignore_index=True)
     print(f"!!! best-of-set: {bs['set'].nunique()} sets; the interval resamples task clusters and sets, but sets "
           "share configurations, so it is narrower than a configuration resample would be")
     bs = pd.concat([bs.assign(line="all"), bs.assign(line=bs["axis"])], ignore_index=True)
@@ -285,9 +373,9 @@ def main(finals: Path, out: Path) -> None:
              "share_proxy_tie": (bs["proxy_tie"].astype(float), one)}
     bs["cluster"] = bs["task"].map(G.base)
     # one bootstrap per view: the suite-mean rows are one cluster, which must not draw weight 0 against the tasks
-    best = pd.concat([boot_ratios(g.reset_index(drop=True), ["view", "rule", "size", "line"],
+    best = pd.concat([boot_ratios(g.reset_index(drop=True), ["gate", "view", "rule", "size", "line"],
                                   {k: (np.asarray(n)[g.index], np.asarray(dn)[g.index]) for k, (n, dn) in bspec.items()},
-                                  "cluster", ["set"]) for _, g in bs.groupby("view")], ignore_index=True)
+                                  "cluster", ["set"]) for _, g in bs.groupby(["gate", "view"])], ignore_index=True)
     best.to_csv(out / "regret_best_of_set_mono_axis.csv", index=False)
 
     figure(per[per["line"] == "all"], out / "regret_da_size_weighted_both_axes.png")
@@ -303,9 +391,9 @@ def main(finals: Path, out: Path) -> None:
     print(per[per["line"] != "all"].set_index(["line", "rule", "size"])[["n", "n_units", "da", "norm_regret",
                                                                          "norm_regret_lo", "norm_regret_hi", "mean_regret", "descriptive"]].round(3).to_string())
     for v, t in dev.items():
-        print(v); print(t.set_index(["pairs", "rule", "size"])[["n", "n_clusters", "da", "norm_regret", "norm_regret_lo",
+        print(v); print(t.set_index(["gate", "pairs", "rule", "size"])[["n", "n_clusters", "da", "norm_regret", "norm_regret_lo",
                                                                "norm_regret_hi", "mean_regret", "mean_abs_gap"]].round(3).to_string())
-    print(best[best["line"] == "all"].set_index(["view", "rule", "size"]).drop(columns="line").round(3).to_string())
+    print(best[best["line"] == "all"].set_index(["gate", "view", "rule", "size"]).drop(columns="line").round(3).to_string())
 
 
 if __name__ == "__main__":

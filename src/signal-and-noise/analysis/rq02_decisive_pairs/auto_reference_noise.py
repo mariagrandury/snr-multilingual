@@ -15,7 +15,7 @@ squared true gap. Per set of pairs: the seed-to-seed expectation mean Φ(m)² +
 
 Writes into --out: seed_sd.csv, seed_offset.csv, test_retest.csv, ceiling.csv,
 da_by_z.csv, logit_axis.csv, ref_avg.csv, decisive_check.csv, table9_candidates.csv,
-ref3b.csv, da_size_by_ref_gap_mono_axis.png / .csv.
+da_size_by_ref_gap_mono_axis.png / .csv.
 
     python analysis/rq02_decisive_pairs/arr_reference_noise.py --out <dir> --cache <frame.pkl>
 """
@@ -43,7 +43,6 @@ from analysis.rq02_decision_accuracy.reliable_tasks import load_reliable  # noqa
 from analysis.rq02_decision_accuracy.seed_uncertainty import scores  # noqa: E402
 from evals.scripts.utils.configs import load_tasks  # noqa: E402
 from analysis.rq05_design_decisions.analyze import seed_sd  # noqa: E402
-from analysis.rq10_size_generalisation.above_reference import DESIGNS, gate_mask  # noqa: E402
 from analysis.utils import (  # noqa: E402
     FRAC_TOL, GRID_SEED, MIN_PAIRS, SMALL_SIZES, TARGET_SIZE, at_fraction, design_axes, finals, ladder_frame,
     moved_axes, pair_sets, passes_gate)
@@ -379,22 +378,6 @@ def main(out: Path, cache: Path) -> None:
                            "reversed": int((~w["agree"]).sum()), "already": int(w["agree"].sum()), "total": len(y)})
     pd.DataFrame(t9).to_csv(out / "table9_candidates.csv", index=False)
 
-    # the 3B check against the same noise units
-    attrs = design_axes(fin[fin["seed"] == GRID_SEED])
-    fams3 = [f for f in attrs.index[DESIGNS["3B"](attrs)] if ((fin["family"] == f) & (fin["size"] == "3B")).any()]
-    m3 = gate_mask(df, POOL, "3B")
-    d3 = pair_frame(fin, rule, sd, sd05, m3, None, [TARGET_SIZE], ref="3B", fams=fams3)
-    rows = []
-    for name, x in pair_sets_of(d3).items():
-        for r, y in x.dropna(subset=["z"]).groupby("rule"):
-            rows.append({"pairs": name, "rule": r, "n_pairs": len(y), "n_tasks": y["task"].nunique(),
-                         "da_17_to_3B": y["agree"].mean(), "share_z3B_lt_1": (y["z"] < 1).mean(),
-                         "share_z3B_lt_2": (y["z"] < 2).mean(), "share_z17_lt_2": (y["zp"] < 2).mean(),
-                         "arcsin_3B": arcsin_ceiling(y["z"]),
-                         "expectation_3B": expectation(y["z"])[0], "oracle_3B": expectation(y["z"])[1],
-                         "expectation_17": expectation(y["zp"].dropna())[0]})
-    pd.DataFrame(rows).to_csv(out / "ref3b.csv", index=False)
-    print(len(fams3), "3B families"); print(pd.DataFrame(rows).round(3).to_string())
 
 
 if __name__ == "__main__":

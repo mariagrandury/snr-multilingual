@@ -35,10 +35,13 @@ place of its twin clusters (Poisson(1) weights on every configuration family, a
 pair weighted by the product of its two, times Poisson(1) weights on every
 language; 1000 draws, seeded per call), so the headline intervals here are not
 the paper's. Applied to every row, to the L8 - L50 tier gap, to the same gap
-within benchmark family and to the 1B - 90M rise. The within-benchmark gap is a
-fixed contrast (equal weight on every family both tiers have): a draw that
-leaves a family without one of its tiers is dropped, and `nan_share` says how
-many were (up to 0.93: an L50 family often rests on one or two languages).
+within benchmark family and to the 1B - 90M rise. The within-benchmark gap is the
+mean over the families both tiers have (equal weight per family); a draw that
+leaves a family without one of its tiers averages the families it keeps
+(`share_draws_all_families` says how many draws keep all: down to 0.07, an L50
+family often rests on one or two languages; dropping the other draws, as
+before 2026-11-25, conditioned the interval on the draws that keep every thin
+family and narrowed it).
 `sign_share` = share of the remaining draws on the other side of 0. Per-language tests (descriptive: the
 languages share pairs, so the permutation p, (1 + #|null| >= |rho|) / 5001,
 treats dependent points as independent): Spearman rho over languages between a
@@ -53,14 +56,39 @@ Verdict (2026-11 report): accuracy DA rises 0.03 (mono) to 0.05 (multi) from
 90M to 1B; the multi-axis rise is borderline (sign share 0.03; its interval
 excludes 0 in 6 of 42 leave-one-family-out subsets), flat in the mono L8 tier;
 bBPB and BPB do not rise. No detectable dependence of accuracy DA on tier or
-coverage at 1B, with low power for the L50 tier; at 90M the within-benchmark
-gap favours the high-resource languages (+0.18 mono, +0.20 multi, sign share
-0.00 over the 16-19 % of draws that keep every family).
+coverage at 1B, with low power for the L50 tier.
+
+The L8 - L50 gap within benchmark (headline: `within_gap`, the hierarchical
+bootstrap and the exact within-family permutation test). It rests on 10
+benchmark families at 90M and 13 at 1B, a median of 6 L50 languages per family
+(3 families at 90M with one). 90M all pairs: +0.175 [-0.175, 0.386] mono and
++0.204 [-0.082, 0.402] multi, permutation p < 0.001 in both (`perm_p_holm`, Holm over the 8
+accuracy rows at 90M/1B: < 0.01); 90M L50 pairs (every task on the same four
+families' decisions): +0.10 [-0.11, 0.36] / +0.11 [-0.10, 0.37], p 0.11 / 0.07;
+1B: -0.06 to +0.04, p 0.16-0.66. The permutation test is conditional on these
+families (do L8 languages read higher than L50 ones within them?); the
+hierarchical interval generalises to new families and languages and includes 0
+everywhere. Reading: at 90M, within these families, L8-tier tasks agree more
+often, but only when they are read on more and different decisions (all
+pairs); on common decisions the gap halves and is not significant, and it does
+not generalise beyond the ten families. No tier gap at 1B. Beside it, in the
+tests table: the nanmean interval (a draw averages the families it keeps,
++0.175 [-0.097, 0.276]) and the pre-2026-11-25 conditional one (the 16-19 % of
+draws that keep every family, [+0.075, +0.272]), which conditions each thin
+family's Poisson weight on >= 1 and is too narrow.
+
+Intervals added 2026-11-25 for the rebuttal's coverage numbers: the tier means of `tasks_by_tier` resample the
+languages of the tier (1000 draws); a Spearman test resamples languages (`lo`/`hi`, 1000 draws: the languages share
+pairs, so it is descriptive like the p); a sensitivity `delta` (subset minus headline, leave-one-family-out
+included) carries `delta_lo`/`delta_hi` from the same two-way draws as both DAs (paired); a per-pair
+`median_ref_gap_seed_sd` carries a task-bootstrap interval (1000 draws, the seed SD held fixed).
 
 Outputs in pretraining/predictivity/review/, prefix `coverage_`:
     by_language.csv                              per language x size: tasks, benchmarks, above chance, kept, tier, share
+    tasks_by_tier.csv                            per tier x size: mean accuracy tasks, benchmarks, tasks above chance
     da_size_by_tier_and_coverage_both_axes.csv   DA-size by tier and coverage bin, two readings
-    da_size_tests_both_axes.csv                  tier gaps (pooled, within benchmark), Spearman tests
+    da_size_tests_both_axes.csv                  tier gaps (pooled, within benchmark: nanmean and conditional), Spearman tests
+    da_size_within_benchmark_gap_both_axes.csv   the within-benchmark gap: hierarchical bootstrap, permutation p, counts
     da_size_sensitivity_both_axes.csv            headline on subsets, leave-one-family-out, 1B - 90M rise
     per_pair_decomposition_by_tier_mono_axis.csv L50 mono-axis pairs: share of tasks agreeing and 1.7B gap, per tier
     da_size_by_tier_both_axes.png (+ .csv)       DA-size per tier, all-pairs reading
@@ -72,6 +100,8 @@ Outputs in pretraining/predictivity/review/, prefix `coverage_`:
 from __future__ import annotations
 
 import argparse
+import hashlib
+import inspect
 import sys
 from pathlib import Path
 
@@ -80,6 +110,7 @@ import numpy as np
 import pandas as pd
 from scipy import sparse
 from scipy.stats import rankdata
+from statsmodels.stats.multitest import multipletests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
@@ -108,10 +139,11 @@ SHARE = (pd.read_csv(DA_DIR / "reliability_da_size_vs_language_share_multi_axes.
 def load(fin_path: Path, cache: Path) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
     """(kept cells with a `cell` id, the decision rows behind them, design axes, the finals)."""
     fin = pd.read_pickle(fin_path)
-    fin = fin[fin["size"].isin([*SMALL_SIZES, "1.7B"])]
+    fin = fin[fin["size"].isin([*SMALL_SIZES, "1.7B"]) & (fin["frac"] > .99)]   # the bBPB store stops early on 11 cells
     attrs = design_axes(fin)
-    st = fin_path.stat()                              # the cache is keyed on the finals file it was built from
-    f = cache / f"coverage_decisions_{fin_path.stem}_{st.st_size}_{int(st.st_mtime)}.pkl"
+    st = fin_path.stat()                              # the cache is keyed on the finals file and on the code that builds it
+    code = hashlib.sha1((inspect.getsource(decisions) + inspect.getsource(load) + str(SMALL_SIZES)).encode()).hexdigest()[:10]
+    f = cache / f"coverage_decisions_{fin_path.stem}_{st.st_size}_{int(st.st_mtime)}_{code}.pkl"
     if f.is_file():
         dec = pd.read_pickle(f)
     else:
@@ -158,6 +190,92 @@ def two_way(kept: pd.DataFrame, dec: pd.DataFrame, mem: pd.DataFrame, n_boot: in
     return point, boot
 
 
+def within_gap(kept: pd.DataFrame, dec: pd.DataFrame, n_boot: int = 1000, n_perm: int = 5000) -> pd.DataFrame:
+    """The L8 - L50 gap within benchmark family (the mean over the families with both tiers of DA(L8) - DA(L50),
+    each tier's DA the task mean of `two_way`), per (axes, reading, scoring, size):
+    hierarchical bootstrap: Poisson(1) weights on the configuration families (pair weight = their product, as
+    `two_way`), then the benchmark families resampled with replacement and, inside each drawn family, its
+    languages resampled within each tier (stratified), so every drawn family keeps both tiers and the set of
+    families never changes with the draw; and the exact within-family permutation test: the tier labels shuffled
+    among a family's languages (counts kept), unit weights, two-sided p of the mean within-family gap."""
+    rng = np.random.default_rng(0)
+    R = kept[kept["tier"].isin(["L8", "L50"])].copy()
+    grp = ["axes", "reading", "scoring", "size"]
+    both = R.groupby([*grp, "bench"])["tier"].transform("nunique") == 2
+    R = R[both].reset_index(drop=True)
+    R["g"] = R.groupby(grp, sort=False).ngroup()
+    R["gf"] = R.groupby([*grp, "bench"], sort=False).ngroup()
+    R["s"] = R.groupby([*grp, "bench", "tier"], sort=False).ngroup()
+    R["u"] = R.groupby([*grp, "bench", "tier", "language"], sort=False).ngroup()
+    U, Sn, GF, Gn = R["u"].max() + 1, R["s"].max() + 1, R["gf"].max() + 1, R["g"].max() + 1
+    unit = R.drop_duplicates("u").sort_values("u")
+    u_s, s_gf = unit["s"].to_numpy(), R.drop_duplicates("s").sort_values("s")
+    s_tier, s_gf = (s_gf["tier"] == "L8").to_numpy(), s_gf["gf"].to_numpy()
+    gf_g = R.drop_duplicates("gf").sort_values("gf")["g"].to_numpy()
+    # stratum slots: language draws within each (family, tier)
+    s_units = [np.flatnonzero(u_s == k) for k in range(Sn)]
+    s_size = np.array([len(x) for x in s_units]); s_start = np.r_[0, np.cumsum(s_size)[:-1]]
+    flat = np.concatenate(s_units)
+    gf_of_g = [np.flatnonzero(gf_g == k) for k in range(Gn)]
+    C = kept["cell"].max() + 1
+    fam = pd.Index(sorted(set(dec["family_a"]) | set(dec["family_b"])))
+    fa, fb = fam.get_indexer(dec["family_a"]), fam.get_indexer(dec["family_b"])
+    cell, match = dec["cell"].to_numpy(), dec["match"].to_numpy(float)
+    rc, ru = R["cell"].to_numpy(), R["u"].to_numpy()
+
+    def gaps(wf, wu, wgf):
+        pw = wf[fa] * wf[fb]
+        num, den = np.bincount(cell, pw * match, C), np.bincount(cell, pw, C)
+        da = np.divide(num, den, out=np.zeros(C), where=den > 0)
+        nu, du = np.bincount(ru, da[rc], U), np.bincount(ru, (den > 0)[rc].astype(float), U)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            ds = np.bincount(u_s, wu * nu, Sn) / np.bincount(u_s, wu * du, Sn)
+            l8, l50 = np.full(GF, np.nan), np.full(GF, np.nan)
+            l8[s_gf[s_tier]], l50[s_gf[~s_tier]] = ds[s_tier], ds[~s_tier]
+            gap = l8 - l50
+            ok = np.isfinite(gap)
+            return np.bincount(gf_g, np.where(ok, wgf * gap, 0), Gn) / np.bincount(gf_g, wgf * ok, Gn)
+
+    point = gaps(np.ones(len(fam)), np.ones(U), np.ones(GF))
+    boot = np.empty((n_boot, Gn))
+    for i in range(n_boot):
+        slots = flat[s_start.repeat(s_size) + (rng.random(len(flat)) * s_size.repeat(s_size)).astype(int)]
+        wgf = np.zeros(GF)
+        for k in range(Gn):
+            np.add.at(wgf, rng.choice(gf_of_g[k], len(gf_of_g[k])), 1)
+        boot[i] = gaps(rng.poisson(1.0, len(fam)).astype(float), np.bincount(slots, minlength=U).astype(float), wgf)
+    # permutation: unit weights; per family, the tier labels shuffled among its languages
+    pw = np.ones(len(fam))
+    da = np.divide(np.bincount(cell, match, C), np.bincount(cell, None, C), out=np.zeros(C), where=np.bincount(cell, None, C) > 0)
+    v = (np.bincount(ru, da[rc], U) / np.bincount(ru, None, U))            # per language: the mean over its tasks
+    w = np.bincount(ru, None, U)                                           # its task count (two_way's task mean)
+    u_gf, u_l8 = unit["gf"].to_numpy(), s_tier[u_s]
+    perm = np.empty((n_perm, Gn))
+    order = np.argsort(u_gf, kind="stable")
+    for i in range(n_perm):
+        key = u_gf * 2.0 + rng.random(U)                                  # shuffle within family
+        o = np.argsort(key)
+        lab = np.empty(U, bool); lab[o] = u_l8[order]                      # same L8 count per family, new languages
+        with np.errstate(invalid="ignore", divide="ignore"):
+            m8 = np.bincount(u_gf, w * v * lab, GF) / np.bincount(u_gf, w * lab, GF)
+            m50 = np.bincount(u_gf, w * v * ~lab, GF) / np.bincount(u_gf, w * ~lab, GF)
+        perm[i] = np.bincount(gf_g, m8 - m50, Gn) / np.bincount(gf_g, None, Gn)
+    rows = []
+    for k, g in R.groupby("g"):
+        n50 = g[g["tier"] == "L50"].groupby("bench")["language"].nunique()
+        n8 = g[g["tier"] == "L8"].groupby("bench")["language"].nunique()
+        b = boot[:, k]
+        rows.append(dict(zip(grp, g[grp].iloc[0])) | {
+            "gap": point[k], "hier_lo": np.nanpercentile(b, 2.5), "hier_hi": np.nanpercentile(b, 97.5),
+            "hier_sign_share": float(np.mean(b <= 0) if point[k] > 0 else np.mean(b >= 0)),
+            "hier_nan_share": float(np.isnan(b).mean()),
+            "perm_p": (1 + np.sum(np.abs(perm[:, k]) >= abs(point[k]) - 1e-12)) / (n_perm + 1),
+            "n_benchmarks": g["bench"].nunique(), "L50_languages_per_benchmark_median": n50.median(),
+            "L50_languages_per_benchmark_min": n50.min(), "L8_languages_per_benchmark_median": n8.median(),
+            "benchmarks_one_L50_language": int((n50 == 1).sum())})
+    return pd.DataFrame(rows)
+
+
 def band(est: float, draws: np.ndarray) -> dict:
     d = draws[~np.isnan(draws)]
     return {"estimate": est, "lo": np.percentile(d, 2.5), "hi": np.percentile(d, 97.5),
@@ -180,6 +298,20 @@ def spearman(x, y, strata=None, n: int = 5000) -> tuple[float, float]:
     return rho, (1 + np.sum(np.abs(ry[perm] @ rx / norm) >= abs(rho) - 1e-12)) / (n + 1)
 
 
+def tier_means(cov: pd.DataFrame, cols=("n_acc_tasks", "n_acc_benchmarks", "above_chance"), n_boot: int = 1000) -> pd.DataFrame:
+    """Per (tier, size): the mean over the tier's languages of `cols`, a language-bootstrap interval, and the
+    languages with no accuracy task above chance."""
+    rng = np.random.default_rng(0)
+    rows = []
+    for (tier, size), g in cov.groupby(["tier", "size"]):
+        v = g[list(cols)].to_numpy(float)
+        lo, hi = np.percentile(v[rng.integers(0, len(v), (n_boot, len(v)))].mean(1), [2.5, 97.5], axis=0)
+        rows.append({"tier": tier, "size": size, "n_languages": len(g)} | dict(zip(cols, v.mean(0)))
+                    | {f"{c}_lo": x for c, x in zip(cols, lo)} | {f"{c}_hi": x for c, x in zip(cols, hi)}
+                    | {"languages_none_above_chance": ", ".join(sorted(g.loc[g["above_chance"] == 0, "language"]))})
+    return pd.DataFrame(rows)
+
+
 def main(fin_path: Path, cache: Path) -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     cache.mkdir(parents=True, exist_ok=True)
@@ -200,6 +332,7 @@ def main(fin_path: Path, cache: Path) -> None:
               .groupby(["language", "size", "scoring"]).size().unstack("scoring", fill_value=0)
               .add_prefix("kept_mono_").reset_index())
     cov.merge(n_kept, on=["language", "size"], how="left").to_csv(OUT / "coverage_by_language.csv", index=False)
+    tier_means(cov).to_csv(OUT / "coverage_tasks_by_tier.csv", index=False)
 
     # every row the bootstrap reads: tiers and coverage bins (both readings), benchmark x tier (the
     # within-benchmark gap), and the headline subsets (all-pairs reading)
@@ -235,9 +368,15 @@ def main(fin_path: Path, cache: Path) -> None:
                      if (*k, f"bench:{f}", "L8") in idx and (*k, f"bench:{f}", "L50") in idx]
             if len(pairs) > 1:
                 i, j = map(list, zip(*pairs))
-                d = boot[:, i] - boot[:, j]          # a draw counts only with every family in both tiers: one fixed contrast
-                tests.append({**key, "test": "L8 - L50 gap within benchmark", "n_benchmarks": len(pairs),
-                              **band(np.mean(point[i] - point[j]), np.where(np.isnan(d).any(1), np.nan, d.mean(1)))})
+                d = boot[:, i] - boot[:, j]          # a draw averages the families that keep both tiers in it
+                with np.errstate(invalid="ignore"):          # (conditioning on all of them kept 16-19 % of the draws)
+                    tests.append({**key, "test": "L8 - L50 gap within benchmark", "n_benchmarks": len(pairs),
+                                  **band(np.mean(point[i] - point[j]), np.nanmean(d, axis=1)),
+                                  "share_draws_all_families": float(np.mean(~np.isnan(d).any(1))),
+                                  # the pre-2026-11-25 reading: only the draws that keep every family (conditional)
+                                  **dict(zip(("conditional_lo", "conditional_hi"),
+                                             np.percentile(np.mean(d[~np.isnan(d).any(1)], axis=1), [2.5, 97.5])
+                                             if (~np.isnan(d).any(1)).any() else (np.nan, np.nan)))})
         lg = g.groupby("language")["da"].agg(["mean", "size"])
         if k[2] != "BPB":
             lg = lg[lg["size"] >= MIN_LANG_TASKS]                       # rule 8
@@ -247,16 +386,31 @@ def main(fin_path: Path, cache: Path) -> None:
                                 ("Spearman vs n benchmarks within tier", "cov", "tier")):
             d = lg.dropna(subset=[x])
             if len(d) >= 5:
-                rho, p = spearman(d[x].to_numpy(float), d["mean"].to_numpy(), None if strata is None else d[strata])
-                tests.append({**key, "test": name, "estimate": rho, "p_perm_descriptive": p, "n_languages": len(d)})
+                xs, ys, ss = d[x].to_numpy(float), d["mean"].to_numpy(), None if strata is None else d[strata].to_numpy()
+                rho, p = spearman(xs, ys, ss)
+                rng = np.random.default_rng(0)            # languages resampled: descriptive, they share pairs
+                bs = [spearman(xs[i], ys[i], None if ss is None else ss[i], n=0)[0]
+                      for i in (rng.integers(0, len(d), len(d)) for _ in range(1000))]
+                lo, hi = np.nanpercentile(bs, [2.5, 97.5])
+                tests.append({**key, "test": name, "estimate": rho, "lo": lo, "hi": hi, "p_perm_descriptive": p,
+                              "n_languages": len(d)})
     pd.DataFrame(tests).to_csv(OUT / "coverage_da_size_tests_both_axes.csv", index=False)
+    wg = within_gap(kept, dec)
+    # Holm over the rows of one scoring (pair sets x readings x sizes): "significant at 90M, not at 1B" is a pick
+    wg["perm_p_holm"] = wg.groupby("scoring")["perm_p"].transform(lambda p: multipletests(p, method="holm")[1])
+    wg.to_csv(OUT / "coverage_da_size_within_benchmark_gap_both_axes.csv", index=False)
+    print(wg[wg["size"].isin(["90M", "1B"])].round(3).to_string())
 
     # 3. sensitivity of the headline, and the 1B - 90M rise in every subset
     sens = info[(info["breakdown"] == "subset") | ((info["breakdown"] == "tier") & (info["reading"] == "all pairs"))]
-    sens = sens.assign(subset=np.where(sens["breakdown"] == "tier", sens["level"] + " tier", sens["level"]))
-    sens = sens.merge(sens[sens["subset"] == "headline"][["axes", "scoring", "size", "da"]]
-                      .rename(columns={"da": "headline"}), on=["axes", "scoring", "size"])
+    sens = sens.assign(subset=np.where(sens["breakdown"] == "tier", sens["level"] + " tier", sens["level"]), row=sens.index)
+    sens = sens.merge(sens[sens["subset"] == "headline"][["axes", "scoring", "size", "da", "row"]]
+                      .rename(columns={"da": "headline", "row": "headline_row"}), on=["axes", "scoring", "size"])
     sens["delta"] = sens["da"] - sens["headline"]
+    with np.errstate(invalid="ignore"):          # paired: subset and headline on the same two-way draws
+        sens["delta_lo"], sens["delta_hi"] = np.nanpercentile(boot[:, sens["row"]] - boot[:, sens["headline_row"]],
+                                                              [2.5, 97.5], axis=0)
+    sens = sens.drop(columns=["row", "headline_row"])
     rise = []
     for (ax_, sc, s, b, lv), g in sens.groupby(["axes", "scoring", "subset", "breakdown", "level"]):
         i, j = idx.get((ax_, "all pairs", sc, "1B", b, lv)), idx.get((ax_, "all pairs", sc, "90M", b, lv))
@@ -275,9 +429,13 @@ def main(fin_path: Path, cache: Path) -> None:
     at = lambda fam: ref.reindex(pd.MultiIndex.from_arrays([l50["task"], l50[fam]])).to_numpy()
     l50["ref_gap"] = np.abs(at("family_a") - at("family_b"))
     l50["ref_gap_seed_sd"] = l50["ref_gap"] / (np.sqrt(2) * l50["task"].map(seed_sd(fin)))
-    (l50.groupby(["family_a", "family_b", "axis", "scoring", "size", "tier"])
-     .agg(share_tasks_agree=("match", "mean"), n_tasks=("match", "size"), median_ref_gap=("ref_gap", "median"),
-          median_ref_gap_seed_sd=("ref_gap_seed_sd", "median")).reset_index()
+    rng = np.random.default_rng(0)
+    med_band = lambda v: pd.Series(np.nanpercentile(np.nanmedian(v.to_numpy()[rng.integers(0, len(v), (1000, len(v)))], 1),
+                                                    [2.5, 97.5]), ["median_ref_gap_seed_sd_lo", "median_ref_gap_seed_sd_hi"])
+    pp = l50.groupby(["family_a", "family_b", "axis", "scoring", "size", "tier"])
+    (pp.agg(share_tasks_agree=("match", "mean"), n_tasks=("match", "size"), median_ref_gap=("ref_gap", "median"),
+            median_ref_gap_seed_sd=("ref_gap_seed_sd", "median"))
+     .join(pp["ref_gap_seed_sd"].apply(med_band).unstack()).reset_index()      # tasks resampled, the seed SD fixed
      .to_csv(OUT / "coverage_per_pair_decomposition_by_tier_mono_axis.csv", index=False))
 
     # figure: DA-size per tier, all-pairs reading

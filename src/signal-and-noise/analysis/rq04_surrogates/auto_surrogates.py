@@ -1,5 +1,5 @@
-"""ARR review checks on the surrogates of Figure 4 (rq3_surrogates_heatmap_paper)
-and Figure 19 (top_variants_overall_paper), on the tables those figures read.
+"""ARR review checks on the surrogates of Figure 4 (the rq3 surrogates heatmap)
+and Figure 19 (the overall top variants), on the tables those figures read.
 
   W4(f)  per-benchmark Spearman rho of early-checkpoint agreement and of the
          relative-std SNR with DA-size, one point per task (language) = its

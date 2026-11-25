@@ -1,44 +1,73 @@
 # Response to reviewer Uas1
 
-Thank you for the review. We answer each point and list the changes.
+We thank the reviewer for a careful review. The 218-model ladder they value lets us answer W1 and W2 with new measurements: the price of a wrong decision in node-hours and FLOPs, and agreement as the reference grows from 350M to 3B.
 
-## W1. The cost of a wrong decision
+Unless stated, a decision orders two configurations on one task, read at a 90M–1B proxy and at the 1.7B reference (seed 1904, final checkpoints). Single-axis pairs change one design choice (77 of the 496 pairs). Accuracy uses the 368–555 tasks above chance at the proxy and at 1.7B, bBPB (bits per byte of the gold answer, which has no chance level) all 906. Brackets are 95% bootstrap intervals over task clusters and configurations. Compute is measured CSCS pretraining node-hours (4 GH200 GPUs per node) and 6ND FLOPs: a 1.7B run costs 577 node-hours (1.71e21 FLOPs).
 
-Decision accuracy (DA) indeed counts a near-tie and a large reversal alike, so we now measure what a wrong decision costs. A decision is a task, a pair of configurations and a proxy (90M–1B) scored against the 1.7B reference at seed 1904; accuracy tasks must be above chance at both sizes. We report single-axis pairs (the configurations differ along one design axis) and all pairs. Regret is |Δ_ref| when the proxy orders the pair unlike 1.7B; normalised regret, Σ regret / Σ |Δ_ref|, is the share of the attainable 1.7B gain lost (oracle 0, random choice 0.5). With s a task's seed SD, one noise unit is √2 s. Intervals are 95% cluster bootstraps over tasks and configurations.
+## W1. The cost of unreliable decisions
 
-- On a single task, choosing by the proxy loses 0.39–0.47 of the attainable gain on accuracy and 0.40–0.45 on bBPB across proxy sizes and pair sets (1B, all pairs, accuracy: 0.40 [0.35, 0.44]); per-language BPB loses 1–5% (13% at 600M on single-axis pairs, whose depth pairs are not size-matched). Weighting by |Δ_ref| raises accuracy DA by only 3–6 points (to 0.53–0.61).
-- Costly reversals, wrong decisions on pairs the reference separates by more than two noise units, are 5–7% of accuracy decisions and 13–17% of the wrong ones. That is about the share of such pairs among all pairs (9–15%): wrong decisions are mostly small because most pairs are, not because errors concentrate on near-ties. A wrong decision costs 1.5–1.8 seed SDs; the expected loss is 0.68–0.76 accuracy points per decision, against a mean |Δ_ref| of 1.5–1.9.
-- Choosing by mean accuracy over the tasks both configurations are evaluated on loses only 6–13% of the gain (DA 0.70–0.83); for bBPB the suite mean does not help (33–53%). Picking the best of configurations that differ along one axis costs 0.89–0.95 of a random pick's regret on a single accuracy task and 0.24–0.47 on the suite mean.
+We agree that DA counts a near-tie and a reversal alike, so we now measure the loss. Normalised regret is the share of the attainable 1.7B gain lost when the proxy orders a pair against the reference (oracle 0, coin flip 0.5).
 
-Changes: a new appendix on the cost of wrong decisions, with these tables and a figure of weighted against plain DA by proxy size. The decision-accuracy section adds: "On a single accuracy task, choosing by a proxy forgoes 39–47% of the attainable 1.7B gain (random choice: 50%), and 5–7% of its decisions are costly reversals; choosing by mean accuracy over the suite reduces the loss to 6–13%."
+- **A single task loses close to a coin's share.** The proxy loses 0.39–0.47 of the gain on accuracy and 0.40–0.45 on bBPB (1B, all pairs: 0.400 [0.348, 0.444] and 0.416 [0.368, 0.466]). Per-language BPB loses only 1–5% (13% at 600M on single-axis pairs, whose depth pairs are not size-matched).
+- **Large reversals are rare.** On pairs the 1.7B run separates by more than two noise units, 2.9–4.9% of accuracy and 2.5–3.2% of bBPB decisions reverse. They are 7–12% of the wrong accuracy decisions (6.1–7.5% on bBPB), against a base rate of 11–15% (9.5–12.4%), so errors do not concentrate on clearly separated pairs. A wrong decision costs 1.1–1.3 seed SDs (bBPB 1.0–1.1). Weighting decisions by the 1.7B gap raises accuracy DA by only 2.6–5.5 points, to 0.53–0.61, and bBPB DA not at all.
+- **A rerun of the reference loses almost as much.** A 1B rerun of the same recipe with another seed loses 0.365 [0.180, 0.624] on accuracy and 0.394 [0.253, 0.584] on bBPB (4 configurations, 6 pairs). On those decisions the 1B proxy minus the rerun is −0.011 [−0.255, +0.247] (accuracy) and +0.090 [−0.235, +0.360] (bBPB): no detectable difference, though gaps up to about 0.25 cannot be excluded.
+- **Averaging accuracy recovers most of the gain.** Choosing by mean accuracy over the suite, with tasks picked at the proxy, cuts the loss to 0.06–0.16 from 175M up (1B, all pairs: 0.075 [0.039, 0.263], DA 0.69–0.82). It fails at 90M (all pairs 0.599 [0.226, 0.742]) and for bBPB (0.33–0.53, 1B 0.459 [0.268, 0.624]).
+
+**In compute.** Doubling the reference from 1B to 1.7B buys 1.70–1.78 accuracy points [1.53, 1.93] and 3.3% [2.6, 3.8] of bBPB. At that slope a wrong single-task decision costs 487–651 node-hours or 1.4e21–1.9e21 FLOPs on accuracy, about one 1.7B run (1B single-axis: 568 [439, 758] node-hours), and 1,550–2,450 node-hours on bBPB. Over all decisions, right and wrong, a single-task choice costs 181–206 node-hours on accuracy (1B single-axis: 196 [157, 248]) and 427–544 on bBPB (1B: 453 [299, 848]). On the suite mean the accuracy cost falls to +2–4% of a run, 12–23 node-hours per decision (1B: 13.1 [7.1, 46.6]).
+
+A 90M–1B proxy costs 6.4–236 node-hours (5.0e18–5.66e20 FLOPs, 1.1–41% of a 1.7B run), so reading a two-way decision at the proxy saves 682–1,140 node-hours (2.3e21–3.4e21 FLOPs). Read on mean accuracy at 175M–1B, the proxy pays until the target run is 46–81 times a 1.7B run, 26,400–46,700 node-hours (1B: 52 [15, 96] runs). Read per task, it pays only up to 3.5–6.3 runs (2,000–3,640 node-hours). For bBPB the break-even is 3.4–7.0 runs on the suite mean and 1.3–2.6 per task. These targets assume that the 1.7B regret and slope carry to the target, which W2 tests up to 3B.
+
+**Changes.** We will add an appendix on the cost of wrong decisions (with figures of weighted against plain DA and of cost against regret), report normalised regret and its compute cost beside DA in §5, and replace "our study does not … quantify its impact" with these numbers.
 
 ## W2. Larger models and other recipes
 
-We agree that nothing above 3B can be claimed. Inside the ladder, we tested whether agreement improves as the reference grows.
+We make no claim beyond 3B for controlled decisions. But accuracy agreement does not improve as the reference grows inside the ladder, and public models up to 70B agree only modestly, so nothing suggests that the limits we report disappear at scale.
 
-- Accuracy DA is 0.50–0.56 for every proxy and every reference from 350M to 1.7B. Controlling for the proxy-to-reference size ratio, DA changes per doubling of the reference by +0.002 [−0.010, 0.012] on single-axis pairs and +0.006 [−0.003, 0.014] on all pairs, and by +0.010 [0.001, 0.020] on the decisions present at every reference size. There is no evidence of a rise with reference size; any rise is at most about 1–2 points per doubling.
-- Decisions clearly decided at 1.7B (by more than two noise units, z > 2) agree more: scored against references of 350M–1B, their DA is 0.60–0.70 and rises about 3 points per doubling on all pairs (3.3 [0.6, 5.8]; 1.7 [−2.8, 6.6] on single-axis pairs). This is partly by construction, since references nearer 1.7B resemble the model that selected these decisions.
-- bBPB agreement falls about 2 points per doubling (−0.018 to −0.021, intervals below 0). Per-language BPB shows no trend (DA 0.63–0.93).
-- On the six 3B configurations and identical decisions, accuracy DA is 0.48–0.52 against 3B and 0.48–0.53 against 1.7B (difference intervals within ±0.14).
-- Design effects do not grow relative to seed noise up to 1B: the median accuracy |Δ| is 1.3–1.4 same-size seed SDs at 175M, 600M and 1B.
+- **Reference size.** Accuracy DA is 0.50–0.56 for every proxy and every reference from 350M to 1.7B (bBPB 0.55–0.64). At a fixed proxy-to-reference ratio, each doubling of the reference changes accuracy DA by +0.002 [−0.010, +0.012] (single-axis) and +0.006 [−0.003, +0.014] (all pairs), so any rise is at most 1.2–1.4 points per doubling. bBPB DA falls by 0.018–0.021 per doubling (significant after Holm).
+- **Clearly separated decisions.** On decisions the 1.7B run separates by more than two noise units, 350M–1B references agree with it at 0.60–0.70 on accuracy and 0.65–0.77 on bBPB. The stratum is selected by the 1.7B run, so this is partly built in.
+- **3B.** On identical decisions of the six 3B configurations, DA against 3B minus DA against 1.7B is −0.036 to +0.021 (accuracy) and −0.049 to +0.037 (bBPB), every interval including 0. Changes below 0.11–0.15 (accuracy) and 0.12–0.22 (bBPB) would go undetected.
 
-The ladder varies language count K (1–50), language-selection scheme (A/B/C), sampling temperature, depth, activation, optimizer, the English corpus (DCLM-Edu, DCLM, FineWeb) and the second language at K = 2. It does not vary the English share: 50% for K > 1, 100% at K = 1. Decisions among K = 1 models agree more than among K > 1 models (+0.11 [−0.01, 0.23], single-axis accuracy pairs), but on four design pairs that move other axes, so this is suggestive at most.
+**Public models above 3B.** Do the 4–8B members of four lines (gemma-3, OLMo-2, Olmo-3, Apertus) order the six line pairs like the 27–70B members? (128 tasks, accuracy only, intervals over task families and line pairs.) Between-lab decisions have large effects, so this is an upper bound for our one-axis decisions. DA is 0.712:
 
-Changes: an appendix on reference size, with the trend fits, the analysis of decisions clearly decided at 1.7B and the 3B comparison. Limitations adds: "Within 90M–3B, accuracy agreement shows no evidence of rising with reference size (at most about 1–2 points per doubling); on decisions clearly decided at the reference it rises by about 3 points per doubling. We make no claim beyond 3B, nor for English shares other than 50% (K > 1) and 100% (K = 1)."
+| baseline | what it uses | DA minus baseline |
+|---|---|---|
+| independence (the honest null) | reference outcomes shuffled across tasks | +0.089 [0.035, 0.148], κ ≈ 0.24 |
+| proxy-only majority | each task's most frequent small-model order | +0.053 [−0.073, +0.182] |
+| coin flip | nothing | +0.21 [0.011, 0.377] |
+| oracle majority | the reference outcomes | −0.12 [−0.338, +0.042] |
+
+Agreement beats independence but is modest, and falls by 0.10 [0.06, 0.13] per tenfold size gap. Over the proxy-only majority the gain is not detectable, also from 1B to 12–14B, where DA beats independence by +0.14 [0.079, 0.201]. What improves with scale is measurability: public models of 7B and above clear chance on 85–99% of the 74 shared tasks, our 1.7B on 64%.
+
+[OPTIONAL, pending compute decision: For the camera-ready we will add four 7B models trained compute-optimally (20 tokens per parameter) on the same four language settings as our 3B scheme-A runs, about 7,700 node-hours (4 GH200 GPUs each, scaled from our measured 3B step time) including evaluation, and report decision accuracy to that 7B reference against the 1.7B and 3B references on identical decisions with bootstrap intervals, together with the public-model analysis re-run on our full benchmark suite (with bBPB and late checkpoints of the 32–70B models, under 1,000 node-hours). We will state its power: this design can rule out changes larger than about 0.15 directly, or about 0.05 under a log-linear trend, but not detect a 0.05 change directly.]
+
+**Other recipes.** The ladder varies six design axes: language count (1–50), sampling temperature, depth, language-selection scheme, activation and optimizer. No axis is read reliably on one task: DA per axis is 0.47–0.54 on accuracy and 0.51–0.65 on bBPB.
+
+**English share.** The ladder fixes it at 50% for K > 1 and 100% at K = 1. Our earlier 36-model sweep varies it (30, 60, 90%) with three seeds (175M–600M against 1B, accuracy, another harness, never pooled). The English-share decision is read above its seed null at every size:
+
+| proxy | DA, three seeds | above seed null | two seeds: DA, above null |
+|---|---|---|---|
+| 175M | 0.660 [0.491, 0.810] | +0.219 [0.068, 0.352] | 0.671, +0.181 |
+| 350M | 0.722 [0.578, 0.843] | +0.270 [0.101, 0.407] | 0.718, +0.250 |
+| 600M | 0.711 [0.565, 0.837] | +0.225 [0.111, 0.316] | 0.726, +0.259 |
+
+**English-only models.** The paper covers their scaling (App. D.4) and English-to-other transfer (App. E.5). New: on the one decision both regimes share (deep against shallow), English-only models do not rank English tasks detectably better than multilingual ones (+0.022 [−0.103, +0.130] accuracy, +0.041 [−0.018, +0.108] bBPB). On DataDecide (Magnusson et al., 2025, English, 25 recipes), our own analysis, to be added to the paper, reproduces the strong SNR–DA relation (ρ = 0.89 [0.44, 0.96], 8 task families). Cut to 4 recipes, the median ρ falls from 0.86 (all 25 recipes, on the checkpoints the subsets use) to 0.56 (95% of subsets 0.21–0.79), so few configurations weaken the relation in English too.
+
+**Changes.** We will add an appendix on scale (reference-size trend, 3B, public models) and one on the English control (language split, K = 1 control, DataDecide, English-share sweep). Limitations will state: "Controlled decisions are tested up to 3B only. From 350M to 3B references, accuracy agreement does not rise detectably with reference size (at most 1.2–1.4 points per doubling up to 1.7B). Public lines up to 70B agree modestly (κ ≈ 0.24) on decisions with larger effects."
 
 ## W3. The 3B configurations
 
-Table 3 was wrong; Appendix E.6 is correct. The six 3B runs are all deep at seed 1904: scheme A at K ∈ {8, 15, 30, 50} and scheme B at K ∈ {8, 15}. Every 3B result uses these six, except 3B bBPB, which rests on five (A K = 30 has no bBPB evaluation). Table 3 is corrected; the run totals do not change.
+Appendix E.6 is correct and Table 3 was wrong. The six 3B runs are deep, seed 1904: scheme A at K ∈ {8, 15, 30, 50} and scheme B at K ∈ {8, 15}. Every 3B result uses these six (239–938 accuracy tasks each), and bBPB five (209–816 tasks, A at K = 30 has no bBPB evaluation). We will correct Table 3.
 
 ## Comment. Does the reformulation preserve meaning?
 
-We added an automatic check over all 59 Belebele and 36 INCLUDE languages. Using item difficulty from the 1B and 1.7B runs, it compares each LLM-rewritten item (LLM-RF) with its programmatic twin (RF), which keeps question and options verbatim: rank agreement between the twins (corrected for split-half reliability), agreement with the item's difficulty in the other Belebele languages, and the share of items right in RF but wrong in LLM-RF, net of a noise floor. With models this close to chance, it can reveal language-specific degradation but cannot prove that meaning is preserved.
+We added the systematic check the reviewer suggests, over all 59 Belebele and 36 INCLUDE languages. It compares each LLM rewrite with its verbatim programmatic twin on item difficulty from the 1B and 1.7B runs: rank agreement (corrected for split-half reliability), cross-lingual agreement on Belebele, and answer flips net of a noise floor.
 
-- Belebele, 57 languages above chance: median corrected agreement 0.73, 2.7% excess answer flips, no language flagged on either. On the cross-lingual check (33 parallel languages) only Thai falls outside 2.5 SE (−4.1, normal on the other two checks); Azerbaijani is next (−2.4).
-- INCLUDE: 19 of the 21 languages above chance with a sound item alignment pass (median 0.83, 2.0% excess flips). Azerbaijani is an outlier, likely a heavier rewrite, consistent with its Belebele result; Arabic is borderline. Japanese and Malayalam could not be aligned.
+- Belebele, 57 languages above chance: median agreement 0.731 [0.716, 0.745], excess flips 2.7% [2.4, 2.9], cross-lingual difference +0.003 [−0.006, +0.008] (32 parallel languages).
+- INCLUDE, the 21 of the 23 above-chance languages with a sound item alignment (Japanese and Korean have an uncertain alignment): agreement 0.834 [0.794, 0.855], excess flips 2.0% [1.5, 2.2].
+- After Holm correction, three languages are flagged for manual review. Thai (Belebele) fails only the cross-lingual check (−4.1 SE). Azerbaijani (INCLUDE) has agreement 0.549 [0.470, 0.631] and 6.0% [4.1, 7.7] excess flips, likely a heavier rewrite. Arabic (INCLUDE) is borderline, on agreement only.
 
-The automatic estimate brackets the manual one (5–7% of rewrites change the answer, 230 items over 23 tasks): 2.7% of all items, and a median 9% (Belebele) of the items RF answers confidently, an upper bound if defects do not depend on difficulty. Changes: an appendix on reformulation consistency with the per-language table, flagging Azerbaijani (INCLUDE) and Thai (Belebele).
+Excess flips, an upper bound on rewrites that change the answer, sit below the 5–7% of our manual review (230 items over 23 tasks). The check detects language-specific degradation but cannot prove that meaning is preserved. We will add an appendix on reformulation consistency with the per-language table.
 
 ## Reproducibility, datasets and software
 
-No result depends on private data. The training corpora (DCLM, FineWeb, FineWeb-2) and the benchmarks are public, and Appendices A–C give every size's hyperparameters, the language list of every data build and the evaluation protocol. As the paper states, all artifacts will be released upon publication: models and checkpoints (Apache 2.0), evaluation results, data mixtures, reformulated benchmarks, and training and analysis code. The revision adds a section listing each artifact with its license, and the evaluation settings of every task (prompt format, number of few-shot examples, metric).
+No result depends on private data. The training corpora (DCLM, FineWeb, FineWeb-2) and the benchmarks are public, and Appendices A–C give every size's hyperparameters, the language list of every data build and the evaluation protocol. We will release the models and all checkpoints under Apache 2.0, the reformulated benchmarks as freely as each original benchmark's licence allows, the data mixtures under [TBD with co-authors: data-mixture licence], and the evaluation results. We will release the code. The revision adds every task's evaluation settings (prompt format, few-shot examples, metric).

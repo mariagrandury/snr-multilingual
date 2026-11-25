@@ -18,8 +18,12 @@ decide like its original, and what is DA's no-signal null on accuracy?
                                  the deployed `rfgm_` items; per language, pooled without Chinese (its
                                  character "words" saturate the overlap)
   da_by_format.csv           (c) DA-size of original / RF / LLM-RF on the same tasks and the same pairs, where
-                                 the original is above chance at the proxy and at 1.7B (+ _summary with a
-                                 bootstrap interval over tasks)
+                                 the original is above chance at the proxy and at 1.7B (+ _summary: pooled
+                                 DA and each twin minus its original, 95 % two-way bootstrap over tasks with
+                                 their twins and configuration families, shared resamples). On the 2026-11 report one
+                                 task qualifies (include_base_44_urdu, 600M and 1B, 6 multi- / 4 mono-axis
+                                 pairs): the letter-format originals are at chance below 1.7B, so (c) has no
+                                 population to read and is not quoted
   acc_null.csv               (d) pooled DA-size of the accuracy tasks against the permutation null
                                  (rq02_permutation_null.cell_nulls, its SEED), per pair set and proxy size, with
                                  the null band of the pooled and of the task-mean DA
@@ -54,9 +58,11 @@ from analysis import style as S  # noqa: E402
 from analysis.paths import GATE_AND_CURVES  # noqa: E402
 from analysis.rq00_gate_and_curves.above_random import MIN_SHARE, load_mask, task_chance  # noqa: E402
 from analysis.rq02_decision_accuracy.compute_da import pair_agree, score_cube  # noqa: E402
+from analysis.rq02_decisive_pairs.auto_reference_noise import boot  # noqa: E402
+from analysis.rq02_decisive_pairs.review_reference_noise import resampled_means  # noqa: E402
 from analysis.rq02_permutation_null.permutation_null import AXES, SEED, cell_nulls  # noqa: E402
 from analysis.utils import (MIN_PAIRS, SMALL_SIZES, TARGET_SIZE, assign_language, auto_tasks, benchmark_family,  # noqa: E402
-                            bootstrap_band, design_axes, is_trained, pair_sets, passes_gate, variant)
+                            design_axes, is_trained, pair_sets, passes_gate, variant)
 from pretrain.launch_trainings import cell_languages  # noqa: E402
 from pretrain.pretrain_progress import NAME_RE, SCHEME_OF_LABEL  # noqa: E402
 
@@ -180,11 +186,16 @@ def overlap_pilot(out: Path) -> None:
 
 
 def da_by_format(cube, out: Path) -> None:
+    """(c) Per (pair set, proxy, format), pooled DA-size of original / RF / LLM-RF on the same (task, pair)
+    decisions, and each twin's difference from its original, with the two-way cluster bootstrap of
+    `auto_reference_noise.boot` (tasks, a task with its twins one cluster, and configuration families, a pair
+    weighted by the product of its two families' multiplicities): a format difference shares the resamples
+    (`review_reference_noise.resampled_means`)."""
     df, tasks, fams, col, S_, P = cube
     mask, ti = load_mask(POOL), {t: i for i, t in enumerate(tasks)}
     psets, fi = pair_sets(design_axes(df)), {f: i for i, f in enumerate(fams)}
     origs = [t for t in tasks if variant(t) == ("original", "acc") and (f"rf_{t}" in ti or f"rfgm_{t}" in ti)]
-    rows = []
+    rows, long = [], []
     for axes in AXES:
         I, J = (np.array([fi[p[k]] for p in psets[axes]]) for k in (0, 1))
         for size in SMALL_SIZES:
@@ -194,23 +205,38 @@ def da_by_format(cube, out: Path) -> None:
             for t in [t for t in origs if ok[t]]:
                 twins = [x for x in (t, f"rf_{t}", f"rfgm_{t}") if x in ti]
                 common = np.logical_and.reduce([V[ti[x]] for x in twins])        # the same pairs for every format
-                if common.sum() < MIN_PAIRS:                                      # rule 5
+                if common.sum() < MIN_PAIRS or len(twins) < 2:                    # rule 5; an original needs a twin
                     continue
+                k = np.flatnonzero(common)
                 for x in twins:
-                    rows.append({"axes": axes, "size": size, "task": t, "format": variant(x)[0],
+                    f = variant(x)[0]
+                    rows.append({"axes": axes, "size": size, "task": t, "format": f,
                                  "twin_gated": not passes_gate(mask, [x], size, TARGET_SIZE)[x],
-                                 "n_pairs": int(common.sum()), "n_matching": int(A[ti[x]][common].sum())})
+                                 "n_pairs": len(k), "n_matching": int(A[ti[x]][k].sum())})
+                    long.append(pd.DataFrame({"axes": axes, "size": size, "task": t, "format": f, "a": I[k], "b": J[k],
+                                              "agree": A[ti[x]][k].astype(float)}))
     d = pd.DataFrame(rows)
     d.to_csv(out / "da_by_format.csv", index=False)
-    s = d.groupby(["axes", "size", "format"]).agg(tasks=("task", "nunique"), pairs=("n_pairs", "sum"),
-                                                  matching=("n_matching", "sum"))
-    s["da"] = s["matching"] / s["pairs"]
-    da = d.assign(da=d["n_matching"] / d["n_pairs"])
-    s["da_task_mean"] = da.groupby(["axes", "size", "format"])["da"].mean()      # the mean the bootstrap band is on
-    s[["boot_lo", "boot_hi"]] = [bootstrap_band(g["da"].to_numpy()) if len(g) > 1 else (np.nan, np.nan)
-                                 for _, g in da.groupby(["axes", "size", "format"])]
-    s.to_csv(out / "da_by_format_summary.csv")
-    print("\nDA-size by format, original above chance at proxy and 1.7B, same pairs:")
+    L = pd.concat(long, ignore_index=True)
+    keys = ["axes", "size", "format"]
+    s = boot(L, keys, len(fams)).set_index(keys).sort_index()
+    s["n_twin_gated"] = d.groupby(keys)["twin_gated"].sum()
+    for (ax, size, f) in s.index:
+        if f != "original":
+            # the difference on the tasks with both formats: pooled DAs on one task set
+            both = L[(L["axes"] == ax) & (L["size"] == size)]
+            both = both[both["task"].isin(set(both.loc[both["format"] == f, "task"]))]
+            both = both[both["format"].isin(["original", f])]
+            r2 = resampled_means(both, ["format"], {"agree": both["agree"]})["agree"]
+            pt = both.groupby("format", sort=False)["agree"].mean()
+            g = dict(zip(both["format"], both.groupby("format", sort=False).ngroup()))      # resampled_means' columns
+            diff = r2[:, g[f]] - r2[:, g["original"]]
+            s.loc[(ax, size, f), ["diff_vs_original", "diff_lo", "diff_hi"]] = [
+                pt[f] - pt["original"], *np.nanpercentile(diff, [2.5, 97.5])]
+            s.loc[(ax, size, f), "diff_sign_share"] = float(np.mean(diff <= 0) if pt[f] > pt["original"] else np.mean(diff >= 0))
+    s.reset_index().to_csv(out / "da_by_format_summary.csv", index=False)
+    print("\nDA-size by format, original above chance at proxy and 1.7B, same (task, pair) decisions; 95 % two-way "
+          "bootstrap (tasks with their twins x configuration families):")
     print(s.round(3).to_string())
     print("tasks:", sorted(d["task"].unique()))
 
