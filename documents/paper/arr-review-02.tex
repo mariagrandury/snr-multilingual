@@ -135,7 +135,7 @@ DataDecide (English, 25 recipes, 1B reference), $\rho$ & 0.89 [0.44, 0.96] with 
 \end{center}
 
 \begin{itemize}
-  \item \textit{Same benchmarks.} Over all 39 families English is lower (0.423 against 0.581), a difference the family bootstrap cannot confirm. It comes from English-only families such as BBH and ACP-Bench, whose DA is also lower.
+  \item \textit{Same benchmarks.} Over all 39 families the English $\rho$ is lower (0.423 against 0.581), a difference the family bootstrap cannot confirm. It comes from English-only families such as BBH and ACP-Bench, whose DA is also lower.
   \item \textit{Same decision.} Both DAs sit near 0.5 (accuracy 0.491 against 0.469), so depth is hard to call at every language count.
   \item \textit{English-only models alone.} Over all their pairs they look better (on the nine OLMES tasks, DA 0.705 against 0.483 at 15 languages), because five of their six pairs swap the English corpus, while at K = 15 and 30 the pairs change non-English data, depth or both.
   \item \textit{DataDecide} (Magnusson et al., 2025). Our own analysis, to be added to the paper, reproduces the strong SNR--DA relation. Cut to 4 recipes (our 6 pairs), the median $\rho$ falls from 0.86 (all 25 recipes, on the checkpoints the subsets use) to 0.56 (95\% of subsets 0.21--0.79), a range containing our 0.46.
