@@ -56,38 +56,32 @@ A 90M--1B proxy costs 6.4--236 node-hours (1.1--41\% of a 1.7B run's node-hours,
 
 \textit{Changes.} We will add an appendix on the cost of wrong decisions (with figures of weighted against plain DA and of cost against regret), report normalised regret and its compute cost beside DA in \S{}5, and replace ``our study does not \ldots{} quantify its impact'' with these numbers.
 
-\subsubsubsection{Shorter}
+\subsubsubsection{Shorter REVIEWED}
 
-Thank you for suggesting quantifying the cost of unreliable decisions, we will use this new analysis results to improve the paper's motivation.
+Thank you for suggesting to quantify the cost of unreliable decisions. We will use these new results to strengthen the paper's motivation. 
 
-In terms of \textbf{performance cost}, we calculate the share of the attainable 1.7B gain lost when the proxy orders a pair against the reference (oracle 0, coin flip 0.5).
+\textbf{Performance cost.} When the proxy size and the 1.7B reference prefer different configurations, choosing based on the proxy size loses the performance gain of the better configuration at 1.7B. We report the share of that attainable gain lost (0\% when every decision matches the reference, 50\% when decisions are random). This cost weights each wrong decision by how much the two configurations differ at 1.7B, so a reversal between near-identical configurations costs little and a large reversal costs much.
 
-\begin{itemize}
-  \item \textit{A single task loses almost as much as a coin flip.} The proxy loses 0.39--0.47 of the gain on accuracy and 0.40--0.45 on bBPB. In absolute terms, a decision loses on average 0.68--0.76 accuracy points (on bBPB, 2.6--3.1\% of the 1.7B bBPB) over both pair sets, on pairs whose mean 1.7B gap is 1.5--1.9 accuracy points.
-  \item \textit{Large reversals are rare.} Reversals on pairs the 1.7B run separates by more than two noise units are 2.9--4.9\% of accuracy decisions and 2.5--3.2\% of bBPB decisions. 88--93\% of wrong (reversed) accuracy decisions (93--94\% on bBPB) fall on pairs the 1.7B run cannot separate from seed noise, against 85--90\% (88--90\%) of all decisions. A wrong decision costs 1.1--1.3 seed SDs (bBPB 1.0--1.1). Weighting decisions by the 1.7B gap raises accuracy DA by only 2.6--5.5 points in point estimate, to 0.53--0.61 (the weighted score counts a proxy tie as half where plain DA counts a miss), and bBPB DA not detectably.
-  \item \textit{A same-size rerun of the reference recipe loses almost as much.} Scored against the seed-1904 1B run, a 1B rerun of the same recipe with another seed loses 0.365 [0.180, 0.624] on accuracy and 0.394 [0.253, 0.584] on bBPB (4 configurations, 6 pairs). On those decisions the 1B proxy, scored against 1.7B, shows no detectable difference from the rerun, though gaps up to about 0.25 (accuracy) and 0.36 (bBPB) cannot be excluded.
-  \item \textit{Averaging accuracy recovers most of the gain.} Choosing by mean accuracy over the suite, with tasks picked at the proxy, cuts the loss to 0.06--0.16 from 175M up, with DA 0.69--0.82 over both pair sets. It fails at 90M (all pairs 0.599 [0.226, 0.742]) and for bBPB (0.33--0.53).
-\end{itemize}
+\textbf{Computational cost.} From 1B to 1.7B, the doubling of training compute gains 1.70--1.78 accuracy points. Each lost point therefore has a price in compute equal to the extra training a larger model needs to gain it back. One 1.7B run costs 577 node-hours. Since a decision is made after comparing two configurations, deciding with two 90M--1B models instead of two 1.7B ones saves 2 x (577 - proxy cost) = 682--1,141 node-hours. This saving is fixed, but the compute needed to recover the lost points grows with the size of the final model, the one trained after the design decision. Making a decision based on the small model pair is therefore worth it up to the final model size at which the compute needed to recover the lost points equals the compute saved.
 
-In terms of \textbf{computational cost}, each doubling of reference compute, measured from 1B to 1.7B, buys 1.70--1.78 accuracy points and 3.3\% of bBPB. At that slope, the table below gives the cost of a decision and the target size below which reading the decision at the proxy saves compute.
+We find that for decisions made based on mean accuracy over the suite, a 175M--1B proxy model loses only 0.05--0.10 accuracy points per decision (7--14\% of the attainable gain, all model pairs). Moreover, making decisions based on the smaller proxy models instead of with 1.7B models saves compute for final models up to about 12--16B parameters.
+
+Decisions based on a single task lose about 40\% of the gain (all pairs), but still only 0.72--0.76 accuracy points per decision, because large reversals are rare. Wrong decisions on pairs the 1.7B run separates by more than two noise units are 3--5\% of accuracy decisions, and 88--93\% of wrong accuracy decisions are between configurations it cannot separate from seed noise. Even then, the proxy model is worth using for final models up to 3.4--4.2B. These limits assume that the performance cost and the gain per doubling measured at 1.7B hold at the final model size, and that the final model is trained on 100 tokens per parameter like our models. The table gives both costs for a 1B proxy model on all pairs, with 95\% intervals.
 
 \begin{center}\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xll@{}}
 \toprule
-quantity & accuracy & bBPB \\
+decision based on & suite mean (559 tasks) & one task \\
 \midrule
-cost of a wrong single-task decision & 487--651 node-hours, approx. one 1.7B run & 1,550--2,450 node-hours \\
-cost of a single-task choice over all decisions, right and wrong & 181--206 node-hours & 427--544 node-hours \\
-the proxy pays until the target run is, read on the suite mean & 46--81 times a 1.7B run (175M--1B, all pairs) & 3.4--7.0 runs (90M--1B, all pairs) \\
-the same, read per task & 3.5--6.3 runs & 1.3--2.6 runs \\
+share of the 1.7B gain lost (\%) & 7 [4, 27] & 40 [34, 45] \\
+accuracy points lost per decision & 0.06 [0.03, 0.20] & 0.74 [0.62, 0.89] \\
+computational cost per decision for a 1.7B final model (node-hours) & 13 [7, 47] & 196 [157, 252] \\
+proxy worth using for final models up to (B parameters) & 13.0 [6.9, 17.7] & 3.4 [3.0, 3.8] \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-On the suite mean (175M--1B, all pairs) the accuracy cost falls to 12--23 node-hours per decision. A 90M--1B proxy costs 6.4--236 node-hours, so reading a two-way decision at the proxy saves 682--1,141 node-hours. The targets in the table assume that the regret and slope measured at 1.7B carry to the target size.
-
-\textit{Changes.} We will include a motivational sentence regarding the computational cost of unreliable decisions in the introduction. We will also add an appendix on the cost of wrong decisions (with figures of weighted against plain DA and of cost against regret), report normalised regret and its compute cost beside DA in \S{}5, and replace ``our study does not \ldots{} quantify its impact'' with these numbers.
-
+\textbf{Changes.} We will include a motivational sentence on the cost of unreliable decisions to the introduction, an appendix on the cost of wrong decisions, report the performance and computational costs beside DA in \S{}5, and replace ``our study does not \ldots{} quantify its impact'' with these numbers.
 
 \subsection{W2. Larger models and other recipes}
 
@@ -142,7 +136,7 @@ proxy & DA, three seeds & above seed null & two seeds: DA, above null \\
 
 \subsubsubsection{Shorter}
 
-We make no claim beyond 3B for controlled decisions. But inside the ladder, from 350M to 1.7B references, accuracy agreement over all gated decisions, or over the fixed decisions present at every reference, rises by at most about 2--3 points per doubling of model size, and public models up to 70B agree only modestly, so nothing suggests that the limits we report disappear at scale.
+We make no claim beyond 3B for controlled decisions. However, inside the ladder, from 350M to 1.7B references, accuracy agreement rises by at most about 2--3 points per doubling of model size, and public models up to 70B agree only modestly, so nothing suggests that the limits we report disappear at scale.
 
 \begin{itemize}
   \item \textit{Reference size.} On all gated decisions, accuracy DA is 0.50--0.56 for every proxy and every reference from 350M to 1.7B (bBPB 0.55--0.64). At a fixed proxy-to-reference ratio, any rise in accuracy DA is at most 1.2--1.4 points per doubling of the reference's model size over all gated tasks (2.2--2.3 when fitted on consecutive rungs only).
@@ -168,7 +162,7 @@ Agreement beats independence but over the proxy-only majority it's not detectabl
 
 \textit{Other recipes.} The ladder varies six design axes: language count (1--50), sampling temperature, depth, language-selection scheme, activation and optimizer. On one task, DA per axis is 0.47--0.54 on accuracy and 0.51--0.65 on bBPB.
 
-\textit{English share.} The ladder fixes it at 50\% for K $>$ 1 and 100\% at K = 1. Our earlier 36-model sweep varies it (30, 60, 90\%) with three seeds (175M--600M against 1B, accuracy, another harness, never pooled). The English-share decision is read above its seed null at every size:
+\textit{English share.} The paper's model ladder fixes it at 50\% for language count K $>$ 1 and 100\% at K = 1. We have pretrained an additional 36-model ladder that varies the English share (30, 60, 90\%). This new ladder is pretrained always on the first 100 languages of FineWeb2, covers sizes from 175M to 1B, and has three seeds per configuration. The English-share decision is read above its seed null at every size:
 
 \begin{center}\small
 \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
