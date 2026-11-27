@@ -32,10 +32,7 @@ Unless stated, a decision orders two configurations on one task, read at a 90M--
 
 \subsubsubsection{Shorter}
 
-We thank the reviewer for a careful review. The 218-model ladder they value lets us answer W1 and W2 with new measurements: the price of a wrong decision in node-hours and FLOPs, and agreement as the reference grows from 350M to 3B.
-
-Unless stated, a decision orders two configurations on one task, read at a 90M--1B proxy and at the 1.7B reference. Single-axis pairs change one design choice (77 of the 496 pairs). Accuracy uses the tasks above chance at the proxy and at the reference, bBPB (bits per byte of the gold answer, which has no chance level) all 906. Both use fewer tasks at the 3B size, per design axis, in the seed-replicate comparison, and where a statistic needs a seed SD. Brackets are 95\% bootstrap intervals. One noise unit is $\sqrt{2}\,s$, with $s$ the seed SD pooled per benchmark family. A 1.7B run costs 577 node-hours ($1.71\times10^{21}$ FLOPs).
-
+We thank the reviewer for a careful review. The 218-model ladder lets us answer W1 and W2 with new experiments on the same models. % We are grateful for their acknowledgement of the mode ladder, which we have reused..?
 
 \subsection{W1. The cost of unreliable decisions}
 
@@ -45,7 +42,7 @@ We agree that DA counts a near-tie and a reversal alike, so we now measure the l
 
 \begin{itemize}
   \item \textit{A single task loses close to a coin's share.} The proxy loses 0.39--0.47 of the gain on accuracy and 0.40--0.45 on bBPB (1B, all pairs: 0.400 [0.348, 0.444] and 0.416 [0.368, 0.466]). Per-language BPB loses only 1--5\% (13\% at 600M on single-axis pairs, whose depth pairs are not size-matched).
-  \item \textit{Large reversals are rare.} Reversals on pairs the 1.7B run separates by more than two noise units are 2.9--4.9\% of accuracy decisions and 2.5--3.2\% of bBPB decisions. So 88--93\% of wrong (reversed) accuracy decisions (93--94\% on bBPB) fall on pairs the 1.7B run cannot separate from seed noise, above, in every proxy size and pair set, the 85--90\% (88--90\%) share of such pairs among all decisions. A wrong decision costs 1.1--1.3 seed SDs (bBPB 1.0--1.1). Weighting decisions by the 1.7B gap raises accuracy DA by only 2.6--5.5 points in point estimate, to 0.53--0.61 (the single-axis intervals at 350M and 1B include 0, and the weighted score counts a proxy tie as half where plain DA counts a miss), and bBPB DA not detectably (every interval includes 0).
+  \item \textit{Large reversals are rare.} Reversals on pairs the 1.7B run separates by more than two noise units (one noise unit is the standard deviation of the difference between two runs that differ only in seed) are 2.9--4.9\% of accuracy decisions and 2.5--3.2\% of bBPB decisions. So 88--93\% of wrong (reversed) accuracy decisions (93--94\% on bBPB) fall on pairs the 1.7B run cannot separate from seed noise, above, in every proxy size and pair set, the 85--90\% (88--90\%) share of such pairs among all decisions. A wrong decision costs 1.1--1.3 seed SDs (bBPB 1.0--1.1). Weighting decisions by the 1.7B gap raises accuracy DA by only 2.6--5.5 points in point estimate, to 0.53--0.61 (the single-axis intervals at 350M and 1B include 0, and the weighted score counts a proxy tie as half where plain DA counts a miss), and bBPB DA not detectably (every interval includes 0).
   \item \textit{A same-size rerun of the reference recipe loses almost as much.} Scored against the seed-1904 1B run, a 1B rerun of the same recipe with another seed loses 0.365 [0.180, 0.624] on accuracy and 0.394 [0.253, 0.584] on bBPB (4 configurations, 6 pairs). On those decisions the 1B proxy, scored against 1.7B, minus the rerun is $-$0.011 [$-$0.255, +0.247] (accuracy) and +0.090 [$-$0.235, +0.360] (bBPB): no detectable difference, though gaps up to about 0.25 (accuracy) and 0.36 (bBPB) cannot be excluded.
   \item \textit{Averaging accuracy recovers most of the gain.} Choosing by mean accuracy over the suite, with tasks picked at the proxy, cuts the loss to 0.06--0.16 from 175M up (1B, all pairs: 0.075 [0.039, 0.263]), with DA 0.69--0.82 over both pair sets. It fails at 90M (all pairs 0.599 [0.226, 0.742]) and for bBPB (0.33--0.53, 1B 0.459 [0.271, 0.623]).
 \end{itemize}
@@ -62,9 +59,9 @@ Thank you for suggesting to quantify the cost of unreliable decisions. We will u
 
 \textbf{Performance cost.} When the proxy size and the 1.7B reference prefer different configurations, choosing based on the proxy size loses the performance gain of the better configuration at 1.7B. We report the share of that attainable gain lost (0\% when every decision matches the reference, 50\% when decisions are random). This cost weights each wrong decision by how much the two configurations differ at 1.7B, so a reversal between near-identical configurations costs little and a large reversal costs much.
 
-\textbf{Computational cost.} From 1B to 1.7B, the doubling of training compute gains 1.70--1.78 accuracy points. Each lost point therefore has a price in compute equal to the extra training a larger model needs to gain it back. One 1.7B run costs 577 node-hours. Since a decision is made after comparing two configurations, deciding with two 90M--1B models instead of two 1.7B ones saves 2 x (577 - proxy cost) = 682--1,141 node-hours. This saving is fixed, but the compute needed to recover the lost points grows with the size of the final model, the one trained after the design decision. Making a decision based on the small model pair is therefore worth it up to the final model size at which the compute needed to recover the lost points equals the compute saved.
+\textbf{Computational cost.} Between 1B and 1.7B, accuracy rises by 2.7--2.8 points. Each lost point therefore has a price in compute equal to the extra training a larger model needs to gain it back. One 1.7B run costs 577 node-hours. Since a decision is made after comparing two configurations, deciding with two 90M--1B models instead of two 1.7B ones saves 2 x (577 - proxy cost) = 682--1,141 node-hours. This saving is fixed, but the compute needed to recover the lost points grows with the size of the final model, the one trained after the design decision. Making a decision based on the small model pair is therefore worth it up to the final model size at which the compute needed to recover the lost points equals the compute saved.
 
-We find that for decisions made based on mean accuracy over the suite, a 175M--1B proxy model loses only 0.05--0.10 accuracy points per decision (7--14\% of the attainable gain, all model pairs). Moreover, making decisions based on the smaller proxy models instead of with 1.7B models saves compute for final models up to about 12--16B parameters.
+We find that for decisions made based on mean accuracy over the suite, a 175M--1B proxy model loses only 0.05--0.10 accuracy points per decision (7--14\% of the attainable gain, over all 496 pairs of configurations). Moreover, making decisions based on the smaller proxy models instead of with 1.7B models saves compute for final models up to about 12--16B parameters.
 
 Decisions based on a single task lose about 40\% of the gain (all pairs), but still only 0.72--0.76 accuracy points per decision, because large reversals are rare. Wrong decisions on pairs the 1.7B run separates by more than two noise units are 3--5\% of accuracy decisions, and 88--93\% of wrong accuracy decisions are between configurations it cannot separate from seed noise. Even then, the proxy model is worth using for final models up to 3.4--4.2B. These limits assume that the performance cost and the gain per doubling measured at 1.7B hold at the final model size, and that the final model is trained on 100 tokens per parameter like our models. The table gives both costs for a 1B proxy model on all pairs, with 95\% intervals.
 
@@ -134,51 +131,25 @@ proxy & DA, three seeds & above seed null & two seeds: DA, above null \\
 
 \textit{Changes.} We will add an appendix on scale (reference-size trend, 3B, public models) and one on the English control (language split, K = 1 control, DataDecide, English-share sweep). Limitations will state: ``Controlled decisions are tested up to 3B only. From 350M to 1.7B references, at a fixed proxy-to-reference ratio, accuracy agreement rises by at most about 2 points per doubling of model size over all gated or fixed decisions (3 when fitted on consecutive rungs only), so at that rate reaching DA 0.75 would take more than 5 more doublings of proxy and reference. Public lines up to 70B agree modestly ($\kappa$ $\approx$ 0.24) on decisions with larger effects.''
 
-\subsubsubsection{Shorter}
+\subsubsubsection{Shorter REVIEWED}
 
-We make no claim beyond 3B for controlled decisions. However, inside the ladder, from 350M to 1.7B references, accuracy agreement rises by at most about 2--3 points per doubling of model size, and public models up to 70B agree only modestly, so nothing suggests that the limits we report disappear at scale.
+As our Limitations section states, compute limited our controlled experiments at 3B. Within that range, decision reliability averaged over benchmarks does not improve with scale, although some benchmarks stay reliable throughout. To address the valid generalization concerns, we evaluate public models from 4 families (Gemma-3, OLMo-2, Olmo-3, Apertus) with sizes ranging 4B--70B and pretrain a separate 36-model ladder that varies the English share (30\%, 60\% and 90\%) with sizes ranging 175M--1B. Nothing suggests that the limits we report disappear at larger scale or under other training recipes. What does reduce the limits is deciding on the suite mean and using bBPB (W1).
 
-\begin{itemize}
-  \item \textit{Reference size.} On all gated decisions, accuracy DA is 0.50--0.56 for every proxy and every reference from 350M to 1.7B (bBPB 0.55--0.64). At a fixed proxy-to-reference ratio, any rise in accuracy DA is at most 1.2--1.4 points per doubling of the reference's model size over all gated tasks (2.2--2.3 when fitted on consecutive rungs only).
-  \item \textit{3B.} On identical decisions of the six 3B configurations (five for bBPB), DA against 3B minus DA against 1.7B is $-$0.036 to +0.021 (accuracy) and $-$0.049 to +0.037 (bBPB) over both pair sets, every interval including 0. Changes below 0.11--0.15 (accuracy) and 0.12--0.22 (bBPB) could go undetected. Design effects do not detectably outgrow seed noise either: on the single-axis decisions (accuracy gated at both sizes), 8.0\% [3.9, 12.1] of accuracy decisions exceed two noise units at 3B against 8.5\% at 1.7B.
-\end{itemize}
+\textbf{Model size.}
+For every proxy and every reference from 350M to 1.7B, decision accuracy (DA), the share of decisions (two configurations compared on one task) on which the proxy and the 1.7B reference prefer the same configuration stays at 0.50–0.56 with accuracy (0.55–0.64 with bBPB, the bits per byte of the gold answer). At a fixed proxy-to-reference size ratio, each doubling of the reference size changes accuracy DA by +0.002 [−0.010, +0.012] (95\% bootstrap interval) on single-axis pairs (the pairs of configurations that differ in one design choice) and +0.006 [−0.003, +0.014] on all pairs. Replacing the 1.7B reference by 3B changes DA by −0.036 to +0.021 on identical decisions of the six 3B configurations, every interval including 0.
+This is consistent with the effects of our controlled design choices staying close to seed noise: 8.0\% [3.9, 12.1] of single-axis accuracy decisions exceed two noise units at 3B, against 8.5\% at 1.7B.
+Even easier decisions agree only modestly up to 70B. The 4--8B public models of the four families order the six pairs like the 27–70B models of the same families with accuracy DA 0.712 on 128 tasks. These are differences between labs, much larger than our controlled one-axis design choices, yet their agreement is only +0.089 [0.035, 0.148] above what independent rankings would give (κ ≈ 0.24). This margin above independence also shrinks as the size gap grows: across pairs of public models, it drops by 0.10 [0.06, 0.13] for every 10x increase in the ratio between the large and the small model.
+Some benchmarks stay reliable at every scale we test. HellaSwag's accuracy DA is above that of the average benchmark for every proxy size, both against the 1.7B reference (+0.22 [0.17, 0.25] on all pairs) and against 3B (+0.11 [$-$0.01, +0.23] on all pairs, +0.17 [0.09, 0.26] on single-axis pairs), and it is also above the average across public models (+0.05). The translated MMLU benchmarks (Global-MMLU, MMMLU, M-MMLU) are also above the average against both references (+0.05 to +0.06 against 1.7B, +0.07 to +0.13 against 3B). XStoryCloze is above the average for every proxy size against 1.7B (+0.12 [0.06, 0.15]) and across public models (+0.07).
 
-\textit{Public models above 3B.} Do the 4--8B members of four lines (gemma-3, OLMo-2, Olmo-3, Apertus) order the six line pairs like the 27--70B members? (128 tasks, accuracy only.) Between-lab decisions have large effects, so this is an upper bound for our one-axis decisions. DA is 0.712:
+% [OPTIONAL, pending compute decision: For the camera-ready we will re-run the public-model analysis on our full benchmark suite (with bBPB and late checkpoints of the 32--70B models, under 1,000 node-hours).]
 
-\begin{center}\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-baseline & what it uses & DA minus baseline \\
-\midrule
-independence & reference outcomes shuffled across tasks & +0.089 [0.035, 0.148], $\kappa$ $\approx$ 0.24 \\
-proxy-only majority & each line pair's most frequent small-model order across tasks & +0.053 [$-$0.073, +0.182] \\
-\bottomrule
-\end{tabularx}
-\end{center}
+\textbf{Training configurations.}
+The ladder varies the language count (1--50), language-selection scheme, sampling temperature, depth, activation and optimizer. For each choice taken separately, single-task DA on single-axis pairs is 0.47--0.54 on accuracy and 0.51--0.65 on bBPB, so the low agreement on a single task is not specific to one kind of decision.
+The one configuration choice the original model ladder fixes is the English share, at 50\% (100\% for monolingual models). We pretrain a separate 36-model ladder that varies this share (30, 60, 90\%) with three seeds per configuration. In this case, sizes 175M--600M serve as proxies against a 1B reference, and the small models rank the English share clearly above seed noise. In particular, DA is 0.66--0.72, which is +0.22 to +0.27 above the DA of a pair that differs only in seed.
+This higher DA is consistent with the English share changing model quality more than our other design choices. At a fixed token budget and model size, giving more of the budget to other languages lowers performance per language, i.e., ``the curse of multilinguality" (Conneau et al., 2020, Chang et al., 2024). This is precisely why we had decided to fix the English share in the original ladder. % TODO: Add link to paper
+% At the other end, English-only and multilingual models share one decision, deep against shallow. On English tasks, DA for this decision is not detectably different between them (+0.022 [$-$0.103, +0.130] accuracy, +0.041 [$-$0.018, +0.108] bBPB).
 
-Agreement beats independence but over the proxy-only majority it's not detectable, and its margin over independence falls by 0.10 [0.06, 0.13] per tenfold size ratio across all public line pairs. What improves with scale is measurability: the share of tasks above chance rises from the smallest to the largest member of each public line (gemma-3 60\% at 270M to 96\% at 27B).
-
-[OPTIONAL, pending compute decision: For the camera-ready we will re-run the public-model analysis on our full benchmark suite (with bBPB and late checkpoints of the 32--70B models, under 1,000 node-hours).]
-
-\textit{Other recipes.} The ladder varies six design axes: language count (1--50), sampling temperature, depth, language-selection scheme, activation and optimizer. On one task, DA per axis is 0.47--0.54 on accuracy and 0.51--0.65 on bBPB.
-
-\textit{English share.} The paper's model ladder fixes it at 50\% for language count K $>$ 1 and 100\% at K = 1. We have pretrained an additional 36-model ladder that varies the English share (30, 60, 90\%). This new ladder is pretrained always on the first 100 languages of FineWeb2, covers sizes from 175M to 1B, and has three seeds per configuration. The English-share decision is read above its seed null at every size:
-
-\begin{center}\small
-\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-proxy & DA, three seeds & above seed null \\
-\midrule
-175M & 0.660 [0.491, 0.810] & +0.219 [0.068, 0.352] \\
-350M & 0.722 [0.578, 0.843] & +0.270 [0.101, 0.407] \\
-600M & 0.711 [0.565, 0.837] & +0.225 [0.111, 0.316] \\
-\bottomrule
-\end{tabularx}
-\end{center}
-
-\textit{English-only models.} On the one decision both regimes share (deep against shallow), English-only models do not rank English tasks detectably better than multilingual ones (+0.022 [$-$0.103, +0.130] accuracy, +0.041 [$-$0.018, +0.108] bBPB). (remove?)
-
-\textit{Changes.} We will add an appendix on scale (reference-size trend, 3B, public models) and one on the English control (language split, K = 1 control, DataDecide, English-share sweep). Limitations will state that controlled decisions are tested up to 3B only, with this bound per doubling of model size and the modest agreement of public lines up to 70B ($\kappa$ $\approx$ 0.24).
+\textbf{Changes.} We will add an appendix on generalization in terms of scale and training configurations, to present the results of our new analyses on public models and English-share. The Limitations section will mention that above 3B our evidence comes exclusively from public models, whose between-lab decisions differ more than our controlled ones, and that the English share is varied only in an independent model ladder.
 
 
 \subsection{W3. The 3B configurations}
