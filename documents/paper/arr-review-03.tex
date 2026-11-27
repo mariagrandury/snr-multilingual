@@ -32,8 +32,6 @@ DA (decision accuracy) is the share of decisions (a design pair on one task) a p
 
 Thank you for the review. The ladder of 218 controlled models lets us answer your three questions with measurements, and public models extend the scale question to 70B.
 
-DA (decision accuracy) is the share of decisions (a design pair on one task) a proxy orders like the 1.7B reference. Mono-axis pairs change one design choice (77 pairs), multi-axis pairs are all 496. Unless stated, proxies are 90M--1B, accuracy is gated above chance and bBPB, which has no chance level, uses all 906 tasks. Both use fewer tasks at the 3B rung, in the seed-replicate comparison and where a statistic needs a seed SD. Intervals are 95\% bootstrap intervals. One noise unit is $\sqrt{2}\,s$, with $s$ the seed SD pooled per benchmark family.
-
 
 \subsection{W1 and Q1. Do the findings hold beyond 3B?}
 
@@ -74,36 +72,18 @@ We will add an appendix on scale (reference-size trend, 3B, public models), and 
 
 \subsubsubsection{Shorter}
 
-We claim nothing beyond 3B, but every test we can run agrees. Inside the ladder, from 350M to 1.7B references, accuracy agreement over all gated or fixed decisions rises by at most about 2--3 points per doubling of model size, it does not change detectably at 3B, and it stays modest among public models up to 70B. The measured reason is that design effects barely exceed seed noise.
+As our Limitations section states, compute limited our controlled experiments to 3B, and only a subset of configurations reaches 3B. Within that range, decision reliability averaged over benchmarks does not detectably improve with scale, although some benchmarks stay reliable throughout, and public models up to 70B point the same way.
 
-\begin{itemize}
-  \item \textit{Reference size, 350M--1.7B.} On all gated decisions, accuracy DA is 0.50--0.56 for every proxy and every reference, bBPB 0.55--0.64. At a fixed proxy-to-reference ratio, any rise in accuracy DA is at most 1.2--1.4 points per doubling of the reference's model size over all gated tasks (2.2--2.3 when fitted on consecutive rungs only).
-  \item \textit{Effects against noise.} The median accuracy gap between two configurations is 1.27--1.41 same-size seed SDs at 175M, 600M and 1B (both pair sets). Rankings would stabilise at scale only if effects outgrew seed noise, and up to 3B they do not detectably. On the single-axis decisions of the six 3B configurations (accuracy gated at both sizes), 8.5\% [4.9, 12.5] of accuracy decisions exceed two noise units at 1.7B and 8.0\% [3.9, 12.1] at 3B (change $-$0.5 points [$-$4.3, +4.4]).
-  \item \textit{The 3B rung.} Over six 3B configurations (five for bBPB), 1.7B orders 3B decisions with accuracy DA 0.523 [0.427, 0.600] (mono) and 0.527 [0.436, 0.589] (multi). On identical decisions, DA against 3B minus DA against 1.7B is $-$0.036 to +0.021 (accuracy) and $-$0.049 to +0.037 (bBPB) over both pair sets, every interval including 0. Changes below 0.11--0.15 (accuracy) and 0.12--0.22 (bBPB) could go undetected, so this shows no detectable change, not equality.
-  \item \textit{Public base models up to 70B} (accuracy only, 128 gated tasks). The 4--8B members of four lines (gemma-3, OLMo-2, Olmo-3, Apertus) order the six line pairs like the 27--70B members with DA 0.712:
-\end{itemize}
+For every proxy and every reference from 350M to 1.7B, decision accuracy (DA), the share of decisions (two configurations compared on one task) on which the proxy and the reference prefer the same configuration (0.5 when decisions are random), stays at 0.50--0.56 with accuracy (0.55--0.64 with bBPB, the bits per byte of the gold answer). At a fixed proxy-to-reference size ratio, each doubling of the reference size changes accuracy DA by +0.002 [$-$0.010, +0.012] (95\% bootstrap interval) on single-axis pairs (the 77 pairs of configurations that differ in one design choice) and +0.006 [$-$0.003, +0.014] on all 496 pairs. Replacing the 1.7B reference by 3B (the six configurations of App.~E.6) changes DA by $-$0.036 to +0.021 on identical decisions of the six 3B configurations, every interval including 0. At 3B our test is weak: changes smaller than 0.11--0.15 could go undetected.
+This is consistent with the effects of our controlled design choices staying close to seed noise: 8.0\% [3.9, 12.1] of single-axis accuracy decisions exceed two noise units at 3B (one noise unit is the standard deviation of the difference between two runs that differ only in seed), against 8.5\% at 1.7B.
+Even easier decisions agree only modestly up to 70B. The 4--8B public models of four families (Gemma-3, OLMo-2, Olmo-3, Apertus) order the six pairs of families like the 27--70B models of the same families with accuracy DA 0.712 on 128 tasks. These are differences between labs, much larger than our controlled one-axis design choices, yet their agreement is only +0.089 [0.035, 0.148] above what independent rankings would give ($\kappa$ $\approx$ 0.24). This margin above independence also shrinks as the size gap grows: across pairs of public models, it drops by 0.10 [0.06, 0.13] for every 10x increase in the ratio between the large and the small model.
+Some benchmarks stay reliable at every scale we test. HellaSwag's accuracy DA is above that of the average benchmark for every proxy size, both against the 1.7B reference (+0.22 [0.17, 0.25] on all pairs) and against 3B (+0.11 [$-$0.01, +0.23] on all pairs, +0.17 [0.09, 0.26] on single-axis pairs), and it is also above the average across public models (+0.05). The translated MMLU benchmarks (Global-MMLU, MMMLU, M-MMLU) are also above the average against both references (+0.05 to +0.06 against 1.7B, +0.07 to +0.13 against 3B). XStoryCloze is above the average for every proxy size against 1.7B (+0.12 [0.06, 0.15]) and across public models (+0.07). On per-language BPB, which needs no benchmark, the 1.7B model orders 3B decisions with DA 0.942 [0.750, 1.000] (single-axis pairs, 15 languages).
 
-\begin{center}\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-baseline & what it uses & DA minus baseline \\
-\midrule
-independence & reference outcomes shuffled across tasks & +0.089 [0.035, 0.148], $\kappa$ $\approx$ 0.24 \\
-proxy-only majority & each line pair's most frequent small-model order across tasks & +0.053 [$-$0.073, +0.182] \\
-coin flip & nothing & +0.21 [0.011, 0.377] \\
-oracle majority & the reference outcomes & $-$0.12 [$-$0.338, +0.042] \\
-\bottomrule
-\end{tabularx}
-\end{center}
+Proxy decisions are made at small scale by design. Our proxy-to-reference size ratios (1.7$\times$ to 33$\times$) cover that use, and our 1.7B and 3B references are larger than the 1B reference of DataDecide (Magnusson et al., 2025).
 
-DA beats independence (permutation p $<$ 0.001), but not detectably the proxy-only majority. These between-lab decisions have large effects, an upper bound for controlled one-axis decisions. The margin over independence falls by 0.10 [0.06, 0.13] per tenfold size ratio across all public line pairs. Measurability improves with scale while ranking agreement does not detectably: the share of tasks above chance rises from the smallest to the largest member of each public line (gemma-3 60\% at 270M to 96\% at 27B).
+% [OPTIONAL, pending compute decision: For the camera-ready we will re-run the public-model analysis on our full benchmark suite (with bBPB and late checkpoints of the 32--70B models, under 1,000 node-hours).]
 
-Proxy decisions are made at small scale by design. Our proxy-to-reference ratios (1.7$\times$ to 33$\times$) cover that use, and our 1.7B and 3B references are larger than the 1B reference of DataDecide (Magnusson et al., 2025).
-
-[OPTIONAL, pending compute decision: For the camera-ready we will re-run the public-model analysis on our full benchmark suite (with bBPB and late checkpoints of the 32--70B models, under 1,000 node-hours).]
-
-We will add an appendix on scale (reference-size trend, 3B, public models), and Limitations will state: ``Controlled decisions are tested up to 3B only. From 350M to 1.7B references, at a fixed proxy-to-reference ratio, accuracy agreement rises by at most about 2 points per doubling of model size over all gated or fixed decisions (3 when fitted on consecutive rungs only), so at that rate reaching DA 0.75 would take more than 5 more doublings of proxy and reference. Public lines up to 70B agree modestly ($\kappa$ $\approx$ 0.24) on decisions with larger effects.''
-
+\textbf{Changes.} We will add an appendix on generalization in terms of scale, to present the reference-size trend, the 3B comparison, the analysis on public models and the benchmarks that stay reliable. The Limitations section will mention that above 3B our evidence comes exclusively from public models, whose between-lab decisions differ more than our controlled ones.
 
 \subsection{Q2. What does a wrong proxy decision cost?}
 
@@ -137,30 +117,28 @@ We will add an appendix on the cost of wrong decisions (with figures of weighted
 
 \subsubsubsection{Shorter}
 
-A single-task decision loses close to half the attainable gain, and a wrong accuracy call costs about one 1.7B run of compute. From 175M up, averaging accuracy over the suite recovers most of it. Normalised regret is the share of the 1.7B gain lost (oracle 0, coin flip 0.5). We convert it into compute with the measured gain per doubling of compute, from 1B to 1.7B. One 1.7B run costs 577 node-hours on CSCS nodes of four GH200 GPUs, or $1.71\times10^{21}$ FLOPs.
+Yes. We now measure two costs of a wrong decision.
+
+\textbf{Performance cost.} When the proxy model and the 1.7B reference prefer different configurations, choosing based on the proxy loses the performance gain of the better configuration at 1.7B. We report the share of that attainable gain lost (0\% when every decision matches the reference, 50\% when decisions are random). This weights each wrong decision by how much the two configurations differ at 1.7B, so a reversal between near-identical configurations costs little and a large reversal costs much.
+
+\textbf{Computational cost.} Between 1B and 1.7B, accuracy rises by 2.7--2.8 points, so each lost point has a price in compute: the extra training a larger model needs to gain it back. One 1.7B run costs 577 node-hours. A decision compares two configurations, so deciding with two 90M--1B models instead of two 1.7B ones saves 2 $\times$ (577 $-$ proxy cost) = 682--1,141 node-hours. This saving is fixed, but the compute needed to recover the lost points grows with the size of the final model, the one trained after the decision. The proxy is therefore worth using up to the final model size at which the compute needed to recover the lost points equals the compute saved.
+
+For decisions based on mean accuracy over the suite, a 175M--1B proxy model loses only 0.05--0.10 accuracy points per decision (7--14\% of the attainable gain, all pairs), and the proxy is worth using for final models up to about 12--16B parameters. Decisions based on a single task lose more, about 40\% of the gain (all pairs), but still only 0.72--0.76 accuracy points per decision, because large reversals are rare: wrong decisions on pairs the 1.7B run separates by more than two noise units are 3--5\% of accuracy decisions, and 88--93\% of wrong accuracy decisions are between configurations the 1.7B run cannot separate from seed noise. Even then, the proxy model is worth using for final models up to 3.4--4.2B. These limits assume that the performance cost and the accuracy gain measured between 1B and 1.7B hold at the final model size, and that the final model is trained on 100 tokens per parameter like our models. The table gives both costs for a 1B proxy model on all pairs, with 95\% intervals.
 
 \begin{center}\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xll@{}}
 \toprule
-reading & accuracy & bBPB \\
+decision based on & suite mean (559 tasks) & one task \\
 \midrule
-single task, regret (1B, mono) & 0.453 [0.395, 0.501] & 0.438 [0.366, 0.505] \\
-compute lost per decision (1B, mono) & 196 [157, 248] node-h & 453 [299, 848] node-h \\
-compute lost per wrong decision (1B, mono) & 568 [439, 758] node-h & 1,590 [927, 3,760] node-h \\
-costly reversals (more than 2 noise units at 1.7B, both pair sets) & 2.9--4.9\% of decisions & 2.5--3.2\% \\
-suite mean, regret (1B, multi) & 0.075 [0.039, 0.263] & 0.459 [0.271, 0.623] \\
-suite mean, compute lost per decision (1B, multi) & 13.1 [7.1, 46.6] node-h & 201 [102, 455] node-h \\
+share of the 1.7B gain lost (\%) & 7 [4, 27] & 40 [34, 45] \\
+accuracy points lost per decision & 0.06 [0.03, 0.20] & 0.74 [0.62, 0.89] \\
+computational cost per decision for a 1.7B final model (node-hours) & 13 [7, 47] & 196 [157, 252] \\
+proxy worth using for final models up to (B parameters) & 13.0 [6.9, 17.7] & 3.4 [3.0, 3.8] \\
 \bottomrule
 \end{tabularx}
 \end{center}
 
-88--93\% of wrong (reversed) accuracy decisions fall on pairs the 1.7B run cannot separate from seed noise, and such pairs are 85--90\% of all decisions (every proxy size and pair set). The suite mean, with tasks selected at the proxy only, reaches DA 0.69--0.82 (both pair sets) from 175M up, but not at 90M (regret 0.599 [0.226, 0.742] on all pairs). Per-language BPB, which needs no benchmark, loses 1--5\% per task (13\% at 600M on single-axis pairs).
-
-Part of this regret is noise that any reference shares. A same-size rerun of the reference recipe (1B, six pairs, 54 accuracy and 116 bBPB tasks, scored against the seed-1904 1B run) loses 0.365 [0.180, 0.624] (accuracy) and 0.394 [0.253, 0.584] (bBPB), and on those decisions the 1B proxy is indistinguishable from it, though gaps up to about 0.25 on accuracy and 0.36 on bBPB cannot be excluded.
-
-A 90M--1B proxy saves 682--1,141 node-hours on one two-way decision. Read on the suite mean, a 175M--1B accuracy proxy (multi-axis) saves more than its expected loss until the target run is 46--81 times a 1.7B run. A single-task read breaks even at 3.5--6.3 runs on accuracy and 1.3--2.6 runs on bBPB. These targets assume the 1.7B regret and slope carry to the target.
-
-We will add an appendix on the cost of wrong decisions (with figures of weighted against plain DA and of cost against regret), report normalised regret and its compute cost beside DA in \S{}5, and replace ``our study does not \ldots{} quantify its impact'' with these numbers.
+\textbf{Changes.} We will add an appendix on the cost of wrong decisions, report the performance and computational costs beside DA in \S{}5, and replace ``our study does not \ldots{} quantify its impact'' with these numbers.
 
 
 \subsection{Q3. Benchmark coverage and low-resource languages}
@@ -182,27 +160,19 @@ We will add an appendix on coverage with these analyses, and state the detectabl
 
 \subsubsubsection{Shorter}
 
-Coverage is very uneven, yet we find no accuracy tier dependence that generalises beyond our benchmark families, the bBPB tier differences are consistent with the T = 3 design rather than coverage, and per-language BPB, which needs no benchmark, agrees with the reference in every tier (DA 0.83--0.95 at 1B, with a wide interval in the lowest tier). Power is low for the lowest-resource tier. A language's tier is the smallest scheme-A language count (8, 15, 30 or 50) that trains it, and in the tier analyses DA is the mean over tasks. The table gives coverage and DA at 1B (mono) for the two extreme tiers.
+For accuracy, we find no effect of language resources that holds beyond our benchmark families, but our tests are weak for the lowest-resource languages. As our Limitations section states, few benchmarks exist for many low- and mid-resource languages, and App.~C.2 lists the benchmarks we evaluate. We group languages into tiers by the smallest language count (8, 15, 30 or 50) at which our main data build includes them, so the 50-language tier holds the lowest-resource languages. In this answer, DA is the mean over tasks.
 
-\begin{center}\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
-\toprule
-tier & accuracy tasks per language (before the gate) & accuracy DA & bBPB DA \\
-\midrule
-highest (eight languages) & 40.8 [20.8, 66.5] & 0.522 [0.474, 0.586] & 0.552 \\
-lowest (20 languages) & 10.9 [9.1, 12.6] & 0.550 [0.312, 0.706] & 0.689 [0.417, 0.860] \\
-\bottomrule
-\end{tabularx}
-\end{center}
+\textbf{Coverage.} The 20 lowest-tier languages have 10.9 accuracy tasks from about 7 benchmarks on average, the 8 highest-tier languages 40.8 tasks from 17.6 benchmarks. Of these, 4.6--7.2 and 15.6--22.6 tasks are above chance, from 90M to 1.7B models.
 
-\begin{itemize}
-  \item \textit{DA by tier.} At 1B (mono), the gaps, $-$0.028 [$-$0.197, +0.209] (accuracy) and $-$0.137 [$-$0.302, +0.139] (bBPB), on each language's own single-axis pairs, include 0, and with four pairs per lowest-tier task an accuracy gap below about 0.3 could go undetected. On the lowest tier's own pairs the bBPB gap just excludes 0 ($-$0.171 [$-$0.378, $-$0.000]), in favour of the lowest tier. Per-language accuracy DA does not detectably track benchmark count (Spearman 0.14 [$-$0.17, +0.44], 49 languages). bBPB DA is higher where benchmarks are fewer ($-$0.35 [$-$0.59, $-$0.02]), but not within a tier (+0.09 [$-$0.21, +0.36]), consistent with the tier's design rather than coverage driving it: temperature T = 3 moves the lowest-tier languages by 2.8 SDs of a pair difference, against 0.9--1.4 for the temperature pairs of the other tiers.
-  \item \textit{Robustness.} Leaving out English or any one benchmark family moves the headline DA by at most 0.018 [0.004, 0.036] (accuracy) and 0.019 [0.008, 0.032] (bBPB).
-  \item \textit{Coverage-free reading.} Per-language BPB covers all 50 languages and at 1B has DA 0.83--0.95 in every tier (lowest tier 0.912 [0.359, 1.000]). We will recommend it for languages with few gated tasks.
-  \item \textit{English, the best-covered language, has no higher DA.} On the 14 benchmark families with both, English tasks have lower DA than the non-English tasks ($-$0.047 [$-$0.101, $-$0.014]).
-\end{itemize}
+\textbf{DA by tier.} At 1B, on each language's own single-axis pairs, accuracy DA is 0.522 [0.474, 0.586] in the highest tier and 0.550 [0.312, 0.706] in the lowest (gap $-$0.028 [$-$0.197, +0.209]). With four pairs per lowest-tier task, a gap smaller than about 0.3 could go undetected. bBPB DA is 0.552 and 0.689 (gap $-$0.137 [$-$0.302, +0.139]), higher in the lowest tier but not detectably. This is consistent with our design: sampling at temperature 3 gives these languages more training data, and on their tasks the pairs that change the temperature differ in bBPB by a median 2.8 noise units at 1.7B (noise units from each task's own seed noise), against 0.9--1.4 in the other tiers.
 
-We will add an appendix on coverage with these analyses, and state the detectable gap in Limitations.
+\textbf{More coverage does not mean higher DA.} Across 49 languages, accuracy DA does not detectably follow the number of benchmarks (Spearman 0.14 [$-$0.17, +0.44]). English, the best-covered language, has lower DA than the non-English tasks of the same 14 benchmark families ($-$0.047 [$-$0.101, $-$0.014]). Leaving out English or any one benchmark family changes the overall DA by at most 0.018 [0.004, 0.036] (accuracy) and 0.019 [0.008, 0.032] (bBPB).
+
+\textbf{Within one benchmark.} Comparing tiers within the same benchmark removes differences in benchmark mix. At 90M, highest-tier tasks agree with the reference more than lowest-tier tasks of the same benchmark (+0.175 on accuracy, single-axis pairs, 10 benchmark families). The gap is detectable when we resample tasks within our benchmark families, but not when we also resample the families and languages ([$-$0.175, +0.386]). At 1B the gap is $-$0.06 (single-axis pairs) and $-$0.03 (all pairs).
+
+\textbf{A measure that needs no benchmark.} Per-language BPB covers all 50 languages and at 1B has DA 0.83--0.95 in every tier (lowest tier 0.912 [0.359, 1.000]). We will recommend it for languages with few tasks above chance.
+
+\textbf{Changes.} We will add an appendix on coverage with these analyses, and state in Limitations the smallest tier gap we could detect.
 
 
 \subsection{Ethics}
@@ -221,8 +191,4 @@ We will add an appendix on coverage with these analyses, and state the detectabl
   \item Software: 1 = No usable software released.
 \end{itemize}
 
-We will release the models and all checkpoints under Apache 2.0, the reformulated benchmarks as freely as each original benchmark's licence allows, the data mixtures under [TBD with co-authors: data-mixture licence], and the evaluation results. We will release the code. The training corpora (DCLM, FineWeb, FineWeb-2) and the benchmarks are public, and Appendices A--C give every size's hyperparameters, the language list of every data build and the evaluation protocol. The revision adds every task's evaluation settings (prompt format, few-shot examples, metric).
-
-\subsubsubsection{Shorter}
-
-We will release the code, the evaluation results, the models and all checkpoints (Apache 2.0), the reformulated benchmarks as freely as each original benchmark's licence allows, and the data mixtures under [TBD with co-authors: data-mixture licence]. The training corpora (DCLM, FineWeb, FineWeb-2) and the benchmarks are public, and Appendices A--C give every size's hyperparameters, the language list of every data build and the evaluation protocol. The revision adds every task's evaluation settings (prompt format, few-shot examples, metric).
+The training corpora (DCLM, FineWeb, FineWeb-2) and the original benchmarks are public, and Appendices A--C give every size's hyperparameters, the language list of every data build and the evaluation protocol. We will release the models and all intermediate checkpoints under Apache 2.0, the reformulated benchmarks as freely as each original benchmark's licence allows, the data mixtures under [TODO], and the evaluation results. We will release the code, which can be used to generate data mixtures, pretrain models, evaluate them, reformulate benchmarks, and analyze their decision reliability. This can be used to reproduce the paper results but also to adapt the work for a specific use case, for example, by changing the target languages or benchmarks.
