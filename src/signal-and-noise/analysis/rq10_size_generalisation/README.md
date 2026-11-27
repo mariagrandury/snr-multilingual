@@ -605,6 +605,10 @@ decisions between labs, not decisions of this ladder.
   against the 1.7B reference (proxies 90M-1B) and the 3B reference (90M-1.7B), with a task bootstrap, and the same
   family's DA on public models (4-8B against 27-70B). It reuses `review_scale_trend.setup` and `.decisions`
   (`review/family_reliability_da_size_both_axes.csv`, `review/family_reliability_public.csv`).
+- `review_scale_definitions.py` (ARR review): on the six 3B configurations, the share of accuracy tasks above chance
+  per rung (90M-3B), and DA-ckpt, DA-goal and DA-size against 1.7B and 3B on identical decisions, for the tasks above
+  chance at both references, those above chance at 3B only, and per-language BPB, with a task bootstrap
+  (`review/scale_definitions_gate.csv`, `review/scale_definitions_da.csv`).
 - `pretraining/predictivity/above_reference_<ref>[_design<d>].{png,csv}`,
   `..._per_task.csv`, `gate_crossover{,_by_benchmark}.{png,csv}`,
   `gate_crossover_per_task.csv`,
