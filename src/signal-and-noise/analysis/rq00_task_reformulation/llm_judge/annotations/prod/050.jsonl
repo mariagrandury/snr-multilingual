@@ -1,0 +1,40 @@
+{"uid":"p02000","missing_info":false,"option_reference":false,"broken_form":true,"changed_content":true,"cue":false,"answer_b":0,"score":0,"reason":"B's stem is cut off at '35' and drops the negation of A's question."}
+{"uid":"p02001","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same question and options in completion form."}
+{"uid":"p02002","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":true,"cue":false,"answer_b":4,"score":1,"reason":"B condenses the stem and shortens option 3 but the correct option stays the same."}
+{"uid":"p02003","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02004","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02005","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"The question is kept intact with the same options and answer."}
+{"uid":"p02006","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same question reworded into a completion with identical options."}
+{"uid":"p02007","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same sentence completion with only a connective added."}
+{"uid":"p02008","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02009","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02010","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same scenario question as a completion with unchanged options."}
+{"uid":"p02011","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02012","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02013","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02014","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same completion with the same options and answer."}
+{"uid":"p02015","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same question and options with the same answer."}
+{"uid":"p02016","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02017","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02018","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"The mismatch question is kept with identical pairs, only the letter labels are dropped."}
+{"uid":"p02019","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Question kept as is with the same options."}
+{"uid":"p02020","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02021","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02022","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02023","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same true-statement question as a completion with the same options."}
+{"uid":"p02024","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02025","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Faithful rewrite of the inaccurate-statement question with the same answer."}
+{"uid":"p02026","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02027","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02028","missing_info":true,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":0,"score":0,"reason":"B's passage is empty although the stem relies on 'according to the passage' and the answer needs it."}
+{"uid":"p02029","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02030","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same question and options in completion form."}
+{"uid":"p02031","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02032","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same question and options with the same answer."}
+{"uid":"p02033","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02034","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02035","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02036","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same question and options, with a trivial extra word in one option."}
+{"uid":"p02037","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Faithful rewrite with the same answer."}
+{"uid":"p02038","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same question reworded, same options, correct answer is earning a degree."}
+{"uid":"p02039","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Faithful rewrite with the same answer."}

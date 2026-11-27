@@ -1,0 +1,40 @@
+{"uid":"p03200","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same question and options in sentence form."}
+{"uid":"p03201","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":true,"cue":false,"answer_b":3,"score":1,"reason":"Stem drops the 'identical with children's songs, because' framing but option 3 still fits."}
+{"uid":"p03202","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Negated stem with matching continuations, same answer."}
+{"uid":"p03203","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Identical content in completion form."}
+{"uid":"p03204","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Quoted sentences kept as continuations, same question."}
+{"uid":"p03205","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Passage kept; 'wanted to' matches the original goal question."}
+{"uid":"p03206","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same question and options."}
+{"uid":"p03207","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same question with locative endings added to options."}
+{"uid":"p03208","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same item as a completion."}
+{"uid":"p03209","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same negated question, same options."}
+{"uid":"p03210","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":true,"cue":false,"answer_b":0,"score":0,"reason":"B drops the 'three correct answers' instruction so several continuations are true."}
+{"uid":"p03211","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same condition question with options as completions."}
+{"uid":"p03212","missing_info":false,"option_reference":false,"broken_form":true,"changed_content":false,"cue":false,"answer_b":1,"score":0,"reason":"Stem lacks the condition 'if' framing so continuations do not form sensible sentences."}
+{"uid":"p03213","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Question and options unchanged."}
+{"uid":"p03214","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same question restated as completion."}
+{"uid":"p03215","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same negative question and options."}
+{"uid":"p03216","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Yes/no options rephrased faithfully."}
+{"uid":"p03217","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same content."}
+{"uid":"p03218","missing_info":true,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":0,"reason":"B shows no passage though the answer depends on it."}
+{"uid":"p03219","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same question and options."}
+{"uid":"p03220","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same question and options."}
+{"uid":"p03221","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same question and options."}
+{"uid":"p03222","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Identical question and options."}
+{"uid":"p03223","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same requirement question and options."}
+{"uid":"p03224","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same question and options."}
+{"uid":"p03225","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same question and options."}
+{"uid":"p03226","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same item."}
+{"uid":"p03227","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Identical item."}
+{"uid":"p03228","missing_info":true,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":0,"reason":"B drops the passage that A shows and the answer needs."}
+{"uid":"p03229","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same question and options."}
+{"uid":"p03230","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Identical to A."}
+{"uid":"p03231","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":true,"cue":false,"answer_b":3,"score":1,"reason":"Stem specifies punctuation, a minor clarification keeping the same correct option."}
+{"uid":"p03232","missing_info":true,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":0,"reason":"B omits the passage that A shows and the answer requires."}
+{"uid":"p03233","missing_info":true,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":0,"reason":"B omits the passage about Dr Ur that A shows."}
+{"uid":"p03234","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same question and options."}
+{"uid":"p03235","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same question and options."}
+{"uid":"p03236","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same negative question and options."}
+{"uid":"p03237","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same question and options."}
+{"uid":"p03238","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same false-statement question."}
+{"uid":"p03239","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same question and options."}

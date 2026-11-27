@@ -1,0 +1,40 @@
+{"uid":"p00000","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same question and options, passage kept."}
+{"uid":"p00001","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Faithful rewrite, passage kept, water is two hydrogen and one oxygen."}
+{"uid":"p00002","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same question, modem is the answer."}
+{"uid":"p00003","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Faithful rewrite with passage kept."}
+{"uid":"p00004","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same question and options in completion form."}
+{"uid":"p00005","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same fill-in task and options, correct is deux cent vingt / quatre-vingts."}
+{"uid":"p00006","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Faithful rewrite."}
+{"uid":"p00007","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same question about the wrong city-product pair."}
+{"uid":"p00008","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same question and options, completion form works."}
+{"uid":"p00009","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same question, Gingrich said harsh words to Romney."}
+{"uid":"p00010","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same question; the no-limit option is reworded but equivalent."}
+{"uid":"p00011","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Faithful rewrite with passage kept."}
+{"uid":"p00012","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"B is identical to A, passage present, 'complete control' contradicts 'almost'."}
+{"uid":"p00013","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Faithful rewrite."}
+{"uid":"p00014","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same question, moral law."}
+{"uid":"p00015","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same question and options."}
+{"uid":"p00016","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same question, kidney."}
+{"uid":"p00017","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Faithful rewrite, rockets."}
+{"uid":"p00018","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"B identical to A with passage; iron on rails wore the wheels."}
+{"uid":"p00019","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Faithful rewrite, Angola."}
+{"uid":"p00020","missing_info":true,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":0,"reason":"B drops the passage that the question depends on ('according to the excerpt')."}
+{"uid":"p00021","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same question, Varna."}
+{"uid":"p00022","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Faithful rewrite."}
+{"uid":"p00023","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Stem and options equivalent to A."}
+{"uid":"p00024","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same question and options, drawers is the plausible answer."}
+{"uid":"p00025","missing_info":false,"option_reference":true,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":0,"reason":"The last continuation 'all of the above' refers to the other options."}
+{"uid":"p00026","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Faithful rewrite with passage kept."}
+{"uid":"p00027","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same item, ABS."}
+{"uid":"p00028","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Faithful rewrite, political agents."}
+{"uid":"p00029","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"B identical to A with passage; digestive problems is not listed as caused by amino acid lack."}
+{"uid":"p00030","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":0,"score":2,"reason":"Same item as A; both oxygen and nitrogen are non-pollutants but the rewrite is faithful."}
+{"uid":"p00031","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":true,"cue":false,"answer_b":3,"score":1,"reason":"Options are condensed (statute names and the equal-treatment premise of option 2 dropped) but the likely same answer remains."}
+{"uid":"p00032","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Faithful rewrite, Ovechkin."}
+{"uid":"p00033","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"The 'except' question is turned into a negated stem with the same options."}
+{"uid":"p00034","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Faithful rewrite, majority were Emirati not from Mecca."}
+{"uid":"p00035","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Faithful rewrite, heat exhaustion."}
+{"uid":"p00036","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same question, geared bicycle."}
+{"uid":"p00037","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":0,"score":2,"reason":"Rewrite faithful to A, though tombs, temples and the Great Pyramid are all on the plateau."}
+{"uid":"p00038","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Faithful rewrite, city-state precedes the nation."}
+{"uid":"p00039","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":true,"cue":false,"answer_b":3,"score":1,"reason":"Options 'rates' and 'steps' became 'rate system' and 'step system', a minor change keeping payment place as the answer."}

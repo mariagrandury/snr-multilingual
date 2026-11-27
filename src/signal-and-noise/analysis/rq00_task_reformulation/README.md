@@ -1042,6 +1042,27 @@ The fuller reading (what the twins do to the gate, to DA-size, to the reliable
 share and to the scaling fits) is [figure 3 of the gate-and-curves README](../rq00_gate_and_curves/README.md#3-the-reformulated-twins-move-whole-families-across-the-gate).
 The former `twins_gate.*` name of these outputs is retired.
 
+## Do the rewrites keep their meaning? An LLM judge (2026-11-27)
+
+A judge from another model family than the rewriter (Claude Sonnet, as Claude Code agents, rewrites by Gemini)
+compared 30 random `rfgm_` rewrites per task with their original items over all 102 production tasks (59 Belebele,
+43 INCLUDE; 3,060 items), blind to the gold answer: it answers the rewrite, checks for missing information, options
+that refer to other options, broken items, changed content and added cues, and scores 0 / 1 / 2 (`llm_judge/prompt.md`).
+The prompt was revised once, after a pilot on the 230 human-reviewed pilot items (`llm_judge/v1_pilot/`), and then
+frozen. Known-label controls run with every batch.
+
+- Controls: identity 102/102 scored 2, mismatch 102/102 scored 0, synthetic defects (passage removed, gold option
+  replaced, stem cut) 300/306 scored 0 or 1.
+- Meaning changed: 1.3 % [0.9, 1.8] of rewrites (Belebele 0.9 %, INCLUDE 1.9 %; task bootstrap). A further 1.7 %, all
+  INCLUDE, are source items whose options refer to other options ("all of the above"), which no letter-free format keeps.
+- Dropping the flagged items changes DA-size on these benchmarks by −0.004 to +0.001 (all pairs, 90M–1B). Only the
+  judged sample is dropped.
+
+Regenerate: `llm_judge/build_batches.py {pilot|prod}` (reproduces the judged batches), one agent per batch with
+`prompt.md`, then `llm_judge/score.py prod` and `llm_judge/da_without_flagged.py --src <rf-data/rfgm>`.
+
+GitHub: [prod_results.json](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq00_task_reformulation/llm_judge/prod_results.json) · [da_without_flagged.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq00_task_reformulation/llm_judge/da_without_flagged.csv)
+
 ## Extensions from other sweeps
 
 None. The reformulation exists on the ladder only (`predictivity`, and the

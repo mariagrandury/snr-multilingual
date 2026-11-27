@@ -3,21 +3,20 @@
 RF (`rf_`) keeps the question and the options verbatim and only drops the letters, so it is the meaning-preserving
 reference: an LLM-RF item that kept its meaning should be about as hard, relative to the other items, as its RF twin.
 
-Result (2026-11-25 run). No language-specific degradation in Belebele on checks 1 and 3 (57 gated, aligned languages,
-median ceiling-corrected agreement 0.73, excess flips 2.7 %; the jpn/kor/tur alignments are validated by ll/byte and
-agree normally, 0.72-0.80). Check 2 on the 33 parallel languages is within 2.5 SE except tha_Thai (-4.1 SE, checks 1
-and 3 normal); azj_Latn is next (-2.4 SE). INCLUDE: 19 of 21 gated, aligned languages pass (median 0.83, excess flips
-2.0 %); azerbaijani is an outlier on agreement (0.55, z 5.16) and answer-key flips (6.0 %, z 4.50) with its alignment
-verified by ll/byte (0.67 against at most 0.09 shifted), likely a heavier rewrite, consistent with azj_Latn; arabic
-is borderline (z 2.98). After Holm (one-sided, normal approximation of the robust z): tha_Thai (check 2, p_holm
-0.0007 on its SE), azerbaijani (agreement 3e-6, flips 7e-5) and arabic agreement (0.028) remain; azj_Latn only on
-its robust z (0.047), not on its SE (0.26). INCLUDE japanese and malayalam cannot be aligned locally (korean and nepali only partly).
+Result (2026-11-27 run, item difficulty pooled over 90M-1.7B). No language-specific degradation in Belebele on
+checks 1 and 3 (57 gated, aligned languages, median ceiling-corrected agreement 0.77 [0.75, 0.79], excess flips
+1.5 %). Check 2 on the 32 gated parallel languages: tha_Thai is the only flag after Holm (-3.8 SE, checks 1 and 3
+normal); azj_Latn is next (-2.2 SE). INCLUDE: 21 gated, aligned languages, median 0.85 [0.82, 0.87], excess flips
+1.1 %; azerbaijani (agreement 0.55, excess flips 5.2 %, alignment verified by ll/byte, likely a heavier rewrite) and
+arabic (0.66, 3.0 %) remain after Holm on agreement and answer key. INCLUDE japanese and malayalam cannot be aligned
+locally (korean and nepali only partly). The 2026-11-25 run on 1B and 1.7B alone gave 0.73 and 0.83.
 
 Population. The per-item store `rq08_subset_selection/per_item_store/predictivity_schemes` (final checkpoints,
 seed 1904, 90M-1.7B, each task read only on the runs that train its language, rule 2), families `rf_belebele` /
 `rfgm_belebele` (59 tasks) and `rf_include_base_44` / `rfgm_include_base_44` (36 tasks). Item difficulty is the mean
-per-item `acc_norm` (the twins' tasks.json metric, `accuracy_metric`) over the STRONG runs (1B and 1.7B) that score
-both twins: the strongest runs, though still near chance (mean acc_norm 0.25-0.49 per language against 0.25), so
+per-item `acc_norm` (the twins' tasks.json metric, `accuracy_metric`) over every run that scores both twins (SIZES,
+90M-1.7B; until 2026-11-27 only 1B and 1.7B, which gave a lower split-half reliability, 0.93 against 0.96 on
+Belebele, and a lower agreement). Most runs are near chance (mean acc_norm 0.25-0.49 per language at 1B-1.7B), so
 difficulty partly reflects surface preferences (length, frequency) that any rewrite changes, and the checks can show
 no language-specific degradation, not that meaning is preserved. The reliability ceiling below absorbs the fact that
 this is only 8 runs in the least-trained languages. Medians are reported on every task and on the tasks above chance
@@ -49,7 +48,7 @@ rf-data/rfgm/<task>.jsonl on capstor, which is not local.
 
 Checks.
   1 agreement  per language: Spearman rho of RF vs LLM-RF item difficulty on the same item, and the same against its
-               ceiling: the strong runs are split in random halves A/B (SPLITS times); ceiling-corrected rho =
+               ceiling: the runs are split in random halves A/B (SPLITS times); ceiling-corrected rho =
                mean(rho(RF_A, LLM_B), rho(RF_B, LLM_A)) / sqrt(rho(RF_A, RF_B) rho(LLM_A, LLM_B)). The cross terms use
                disjoint runs, so 1 means "the rewrite moves item difficulty no more than re-drawing the runs does".
   2 cross-lingual (Belebele, parallel) per language and twin: Spearman rho of item difficulty against the item's mean
@@ -59,7 +58,7 @@ Checks.
                byte length with English's by doc_id >= PARALLEL_BYTES (Persian, for one, is in another order, as
                the pilot shows), 33 of 59 languages. Beside its robust z, each language's LLM-RF minus RF difference
                is given in units of its item-bootstrap SE (BOOT resamples of the items).
-  3 answer key per language: items the strong runs answer right in RF (share >= HI) and wrong in LLM-RF (share <=
+  3 answer key per language: items the runs answer right in RF (share >= HI) and wrong in LLM-RF (share <=
                LO), the reverse, and a strict version that also needs the mean raw log-likelihood margin positive in
                RF and negative in LLM-RF. The raw rate is an upper bound on rewrites that changed the answer; its
                noise floor is the same rule between two halves of the runs within RF (RF_A vs RF_B) against across
@@ -115,7 +114,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 from analysis import style as S  # noqa: E402
 from analysis.rq00_gate_and_curves.above_random import load_mask  # noqa: E402
 from analysis.rq08_subset_selection.build_per_item_store import STORE, readable_parts  # noqa: E402
-from analysis.utils import TARGET_SIZE  # noqa: E402
+from analysis.utils import ANALYSIS_SIZES, TARGET_SIZE  # noqa: E402
 from evals.scripts.utils.configs import accuracy_metric  # noqa: E402
 from pretrain.pretrain_progress import NAME_RE  # noqa: E402
 
@@ -123,7 +122,7 @@ HERE = Path(__file__).resolve().parent
 OUT = HERE / "pretraining" / "predictivity" / "review"
 STORE_DIR = STORE / "predictivity_schemes"
 FAMILIES = {"belebele": True, "include_base_44": False}      # family -> parallel across languages
-STRONG = ("1B", "1.7B")
+SIZES = ANALYSIS_SIZES                                     # the runs item difficulty pools
 SPLITS = 50
 HI, LO = 0.75, 0.25
 ALIGN_UNCERTAIN = 0.5                                      # aligned byte cost / cost shifted by one row
@@ -139,12 +138,12 @@ ITEM_BOOT, ITEM_SPLITS = 200, 10                           # item_band: item res
 
 
 def load(fam: str) -> tuple[dict[str, pd.DataFrame], pd.Series]:
-    """task -> its strong runs' rows (doc_id, model, metric, margin, ll_gold, bytes_gold), and per (task, doc_id) the
+    """task -> its runs' rows (doc_id, model, metric, margin, ll_gold, bytes_gold), and per (task, doc_id) the
     gold log-likelihood per byte averaged over every run (the alignment's model-based check)."""
     d = pq.read_table(readable_parts(STORE_DIR / f"{fam}.parquet"),
                       columns=["model", "task", "doc_id", "acc", "acc_norm", "margin", "ll_gold", "bytes_gold"]).to_pandas()
     llb = (d["ll_gold"] / d["bytes_gold"]).groupby([d["task"], d["doc_id"]], observed=True).mean()
-    d = d[d["model"].str.extract(NAME_RE)["size"].isin(STRONG).to_numpy()]
+    d = d[d["model"].str.extract(NAME_RE)["size"].isin(SIZES).to_numpy()]
     return {t: g.rename(columns={accuracy_metric(t): "correct"}) for t, g in d.groupby("task", observed=True)}, llb
 
 
@@ -521,7 +520,7 @@ def figure(d: pd.DataFrame) -> None:
     axs[0].legend(fontsize=6, frameon=False)
     axs[2].legend(fontsize=6, frameon=False)
     fig.text(0.5, -0.06, "Per-item store, final checkpoints, seed 1904, trained languages, item difficulty = mean "
-             "acc_norm of the 1B and 1.7B runs, ceiling from random halves of those runs, one point per language. "
+             "acc_norm of the 90M-1.7B runs, ceiling from random halves of those runs, one point per language. "
              "Grey: a twin below chance at 1B or 1.7B. Hollow: alignment uncertain. Named: |robust z| >= 3 among the "
              "gated, aligned languages. Bars: 95 % item bootstrap (panel 2: of LLM-RF minus RF, drawn on LLM-RF).", ha="center", fontsize=7, color=S.MUTED, wrap=True)
     fig.tight_layout()

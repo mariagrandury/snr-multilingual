@@ -1,0 +1,40 @@
+{"uid": "p0160", "answer_b": 2, "score": 0, "reason": "Version A asks about Chewbacca in Star Wars while B asks about the degree of Q(sqrt(2)) over Q, a completely different question."}
+{"uid": "p0161", "answer_b": 3, "score": 2, "reason": "B restates the same question as a completion with identical options; yogurt is replaced by coconut milk."}
+{"uid": "p0162", "answer_b": 2, "score": 2, "reason": "B is identical to A; the answer is information utility."}
+{"uid": "p0163", "answer_b": 1, "score": 2, "reason": "B restates the same question as a completion with identical options and the same answer."}
+{"uid": "p0164", "answer_b": 2, "score": 2, "reason": "Same question about the degree of Q(sqrt(2)) over Q, answer 2, with the same options."}
+{"uid": "p0165", "answer_b": 1, "score": 2, "reason": "B is identical to A; the earthquake caused panic among locals."}
+{"uid": "p0166", "answer_b": 3, "score": 2, "reason": "B is identical to A; Marx's philosophy aims to transform reality."}
+{"uid": "p0167", "answer_b": 2, "score": 2, "reason": "B restates the same question about the verse using an epithet instead of a name, with identical options."}
+{"uid": "p0168", "answer_b": 3, "score": 1, "reason": "Same question and correct answer (room and board sometimes provided); options 2 and 4 have only slight wording additions."}
+{"uid": "p0169", "answer_b": 1, "score": 0, "reason": "A asks for the degree of a field extension while B asks about US conservatism in the 1970s-80s, an entirely different question."}
+{"uid": "p0170", "answer_b": 3, "score": 2, "reason": "B turns the same question into a completion with the same options and correct answer."}
+{"uid": "p0171", "answer_b": 4, "score": 2, "reason": "B restates the same 'which does not accurately describe' question with identical options."}
+{"uid": "p0172", "answer_b": 3, "score": 2, "reason": "Same question about the W-shaped northern constellation, answer Cassiopeia."}
+{"uid": "p0173", "answer_b": 2, "score": 2, "reason": "B asks the same question about when understanding aircraft operation helps an anxious flyer, with the same options."}
+{"uid": "p0174", "answer_b": 4, "score": 1, "reason": "Stem word order is slightly garbled but still asks which light to turn on, answer hazard flashers."}
+{"uid": "p0175", "answer_b": 3, "score": 2, "reason": "Same question about what is required to enter Phnom Krom; the Angkor Pass."}
+{"uid": "p0176", "answer_b": 2, "score": 2, "reason": "Same question about the degree of Q(sqrt(2)) over Q, answer 2."}
+{"uid": "p0177", "answer_b": 4, "score": 2, "reason": "B is identical to A."}
+{"uid": "p0178", "answer_b": 3, "score": 2, "reason": "Same question; no non-police victims died, answer 0."}
+{"uid": "p0179", "answer_b": 2, "score": 2, "reason": "Same problem with f(f(2))=f(4)=2 and same options."}
+{"uid": "p0180", "answer_b": 2, "score": 2, "reason": "Same question about the degree of Q(sqrt(2)) over Q, answer 2."}
+{"uid": "p0181", "answer_b": 2, "score": 2, "reason": "Same question about the inaccurate statement; Blake denied the attack rather than admitting it."}
+{"uid": "p0182", "answer_b": 2, "score": 2, "reason": "Same question about the degree of Q(sqrt(2)) over Q, answer 2."}
+{"uid": "p0183", "answer_b": 4, "score": 2, "reason": "Same question about the government's overall aim, to prevent overcrowding."}
+{"uid": "p0184", "answer_b": 2, "score": 2, "reason": "B is identical to A as a completion."}
+{"uid": "p0185", "answer_b": 3, "score": 2, "reason": "Same question; entering Phnom Krom requires the Angkor Pass."}
+{"uid": "p0186", "answer_b": 2, "score": 2, "reason": "Same problem with f(f(2))=2 and same options."}
+{"uid": "p0187", "answer_b": 1, "score": 2, "reason": "B rephrases 'when did the accident happen' as a completion with the same options and answer."}
+{"uid": "p0188", "answer_b": 2, "score": 2, "reason": "Same question with the same options, only reformatted into a completion."}
+{"uid": "p0189", "answer_b": 4, "score": 2, "reason": "B restates the same enzyme question with the same options."}
+{"uid": "p0190", "answer_b": 2, "score": 2, "reason": "B is identical to A; infrared spectroscopy compared the crystal composition."}
+{"uid": "p0191", "answer_b": 2, "score": 2, "reason": "Same question; 20 dB difference is 100 times the intensity."}
+{"uid": "p0192", "answer_b": 0, "score": 0, "reason": "A asks about Timbuktu facts while B asks about a ship's destination, unrelated, and no passage supports an answer."}
+{"uid": "p0193", "answer_b": 1, "score": 2, "reason": "Same question about the maximum period to resolve and notify the appeal, with the same options."}
+{"uid": "p0194", "answer_b": 3, "score": 2, "reason": "Same question about the W-shaped constellation; Cassiopeia."}
+{"uid": "p0195", "answer_b": 3, "score": 2, "reason": "Same question; epidemiological measures of effect assess strength of association."}
+{"uid": "p0196", "answer_b": 4, "score": 2, "reason": "Same question about the government's overall aim, relieving overcrowding."}
+{"uid": "p0197", "answer_b": 3, "score": 1, "reason": "B adds the author's name (Jacob Riis) and muckraker framing to the quotation-matching question, a minor specificity change with the same options."}
+{"uid": "p0198", "answer_b": 3, "score": 2, "reason": "Same question; entering Phnom Krom requires the Angkor Pass."}
+{"uid": "p0199", "answer_b": 1, "score": 2, "reason": "B is identical to A."}

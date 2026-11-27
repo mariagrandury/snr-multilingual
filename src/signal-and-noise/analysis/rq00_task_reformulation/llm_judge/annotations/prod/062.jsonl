@@ -1,0 +1,40 @@
+{"uid":"p02480","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same question and options in sentence-completion form."}
+{"uid":"p02481","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":true,"cue":false,"answer_b":3,"score":1,"reason":"Option 2 changed pagkatao to pagkatalo, a minor fix keeping the same correct option."}
+{"uid":"p02482","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Passage kept; purpose question becomes a clean completion."}
+{"uid":"p02483","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Equivalent rewrite with passage retained."}
+{"uid":"p02484","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same negative question and options."}
+{"uid":"p02485","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":0,"score":2,"reason":"B preserves A, which also shows no context for the missing word."}
+{"uid":"p02486","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Passage moved into stem intact; same question and options."}
+{"uid":"p02487","missing_info":true,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":0,"score":0,"reason":"B drops the passage that A shows and that is needed to answer."}
+{"uid":"p02488","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Identical content as completion."}
+{"uid":"p02489","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same question and options."}
+{"uid":"p02490","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same question and options."}
+{"uid":"p02491","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same negated question and options."}
+{"uid":"p02492","missing_info":false,"option_reference":true,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":0,"reason":"Continuation 4 'all of the above' refers to other options."}
+{"uid":"p02493","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same question and options with passage."}
+{"uid":"p02494","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same bad-advice question and options."}
+{"uid":"p02495","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Only typo fixes; same options."}
+{"uid":"p02496","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":true,"cue":false,"answer_b":4,"score":1,"reason":"Question changes from when to status, making time options awkward, but correct option is the same."}
+{"uid":"p02497","missing_info":true,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":0,"score":0,"reason":"B drops the passage needed to know what authorities confirmed."}
+{"uid":"p02498","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same question and options."}
+{"uid":"p02499","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same question and options."}
+{"uid":"p02500","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same question and options with passage."}
+{"uid":"p02501","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same not-true question and options."}
+{"uid":"p02502","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same question and options."}
+{"uid":"p02503","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same question and options."}
+{"uid":"p02504","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same question and options."}
+{"uid":"p02505","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"All data retained; option 4 is true (14 vs 15 euros)."}
+{"uid":"p02506","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Fill-in blank became completion with same options."}
+{"uid":"p02507","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same question and options."}
+{"uid":"p02508","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same question and options."}
+{"uid":"p02509","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":true,"answer_b":3,"score":1,"reason":"Only the correct option gains 'and neutralising them', a cue."}
+{"uid":"p02510","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same question and options."}
+{"uid":"p02511","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Identical item; roots 0, 3, -2 sum to 1."}
+{"uid":"p02512","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same question and options."}
+{"uid":"p02513","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same why-question as completion with passage."}
+{"uid":"p02514","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same question and options."}
+{"uid":"p02515","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same question and options."}
+{"uid":"p02516","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":true,"cue":false,"answer_b":0,"score":0,"reason":"Option 2 changed from children to China, so the correct option no longer exists."}
+{"uid":"p02517","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same question and options."}
+{"uid":"p02518","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same not-accurate question and options."}
+{"uid":"p02519","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Options are same excerpts, now quoted, in a completion."}
