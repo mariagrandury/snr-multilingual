@@ -1,6 +1,3 @@
-% Response to the ARR reviews, reviewer 02. Fragment to \input into a document that loads
-% booktabs, tabularx and array. Reviewer text is bold, our answer plain.
-
 \section{Reviewer LHi5}
 
 \subsection{Scores}
@@ -24,6 +21,28 @@ This paper studies whether small proxy models can reliably inform pretraining de
   \item Several results are directly relevant when designing small-scale ablations. In particular, the paper shows that letter-based multiple-choice benchmarks such as Belebele, Global-MMLU, and INCLUDE are often not informative at small scales. Reformulating them as cloze tasks substantially improves measurability, while BPB-based scoring tends to produce more stable rankings than accuracy.
 \end{itemize}
 
+\subsection{Strengths, weaknesses and questions}
+
+\textbf{Strengths.}
+\begin{itemize}
+  \item S1. An important and very practical question, made harder by the multilingual setting.
+  \item S2. A controlled set of 218 multilingual models (about 199K GPU hours), a useful resource once released.
+  \item S3. Results directly relevant for small-scale ablations: letter-format benchmarks (Belebele, Global-MMLU, INCLUDE) are uninformative at small scale, cloze reformulation makes them measurable, and BPB-based scoring gives more stable rankings than accuracy.
+  \item S4. An honest Limitations section (soundness 4: sufficient support for all claims).
+\end{itemize}
+
+\textbf{Weaknesses.}
+\begin{itemize}
+  \item W1. How much of the low agreement is due to noise in the single-seed 1.7B reference.
+  \item W2. No English-only control on the same ladder to separate multilinguality from other aspects of the setup.
+\end{itemize}
+
+\textbf{Questions and suggestions.}
+\begin{itemize}
+  \item L381--382: an unfinished sentence.
+  \item Limitations: possible errors from the LLM reformulation and no contamination check (listed as covered by the Limitations section).
+\end{itemize}
+
 \subsection{Weaknesses: general response}
 
 Thank you for a careful review. The 218-model ladder lets us answer both weaknesses on the same models: reference noise explains most of the accuracy shortfall (W1), and the SNR surrogate is not detectably weaker on English than on non-English tasks of the same benchmarks (W2). Your third strength gets firmer support: on the same multi-axis decisions, bBPB agrees with the 1.7B reference more often than accuracy, by +0.07 to +0.12 (every Holm-corrected p $\leq$ 0.014, benchmark tasks scored both ways). We will release the models and all checkpoints under Apache 2.0, the reformulated benchmarks as freely as each original benchmark's licence allows, the data mixtures under [TBD with co-authors: data-mixture licence], and the evaluation results. We will release the code. The revision also adds evidence on three of the limitations you found honestly stated: single seeds, scale and LLM reformulation.
@@ -32,8 +51,7 @@ Unless stated: proxies 90M--1B (seed 1904) against the single-seed 1.7B final, 3
 
 \subsubsubsection{Shorter}
 
-Thank you for a careful review. We call decision accuracy (DA) the share of decisions (two configurations compared on one task) on which a small proxy model and the 1.7B reference prefer the same configuration (0.5 when decisions are random). The new analyses support your third strength: on the same decisions over all 496 pairs of configurations, deciding with bBPB (the bits per byte of the gold answer) raises DA by +0.07 to +0.12 over accuracy (every p $\leq$ 0.014 after Holm correction, on the tasks scored both ways). We will release the models and all checkpoints under Apache 2.0, the reformulated benchmarks as freely as each original benchmark's licence allows, the data mixtures under [TBD with co-authors: data-mixture licence], the evaluation results and the code.
-
+We thank LHi5 for a careful and encouraging review. LHi5 finds the question important and very practical (S1), values the 218-model ladder as a resource for future work (S2), and finds our results on letter-format benchmarks, cloze reformulation and BPB-based scoring directly relevant for small-scale ablations (S3). We call decision accuracy (DA) the share of decisions (two configurations compared on one task) on which a small proxy model and the 1.7B reference prefer the same configuration (0.5 when decisions are random). Our new analyses strengthen S3: on the same decisions over all 496 pairs of configurations, deciding with bBPB (the bits per byte of the gold answer) raises DA by +0.07 to +0.12 over accuracy (every p $\leq$ 0.014 after Holm correction, on the tasks scored both ways). LHi5's two suggestions, measuring how much of the low agreement comes from the single-seed reference (W1) and an English-only control on the same ladder (W2), led to new experiments that we report below and will add to the paper. As LHi5 hopes, we confirm that we will release the models and all checkpoints under Apache 2.0, the reformulated benchmarks as freely as each original benchmark's licence allows, the data mixtures under [TODO], the evaluation results and the code.
 
 \subsection{W1. How much of the low agreement is reference noise}
 
@@ -55,15 +73,15 @@ On accuracy, most of it. One 1.7B seed caps the decision accuracy (DA) any proxy
 
 \subsubsubsection{Shorter}
 
-On accuracy, reference noise explains most of the low agreement. Our Limitations section names this risk (most configurations use a single seed), and we now measure it.
+LHi5 suggests checking how much of the low agreement comes from noise in the 1.7B reference, which uses a single seed, and notes that the paper already shows higher agreement when the reference separates two configurations by more than two seed standard deviations. We ran new analyses to expand on this. On accuracy, reference noise explains most of the low agreement. Our Limitations section names this risk (most configurations use a single seed), and we now measure it.
 
 \textbf{Ceiling.} With one seed, the 1.7B reference ranking differs from the true 1.7B ranking (the ranking averaged over seeds), so even a proxy that knew the true ranking would disagree with the reference on some decisions. Such a proxy would agree with the single-seed reference on only 0.540--0.546 [0.527, 0.576] of accuracy decisions on single-axis pairs (the 77 pairs of configurations that differ in one design choice) and 0.568--0.573 [0.553, 0.606] on all pairs. Our proxies are within $-$0.013 to +0.024 of this ceiling, every interval including 0 (both counted with ties as half an agreement). Under each of the four ways we estimated seed noise, reference noise alone accounts for at least 71\% of the gap between our proxies' accuracy DA and perfect agreement.
 
-\textbf{Your observation holds.} DA rises with the gap between the two configurations at 1.7B. On the 62--67\% of accuracy decisions whose configurations differ by less than one noise unit (the standard deviation of the difference between two runs that differ only in seed), accuracy DA is at chance (0.48--0.51). On pairs separated by more than two noise units, accuracy DA is 0.63--0.69 on single-axis pairs and 0.65--0.75 on all pairs (bBPB 0.65--0.72 and 0.75--0.79), and above three noise units it reaches 0.71--0.84.
+\textbf{LHi5's observation holds.} DA rises with the gap between the two configurations at 1.7B. On the 62--67\% of accuracy decisions whose configurations differ by less than one seed standard deviation (i.e., seed standard deviation of the difference between two runs that differ only in seed), accuracy DA is at chance (0.48--0.51). On pairs separated by more than two seed standard deviations, accuracy DA is 0.63--0.69 on single-axis pairs and 0.65--0.75 on all pairs (bBPB 0.65--0.72 and 0.75--0.79), and above three seed standard deviations it reaches 0.71--0.84.
 
 \textbf{More seeds.} We also pretrain a separate 36-model ladder that varies the English share (30\%, 60\% and 90\%) with three seeds per configuration. In this ladder, the 175M--600M models serve as proxies against a 1B reference, and we never pool its results with the main ladder. Averaging three seeds for both the proxy and the reference raises DA by +0.071 [0.028, 0.124] at 175M and +0.111 [0.044, 0.192] at 600M (not detectably at 350M). In the main ladder, four 1B configurations have three seeds. Using their mean as the reference raises the accuracy DA of the 90M--600M proxies by +0.004 to +0.056, in line with the +0.016 to +0.024 expected from seed noise, but four configurations are too few to detect a gain of this size.
 
-\textbf{Changes.} New appendices on reference noise (ceiling, three-seed tests, DA against the reference gap) and on the cost of wrong decisions. In \S{}5, the sentences from ``Seed-to-seed noise'' to ``0.69 to 0.73'' will state the accuracy ceiling (about 0.54--0.57, 0.52--0.69 over the seed-noise estimates), that reference noise accounts for at least 71\% of the gap to 1, and the DA on pairs the reference separates by more than two noise units.
+\textbf{Changes.} New appendices on reference noise (ceiling, three-seed tests, DA against the reference gap) and on the cost of wrong decisions. In \S{}5, the sentences from ``Seed-to-seed noise'' to ``0.69 to 0.73'' will state the accuracy ceiling (about 0.54--0.57, 0.52--0.69 over the seed-noise estimates), that reference noise accounts for at least 71\% of the gap to 1, and the DA on pairs the reference separates by more than two seed standard deviations.
 
 
 \subsection{W2. English-only control on the same ladder}
@@ -101,7 +119,7 @@ Between-lab decisions have large effects, so this bounds our one-axis decisions 
 
 \subsubsubsection{Shorter}
 
-We ran the control on the same ladder and narrow the claim: we find no sign that the weakness of the surrogates is specific to non-English tasks. The paper already reports two English results on this ladder: on the monolingual English models, 17 of the 39 English accuracy tasks scale predictably with both model size and training (\S{}4.3, App.~D.4), and on HellaSwag, English predicts the 1.7B ranking of the other languages at only 0.45, against 0.78 among the four European languages of the 8-language mixture (App.~E.5). Below, $\rho$ is the Spearman correlation between the relative-std SNR and DA, over tasks (accuracy and bBPB pooled, except on DataDecide and the nine OLMES tasks, which use accuracy).
+LHi5 asks for an English-only control on the same ladder, to separate the effect of multilinguality on the surrogates from other aspects of our setup (single seeds, few configuration pairs, a small reference). We ran this control as a new experiment and narrow our claim: we find no sign that the weakness of the surrogates is specific to non-English tasks. The paper already reports two English results on this ladder: on the monolingual English models, 17 of the 39 English accuracy tasks scale predictably with both model size and training (\S{}4.3, App.~D.4), and on HellaSwag, English predicts the 1.7B ranking of the other languages at only 0.45, against 0.78 among the four European languages of the 8-language mixture (App.~E.5). Below, $\rho$ is the Spearman correlation between the relative-std SNR and DA, over tasks (accuracy and bBPB pooled, except on DataDecide and the nine OLMES tasks, which use accuracy).
 
 \textbf{Same benchmarks.} On the 14 benchmark families with both English and non-English tasks, $\rho$ is 0.615 [0.383, 0.791] on English and 0.621 [0.540, 0.685] on non-English tasks (difference $-$0.006 [$-$0.196, +0.156]). Over all 39 families the English $\rho$ is lower (0.423 against 0.581), but this difference is not detectable when benchmark families are resampled, and the lower English value comes with benchmarks that exist only in English, such as BBH and ACP-Bench.
 
@@ -126,13 +144,13 @@ We checked reformulation per language. On the 57 above-chance Belebele languages
 
 \subsubsubsection{Shorter}
 
-App.~D.2 shows that the rewrite adds no length cue (the correct option is the longest in 22.2\% of the original items and 21.9\% of the rewritten ones). We now add two systematic checks over all languages.
+LHi5 finds our Limitations section honest and complete, and lists among its points possible errors from the LLM reformulation and the missing contamination check. The paper shows in App.~D.2 that the LLM reformulation adds no length cue (the correct option is the longest in 22.2\% of the original items and 21.9\% of the reformulated ones). We now add two new systematic checks over all languages.
 
-\textbf{LLM judge.} A model of a different family than the rewriter (Claude Sonnet, rewrites by Gemini) compared 30 random rewrites per language with their original items, for all 59 Belebele and 43 INCLUDE languages. The judge does not see the correct answer. It answers the rewritten item, checks for missing information, options that refer to other options, broken items, changed content and added cues, and scores each pair 0 (meaning or answer changed), 1 (minor change, same answer) or 2 (same meaning). On control items with known defects, the judge scores 0 or 1 on 300/306, and on unchanged items 2 on 102/102. The judge finds a meaning change in 1.3\% [0.9, 1.8] of rewrites (Belebele 0.9\%, INCLUDE 1.9\%). A further 1.7\%, all in INCLUDE, are items whose original options refer to other options (``all of the above''), which no letter-free format can keep. Removing the flagged items changes DA on these benchmarks by $-$0.004 to +0.001.
+\textbf{LLM judge.} A model of a different family than the one that reformulated the items (Claude Sonnet, LLM reformulation by Gemini) compared 30 random LLM-reformulated items per language with their original items, for all 59 Belebele and 43 INCLUDE languages. The judge does not see the correct answer. It answers the reformulated item, checks for missing information, options that refer to other options, broken items, changed content and added cues, and scores each pair 0 (meaning or answer changed), 1 (minor change, same answer) or 2 (same meaning). On control items with known defects, the judge scores 0 or 1 on 300/306, and on unchanged items 2 on 102/102. The judge finds a meaning change in 1.3\% [0.9, 1.8] of the reformulated as cloze items (Belebele 0.9\%, INCLUDE 1.9\%). A further 1.7\%, all in INCLUDE, are items whose original options refer to other options (``all of the above''), which no reformulation without answer letters can keep. Removing the flagged items changes DA on these benchmarks by $-$0.004 to +0.001.
 
-\textbf{Difficulty check.} The rewrite makes items easier overall, which is why more tasks clear chance. A rewrite that keeps the meaning of an item should still keep its difficulty relative to the other items. Against the cloze version of the same item, which keeps the question and options verbatim and only drops the answer letters, the ranking of items by difficulty (from all our models, 90M--1.7B) agrees at a median 0.767 [0.748, 0.786] over the 57 Belebele languages above chance and 0.845 [0.818, 0.872] over 21 INCLUDE languages.
+\textbf{Difficulty check.} The LLM reformulation makes items easier overall, which is why more tasks clear chance. A reformulation that keeps the meaning of an item should still keep its difficulty relative to the other items. Against its programmatic cloze reformatting, which keeps the question and options verbatim and only drops the answer letters, the ranking of items by difficulty (from all our models, 90M--1.7B) agrees at a median 0.767 [0.748, 0.786] over the 57 Belebele languages above chance and 0.845 [0.818, 0.872] over 21 INCLUDE languages.
 
-Neither check can prove that meaning is preserved, but both find defective rewrites rare, and removing them does not change our decisions. We will add an appendix with the judge's prompt, its annotations and the per-language tables. Contamination remains unchecked, as Limitations state. Contamination matters most for the public-model comparison, whose training data we did not check.
+Neither check can prove that meaning is preserved, but both find defective reformulations rare, and removing them does not change our decisions. We will add an appendix with the judge's prompt, its annotations and the per-language tables. Contamination remains unchecked, as Limitations state. Contamination matters most for the public-model comparison, whose training data we did not check.
 
 \subsection{L381--382}
 
@@ -140,7 +158,7 @@ Neither check can prove that meaning is preserved, but both find defective rewri
 
 \textbf{L381--382: ``Full results are in Figure 7 and'' is an unfinished sentence.}
 
-Thank you for pointing this out, the sentence should finish after "Figure 7.", we will fix it for the camera ready version.
+LHi5 points out that the sentence at L381--382 is unfinished. We thank the reviewer, as the sentence should indeed end after ``Figure 7.'', and we will fix it in the camera-ready version.
 
 \subsection{Ethics}
 

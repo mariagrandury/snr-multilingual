@@ -1,6 +1,3 @@
-% Response to the ARR reviews, reviewer 03. Fragment to \input into a document that loads
-% booktabs, tabularx and array. Reviewer text is bold, our answer plain.
-
 \section{Reviewer z9kP}
 
 \subsection{Scores}
@@ -22,6 +19,27 @@ This paper presents a comprehensive empirical investigation of whether decisions
   \item The paper investigates an important and relatively underexplored problem in multilingual LLM development: whether decisions made using smaller proxy models and intermediate training checkpoints reliably transfer to larger-scale pretraining. The authors conduct an extensive empirical study involving 218 multilingual models across different parameter scales, training configurations, and up to 50 languages. The experimental evaluation is thorough, and the negative findings are valuable.
 \end{itemize}
 
+\subsection{Strengths, weaknesses and questions}
+
+\textbf{Strengths.}
+\begin{itemize}
+  \item S1. An important and relatively underexplored problem in multilingual LLM development.
+  \item S2. An extensive empirical study: 218 models across scales, training configurations and up to 50 languages.
+  \item S3. A thorough evaluation with valuable negative findings, which distinguishes benchmark measurability from decision reliability.
+\end{itemize}
+
+\textbf{Weaknesses.}
+\begin{itemize}
+  \item W1. Generalisability to large-scale pretraining: the reference is 1.7B, with only a subset of configurations at 3B.
+\end{itemize}
+
+\textbf{Questions.}
+\begin{itemize}
+  \item Q1. How confident are the authors that the patterns hold beyond 3B?
+  \item Q2. What is the practical cost of a wrong decision made with a smaller proxy?
+  \item Q3. How sensitive are the findings to benchmark coverage, in particular for low-resource languages?
+\end{itemize}
+
 \subsection{Weaknesses: general response}
 
 Thank you for the careful review. You note that small-to-large decision transfer is an important and underexplored problem, that 218 controlled models make the evaluation thorough, and that the negative findings are valuable. That ladder lets us answer your three questions with measurements, and public models extend the scale question to 70B.
@@ -30,8 +48,7 @@ DA (decision accuracy) is the share of decisions (a design pair on one task) a p
 
 \subsubsubsection{Shorter}
 
-Thank you for the review. The ladder of 218 controlled models lets us answer your three questions with measurements, and public models extend the scale question to 70B.
-
+We thank z9kP for the review and for highlighting the importance of the problem (S1), the extensive study of 218 models in up to 50 languages (S2), the distinction between benchmark measurability and decision reliability, and the value of our negative findings (S3). z9kP's main concern is whether the findings hold beyond our 1.7B and 3B references (W1, Q1), and z9kP also asks what a wrong decision costs (Q2) and how sensitive the findings are to benchmark coverage (Q3). We answer all three with new analyses of our 218-model ladder, and expand the scaling analysis beyond our ladder with an evaluation of public models from four families up to 70B.
 
 \subsection{W1 and Q1. Do the findings hold beyond 3B?}
 
@@ -117,13 +134,13 @@ We will add an appendix on the cost of wrong decisions (with figures of weighted
 
 \subsubsubsection{Shorter}
 
-Yes. We now measure two costs of a wrong decision.
+z9kP asks us to quantify the cost when a smaller proxy model leads to the wrong pretraining decision. We ran a new analysis that measures performance and computational costs of every wrong decision.
 
 \textbf{Performance cost.} When the proxy model and the 1.7B reference prefer different configurations, choosing based on the proxy loses the performance gain of the better configuration at 1.7B. We report the share of that attainable gain lost (0\% when every decision matches the reference, 50\% when decisions are random). This weights each wrong decision by how much the two configurations differ at 1.7B, so a reversal between near-identical configurations costs little and a large reversal costs much.
 
 \textbf{Computational cost.} Between 1B and 1.7B, accuracy rises by 2.7--2.8 points, so each lost point has a price in compute: the extra training a larger model needs to gain it back. One 1.7B run costs 577 node-hours. A decision compares two configurations, so deciding with two 90M--1B models instead of two 1.7B ones saves 2 $\times$ (577 $-$ proxy cost) = 682--1,141 node-hours. This saving is fixed, but the compute needed to recover the lost points grows with the size of the final model, the one trained after the decision. The proxy is therefore worth using up to the final model size at which the compute needed to recover the lost points equals the compute saved.
 
-For decisions based on mean accuracy over the suite, a 175M--1B proxy model loses only 0.05--0.10 accuracy points per decision (7--14\% of the attainable gain, all pairs), and the proxy is worth using for final models up to about 12--16B parameters. Decisions based on a single task lose more, about 40\% of the gain (all pairs), but still only 0.72--0.76 accuracy points per decision, because large reversals are rare: wrong decisions on pairs the 1.7B run separates by more than two noise units are 3--5\% of accuracy decisions, and 88--93\% of wrong accuracy decisions are between configurations the 1.7B run cannot separate from seed noise. Even then, the proxy model is worth using for final models up to 3.4--4.2B. These limits assume that the performance cost and the accuracy gain measured between 1B and 1.7B hold at the final model size, and that the final model is trained on 100 tokens per parameter like our models. The table gives both costs for a 1B proxy model on all pairs, with 95\% intervals.
+For decisions based on mean accuracy over the suite, a 175M--1B proxy model loses only 0.05--0.10 accuracy points per decision (7--14\% of the attainable gain, over all 496 pairs of configurations), and the proxy is worth using for final models up to about 12--16B parameters. Decisions based on a single task lose more, about 40\% of the gain (all pairs), but still only 0.72--0.76 accuracy points per decision, because large reversals are rare: wrong decisions on pairs the 1.7B run separates by more than two seed standard deviations (i.e., seed standard deviations of the difference between two runs that differ only in seed) are 3--5\% of accuracy decisions, and 88--93\% of wrong accuracy decisions are between configurations the 1.7B run cannot separate from seed noise. Even then, the proxy model is worth using for final models up to 3.4--4.2B. These limits assume that the performance cost and the accuracy gain measured between 1B and 1.7B hold at the final model size, and that the final model is trained on 100 tokens per parameter like our models. The table gives both costs for a 1B proxy model on all pairs, with 95\% intervals.
 
 \begin{center}\small
 \begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xll@{}}
@@ -160,11 +177,11 @@ We will add an appendix on coverage with these analyses, and state the detectabl
 
 \subsubsubsection{Shorter}
 
-For accuracy, we find no effect of language resources that holds beyond our benchmark families, but our tests are weak for the lowest-resource languages. As our Limitations section states, few benchmarks exist for many low- and mid-resource languages, and App.~C.2 lists the benchmarks we evaluate. We group languages into tiers by the smallest language count (8, 15, 30 or 50) at which our main data build includes them, so the 50-language tier holds the lowest-resource languages. In this answer, DA is the mean over tasks.
+z9kP asks how sensitive our findings are to benchmark coverage, in particular for low-resource languages. For accuracy, we find no effect of language resources that holds beyond our benchmark families, but our tests are weak for the lowest-resource languages. As our Limitations section states, few benchmarks exist for many low- and mid-resource languages, App.~C.2 lists the benchmarks we evaluate, and the project website linked in the paper (footnote 2, scaling-reliability.netlify.com, page ``Benchmarks'') lists every multilingual benchmark implemented in lm-evaluation-harness or lighteval with the languages it covers. We ran the following new analysis: we group languages into tiers by the smallest language count (8, 15, 30 or 50) at which our main data build includes them, so the 50-language tier holds the lowest-resource languages. In this answer, DA is the mean over tasks.
 
 \textbf{Coverage.} The 20 lowest-tier languages have 10.9 accuracy tasks from about 7 benchmarks on average, the 8 highest-tier languages 40.8 tasks from 17.6 benchmarks. Of these, 4.6--7.2 and 15.6--22.6 tasks are above chance, from 90M to 1.7B models.
 
-\textbf{DA by tier.} At 1B, on each language's own single-axis pairs, accuracy DA is 0.522 [0.474, 0.586] in the highest tier and 0.550 [0.312, 0.706] in the lowest (gap $-$0.028 [$-$0.197, +0.209]). With four pairs per lowest-tier task, a gap smaller than about 0.3 could go undetected. bBPB DA is 0.552 and 0.689 (gap $-$0.137 [$-$0.302, +0.139]), higher in the lowest tier but not detectably. This is consistent with our design: sampling at temperature 3 gives these languages more training data, and on their tasks the pairs that change the temperature differ in bBPB by a median 2.8 noise units at 1.7B (noise units from each task's own seed noise), against 0.9--1.4 in the other tiers.
+\textbf{DA by tier.} At 1B, on each language's own single-axis pairs (pairs of configurations that differ in one design choice), accuracy DA is 0.522 [0.474, 0.586] in the highest tier and 0.550 [0.312, 0.706] in the lowest (gap $-$0.028 [$-$0.197, +0.209]). With four pairs per lowest-tier task, a gap smaller than about 0.3 could go undetected. DA with bBPB, the bits per byte of the gold answer, is 0.552 and 0.689 (gap $-$0.137 [$-$0.302, +0.139]), higher in the lowest tier but not detectably. This is consistent with our design: sampling at temperature 3 gives these languages more training data, and on their tasks the pairs that change the temperature differ in bBPB by a median 2.8 seed standard deviations at 1.7B (from each task's own seed noise), against 0.9--1.4 in the other tiers.
 
 \textbf{More coverage does not mean higher DA.} Across 49 languages, accuracy DA does not detectably follow the number of benchmarks (Spearman 0.14 [$-$0.17, +0.44]). English, the best-covered language, has lower DA than the non-English tasks of the same 14 benchmark families ($-$0.047 [$-$0.101, $-$0.014]). Leaving out English or any one benchmark family changes the overall DA by at most 0.018 [0.004, 0.036] (accuracy) and 0.019 [0.008, 0.032] (bBPB).
 
