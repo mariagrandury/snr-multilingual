@@ -601,6 +601,10 @@ decisions between labs, not decisions of this ladder.
 - `reference_choice.py`: two other references, the 1B rung at each of its
   three seeds and the 3B K = 30 family on the decisions that involve it
   (`reference_choice_da_all_both_axes.csv`, `reference_choice_da_size_both_axes.{csv,tex}`).
+- `review_family_reliability.py` (ARR review): per benchmark family, accuracy DA-size minus the all-benchmark DA
+  against the 1.7B reference (proxies 90M-1B) and the 3B reference (90M-1.7B), with a task bootstrap, and the same
+  family's DA on public models (4-8B against 27-70B). It reuses `review_scale_trend.setup` and `.decisions`
+  (`review/family_reliability_da_size_both_axes.csv`, `review/family_reliability_public.csv`).
 - `pretraining/predictivity/above_reference_<ref>[_design<d>].{png,csv}`,
   `..._per_task.csv`, `gate_crossover{,_by_benchmark}.{png,csv}`,
   `gate_crossover_per_task.csv`,

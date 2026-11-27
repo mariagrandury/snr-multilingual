@@ -350,8 +350,9 @@ def figure(c: pd.DataFrame, c3: pd.DataFrame, ev: pd.DataFrame, path: Path) -> N
     pd.concat(drawn, ignore_index=True).to_csv(path.with_suffix(".csv"), index=False)
 
 
-def main(finals_pkl: Path | None) -> None:
-    OUT.mkdir(parents=True, exist_ok=True)
+def setup(finals_pkl: Path | None):
+    """The finals, scorings, gate, family seed SD and the two blocks' families, shared with
+    `review_family_reliability.py`."""
     fin = pd.read_pickle(finals_pkl) if finals_pkl else finals(ladder_frame("predictivity_seeds", above_reference=True))
     fin = fin[fin["frac"] > .99]          # the bBPB store stops early on 11 cells: a last row before the end is no final
     rule = rule_of(fin["task"].unique())
@@ -359,12 +360,17 @@ def main(finals_pkl: Path | None) -> None:
     mask = gate_mask(fin, POOL, REFERENCE)
     per_size, sd, _ = seed_table(fin[fin["size"] != REFERENCE], rule)
     fsd = family_sd(per_size, rule)
-
     grid = fin[fin["seed"] == GRID_SEED]
     attrs = design_axes(grid)
     have = grid.groupby("family")["size"].agg(set)
     ladder = sorted(f for f, s in have.items() if set(ANALYSIS_SIZES) <= s)
     three = sorted(attrs.index[DESIGNS["3B"](attrs)])
+    return fin, rule, mask, per_size, sd, fsd, grid, attrs, have, ladder, three
+
+
+def main(finals_pkl: Path | None) -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    fin, rule, mask, per_size, sd, fsd, grid, attrs, have, ladder, three = setup(finals_pkl)
     print(f"ladder block: {len(ladder)} of {len(have)} seed-1904 families complete 90M-1.7B "
           f"(dropped: {sorted(set(have.index) - set(ladder))}); 3B block: {three}")
 

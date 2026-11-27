@@ -60,7 +60,15 @@ lost gain is worth, per decision (`regret_doublings`, the expected loss of one p
 Outputs (pretraining/predictivity/review/):
     cost_per_size.csv                         L1 (90M-1.7B); rq10's review/cost_per_size_above_reference.csv the 3B rung
     cost_noise_floor_da_size_multi_axes.csv   the floor
-    cost_regret_da_size_both_axes.csv / .png  L2 + L3, one row per (pairs, rule, view, size); the frontier figure
+    cost_regret_da_size_both_axes.csv / .png  L2 + L3, one row per (pairs, rule, view, size); the frontier figure.
+                                              Two rules beside the three scorings (CSV only, not drawn): `bbpb_acc`,
+                                              the accuracy decisions ordered by the bBPB twin at the proxy and scored
+                                              in accuracy at 1.7B, and `accuracy_twin`, the same decisions ordered by
+                                              accuracy (the accuracy decisions whose two configurations both have a
+                                              bBPB twin score); both read the accuracy noise floor
+    cost_bbpb_vs_accuracy_da_size_both_axes.csv  bbpb_acc - accuracy_twin per (gate, pairs, view, size): DA,
+                                              normalised and mean regret, regret in doublings, each with its 95 %
+                                              interval on the same two-way bootstrap draws of identical decisions
 
     cd src/signal-and-noise && PYTHONPATH=$PWD:$PWD/.. OPENBLAS_NUM_THREADS=2 HF_HUB_OFFLINE=1 \\
       ../../.venv/bin/python analysis/rq02_decision_accuracy/review_cost.py --finals <finals_seeds_aboveref.pkl>
@@ -85,7 +93,7 @@ from analysis import style as S  # noqa: E402
 from analysis.paths import DECISION_ACCURACY, SIZE_GENERALISATION  # noqa: E402
 from analysis.rq00_gate_and_curves.above_random import load_mask  # noqa: E402
 from analysis.rq02_decision_accuracy.review_regret import RULES, SIGN, cost  # noqa: E402
-from analysis.rq02_decisive_pairs.auto_reference_noise import CFG, pair_frame, pair_sets_of, rule_of, seed_table  # noqa: E402
+from analysis.rq02_decisive_pairs.auto_reference_noise import CFG, min_pairs, pair_frame, pair_sets_of, rule_of, seed_table  # noqa: E402
 from analysis.utils import (GRID_SEED, MIN_PAIRS, NON_EMB, SMALL_SIZES, TARGET_SIZE, design_axes, passes_gate,
                             train_tokens)  # noqa: E402
 
@@ -136,7 +144,8 @@ def two_way(n_boot: int, clusters: np.ndarray, n_fams: int, rng) -> list:
             for _ in range(n_boot)]
 
 
-def ratio_rows(dec: pd.DataFrame, slope: pd.DataFrame, keys: list, fams: list, n_fams: int) -> pd.DataFrame:
+def ratio_rows(dec: pd.DataFrame, slope: pd.DataFrame, keys: list, fams: list, n_fams: int,
+               reps_out: dict | None = None) -> pd.DataFrame:
     """Per `keys` group: DA, normalised and mean regret, mean slope and their ratio, all on one set of two-way
     bootstrap weights. `dec` has cluster, a, b, agree, wrong, g_u (the reference gap in units); `slope` has
     cluster, fam, slope; both share the `keys` columns. `fams` = the family columns of `dec` (one for the
@@ -164,6 +173,8 @@ def ratio_rows(dec: pd.DataFrame, slope: pd.DataFrame, keys: list, fams: list, n
         with np.errstate(invalid="ignore", divide="ignore"):
             pt = est(np.ones(cl.max() + 1), np.ones(n_fams))
             reps = np.array([est(*d) for d in draws])
+        if reps_out is not None:                # every group shares `draws`: two groups' reps are paired by draw
+            reps_out[k] = (pt, reps)
         lo, hi = np.nanpercentile(reps, [2.5, 97.5], axis=0)
         r = dict(zip(keys, k)) | {"n_decisions": len(g), "n_tasks": g["task"].nunique() if "task" in g else np.nan,
                                   "n_pairs": g["pair"].nunique(), "n_slope": int(sel.sum())}
@@ -173,7 +184,8 @@ def ratio_rows(dec: pd.DataFrame, slope: pd.DataFrame, keys: list, fams: list, n
     return pd.DataFrame(rows)
 
 
-def suite_rows(x: pd.DataFrame, slope: pd.DataFrame, keys: list, n_fams: int, mean_over=("pair",)) -> pd.DataFrame:
+def suite_rows(x: pd.DataFrame, slope: pd.DataFrame, keys: list, n_fams: int, mean_over=("pair",),
+               reps_out: dict | None = None) -> pd.DataFrame:
     """The suite-mean view (one decision per `mean_over` group: the mean gaps over its tasks) with the two-way
     bootstrap of `ratio_rows` reaching inside the means: per replicate the task-cluster weights recompute each
     pair's mean proxy and reference gaps and each family's mean slope over the drawn tasks, the family weights weigh
@@ -209,6 +221,8 @@ def suite_rows(x: pd.DataFrame, slope: pd.DataFrame, keys: list, n_fams: int, me
         with np.errstate(invalid="ignore", divide="ignore"):
             pt = est(np.ones(cl.max() + 1), np.ones(n_fams))
             reps = np.array([est(*d) for d in draws])
+        if reps_out is not None:                # every group shares `draws`: two groups' reps are paired by draw
+            reps_out[k] = (pt, reps)
         lo, hi = np.nanpercentile(reps, [2.5, 97.5], axis=0)
         r = dict(zip(keys, k)) | {"n_decisions": npk, "n_tasks": g["task"].nunique(), "n_pairs": g["pair"].nunique(),
                                   "n_slope": int(sel.sum())}
@@ -301,7 +315,7 @@ def figure(t: pd.DataFrame, floor: float, path: Path) -> None:
                                                                          x["norm_regret_hi"] - x["norm_regret"]],
                             fmt=mk + "-", ms=4, lw=.8, capsize=1.5, color=S.SERIES[k], mfc=S.SURFACE if view == "suite mean" else S.SERIES[k],
                             label=f"{lab}, {view}")
-        p = g[g["pareto"]]
+        p = g[g["pareto"] & g["rule"].isin(RULES)]          # bbpb_acc, accuracy_twin: CSV only
         ax.scatter(p["measured_share"], p["norm_regret"], s=90, facecolor="none", edgecolor=S.INK, lw=.8, label="Pareto set")
         ax.axhline(.5, color=S.MUTED, lw=.8, ls=":", label="Random choice")
         ax.axhline(floor, color=S.MUTED, lw=.8, ls="--", label=f"Noise floor: 1B rerun vs 1B, accuracy per task ({floor:.2f})")
@@ -352,7 +366,35 @@ def main(finals: Path, out: Path) -> None:
         d = d.assign(dr_u=d["gap"] * d["task"].map(unit_r).to_numpy(), dp_u=dp * unit_p, cluster=d["task"].map(G.base))
         assert ((np.sign(d["dp_u"]) == np.sign(d["gap"])) == d["agree"]).all()
         return d.assign(wrong=cost(d["dp_u"].to_numpy(), d["gap"].to_numpy()), g_u=d["dr_u"].abs())
+    def bbpb_decides(d: pd.DataFrame) -> pd.DataFrame:
+        """d's accuracy decisions ordered instead by the task's bBPB twin at the proxy (oriented higher-is-better, in %
+        of the proxy's own mean) and still scored in accuracy at 1.7B (`bbpb_acc`), plus the same decisions ordered by
+        accuracy (`accuracy_twin`), so the two scorings are compared on identical decisions. A decision is dropped from
+        both when either configuration has no bBPB twin score at that size (13 tasks have no twin, the store misses
+        some cells)."""
+        x = d[d["rule"] == "accuracy"]
+        tw, idx = "bbpb_" + x["task"], lambda f: pd.MultiIndex.from_arrays(["bbpb_" + x["task"], x["size"], fams[x[f]]])
+        dp = (SIGN["bbpb"] * (sc.reindex(idx("a")).to_numpy() - sc.reindex(idx("b")).to_numpy()) * 100
+              / pmean.reindex(pd.MultiIndex.from_arrays([x["size"], tw])).to_numpy())
+        x, dp = x[~np.isnan(dp)], dp[~np.isnan(dp)]
+        return pd.concat([x.assign(rule="bbpb_acc", dp_u=dp, agree=np.sign(dp) == np.sign(x["gap"].to_numpy()),
+                                   wrong=cost(dp, x["gap"].to_numpy())), x.assign(rule="accuracy_twin")], ignore_index=True)
     gates = {"proxy and 1.7B": frame(mask), "proxy only": frame(mask.drop(columns=TARGET_SIZE))}
+
+    def paired(reps: dict) -> pd.DataFrame:
+        """bbpb_acc - accuracy_twin per size, on the same bootstrap draws of identical decisions."""
+        rows = []
+        for (r, size), (pt, rp) in reps.items():
+            if r == "bbpb_acc":
+                pa, ra = reps[("accuracy_twin", size)]
+                row = {"size": size}
+                for j, name in enumerate(STATS):
+                    if name in ("da", "norm_regret", "mean_regret", "regret_doublings"):
+                        lo, hi = np.nanpercentile(rp[:, j] - ra[:, j], [2.5, 97.5])
+                        row |= {f"{name}_accuracy": pa[j], f"{name}_bbpb": pt[j],
+                                f"{name}_diff": pt[j] - pa[j], f"{name}_diff_lo": lo, f"{name}_diff_hi": hi}
+                rows.append(row)
+        return pd.DataFrame(rows)
 
     # slope 1B -> 1.7B per (task, family), oriented and in the reference unit, gated at both sizes (rule 1)
     dbl = np.log2(flops(TARGET_SIZE) / flops(SLOPE_FROM))
@@ -365,17 +407,25 @@ def main(finals: Path, out: Path) -> None:
     sl["rule"], sl["cluster"] = sl["task"].map(rule), sl["task"].map(G.base)
     print(f"!!! slope: {dbl:.2f} doublings of 6ND from {SLOPE_FROM} to {TARGET_SIZE}, {sl['task'].nunique()} tasks gated at both")
 
-    rows = []
+    rows, diffs = [], []
     for gate, d in gates.items():
         for pairs, x in pair_sets_of(d).items():
-            x = x.reset_index(drop=True)
+            new = bbpb_decides(x)               # rule 5 per rule: a twinned task appears under three rules
+            x = pd.concat([x, *(min_pairs(g) for _, g in new.groupby("rule", sort=False))], ignore_index=True)
             # the slope over the tasks the decision set holds at each proxy size (per family: the suite mean's)
-            s = pd.concat([sl[sl["task"].isin(set(g["task"]))].assign(size=size) for size, g in x.groupby("size")],
-                          ignore_index=True)
+            # (per rule: bbpb_acc and accuracy_twin read the accuracy slope of their own accuracy tasks)
+            s = pd.concat([sl[sl["task"].isin(set(g["task"]))].assign(size=size, rule=r)
+                           for (r, size), g in x.groupby(["rule", "size"])], ignore_index=True)
+            lab = dict(pairs=pairs, gate=gate)
             if gate == "proxy and 1.7B":            # per task: ranks one task against the reference, gated at both
-                rows.append(ratio_rows(x, s, ["rule", "size"], ["a", "b"], len(fams)).assign(pairs=pairs, view="per task", gate=gate))
+                reps = {}
+                rows.append(ratio_rows(x, s, ["rule", "size"], ["a", "b"], len(fams), reps).assign(view="per task", **lab))
+                diffs.append(paired(reps).assign(view="per task", **lab))
             # suite mean: one decision per (pair, size, rule) on the mean over its tasks, tasks and configurations resampled
-            rows.append(suite_rows(x, s, ["rule", "size"], len(fams)).assign(pairs=pairs, view="suite mean", gate=gate))
+            reps = {}
+            rows.append(suite_rows(x, s, ["rule", "size"], len(fams), reps_out=reps).assign(view="suite mean", **lab))
+            diffs.append(paired(reps).assign(view="suite mean", **lab))
+    pd.concat(diffs, ignore_index=True).to_csv(out / "cost_bbpb_vs_accuracy_da_size_both_axes.csv", index=False)
     t = pd.concat(rows, ignore_index=True)
     for col, src in (("extra_compute", "regret_doublings"), ("extra_compute_per_wrong", "wrong_doublings")):
         for b in ("", "_lo", "_hi"):
@@ -400,7 +450,7 @@ def main(finals: Path, out: Path) -> None:
     fl = noise_floor(fin, rule, mask)
     fl.to_csv(out / "cost_noise_floor_da_size_multi_axes.csv", index=False)
     f1 = fl[(fl["kind"] == "rerun") & (fl["size"] == "1B")].set_index(["rule", "view"])
-    key = pd.MultiIndex.from_arrays([t["rule"], t["view"]])
+    key = pd.MultiIndex.from_arrays([t["rule"].replace({"bbpb_acc": "accuracy", "accuracy_twin": "accuracy"}), t["view"]])
     for k in ("", "_lo", "_hi"):
         t[f"floor_1B{k}"] = f1[f"norm_regret{k}"].reindex(key).to_numpy()
     t["net_of_floor"] = t["norm_regret"] - t["floor_1B"]
