@@ -3,6 +3,8 @@
 
 \section{Reviewer Uas1}
 
+\textit{Characters: 15,384 / 5,000 (the sections we send, as pasted into OpenReview, 2026-11-28).}
+
 \subsection{Scores}
 
 \begin{itemize}
@@ -53,7 +55,7 @@ Unless stated, a decision orders two configurations on one task, read at a 90M--
 
 \subsubsubsection{Shorter}
 
-We thank Uas1 for a careful review and for recognising the extensive evaluation of our 218 controlled models (S1), the practical importance of the question (S2) and the breadth of our analyses of measurability, scaling, agreement and scoring (S3). Uas1's main concerns are the practical cost of a wrong decision (W1) and whether our findings extend to larger models and other recipes (W2). We answer both with new evidence from three sources. On our 218-model ladder, we now measure the performance and computational cost of every wrong decision and the agreement as the reference grows to 3B. Beyond our ladder, we evaluate open-weight public models from four families up to 70B, and we report results on a separate 36-model ladder that varies the English share (30\%, 60\% and 90\%). We also added two systematic and LLM-based checks of the benchmark reformulation over all languages (C1). These additions make the practical message of the paper more concrete, and we thank Uas1 for the suggestions that led to them.
+We thank R1 for a careful review and for recognising the extensive evaluation of our 218 controlled models (S1), the practical importance of the question (S2) and the breadth of our analyses of measurability, scaling, agreement and scoring (S3). R1's main concerns are the practical cost of a wrong decision (W1) and whether our findings extend to larger models and other training configurations (W2). We answer both with new analyses from three sources. On our 218-model ladder, we measure the performance and computational cost of every wrong decision and the agreement as the reference grows to 3B. Beyond our ladder, we evaluate open-weight public models from four families up to 70B (about 1,500 GH200 GPU hours), and report also results on a separate 36-model ladder that varies the English share (30\%, 60\% and 90\%, about 41,000 GPU hours of pretraining and evaluation). We also ran two new systematic checks of the LLM reformulation over all languages, one of them with an LLM judge (C1). The project website linked in the paper (footnote 2, scaling-reliability.netlify.app) already turns our findings into a guide for practitioners. These additions make the practical message of the paper more concrete, and we thank R1 for the suggestions that led to them.
 
 \subsection{W1. The cost of unreliable decisions}
 
@@ -70,34 +72,30 @@ We agree that DA counts a near-tie and a reversal alike, so we now measure the l
 
 \textit{In compute.} Each doubling of reference compute, measured from 1B to 1.7B, buys 1.70--1.78 accuracy points [1.53, 1.93] and 3.3\% [2.6, 3.8] of bBPB. At that slope a wrong single-task decision costs 487--651 node-hours or $1.4\times10^{21}$--$1.9\times10^{21}$ FLOPs on accuracy, about one 1.7B run (1B single-axis: 568 [439, 758] node-hours), and 1,550--2,450 node-hours on bBPB. Over all decisions, right and wrong, a single-task choice costs 181--206 node-hours on accuracy (1B single-axis: 196 [157, 248]) and 427--544 on bBPB (1B single-axis: 453 [299, 848]). On the suite mean (175M--1B, all pairs) the accuracy cost falls to +2--4\% of a run, 12--23 node-hours per decision (1B, all pairs: 13.1 [7.1, 46.6]).
 
-A 90M--1B proxy costs 6.4--236 node-hours (1.1--41\% of a 1.7B run's node-hours, $5.0\times10^{18}$--$5.66\times10^{20}$ FLOPs), so reading a two-way decision at the proxy saves 682--1,141 node-hours ($2.3\times10^{21}$--$3.4\times10^{21}$ FLOPs). Read on mean accuracy at 175M--1B (all pairs), the proxy pays until the target run is 46--81 times a 1.7B run, 26,400--46,700 node-hours (1B: 52 [15, 96] runs). Read per task, it pays only up to 3.5--6.3 runs (2,000--3,640 node-hours). For bBPB the break-even is 3.4--7.0 runs on the suite mean (90M--1B, all pairs) and 1.3--2.6 per task. These targets assume that the regret and slope measured at 1.7B carry to the target size.
+A 90M--1B proxy costs 6.4--236 node-hours (1.1--41\% of a 1.7B run's node-hours, $5.0\times10^{18}$--$5.66\times10^{20}$ FLOPs), so reading a two-way decision at the proxy saves 682--1,140 node-hours ($2.3\times10^{21}$--$3.4\times10^{21}$ FLOPs). Read on mean accuracy at 175M--1B (all pairs), the proxy pays until the target run is 46--81 times a 1.7B run, 26,400--46,700 node-hours (1B: 52 [15, 96] runs). Read per task, it pays only up to 3.5--6.3 runs (2,000--3,640 node-hours). For bBPB the break-even is 3.4--7.0 runs on the suite mean (90M--1B, all pairs) and 1.3--2.6 per task. These targets assume that the regret and slope measured at 1.7B carry to the target size.
 
 \textit{Changes.} We will add an appendix on the cost of wrong decisions (with figures of weighted against plain DA and of cost against regret), report normalised regret and its compute cost beside DA in \S{}5, and replace ``our study does not \ldots{} quantify its impact'' with these numbers.
 
 \subsubsubsection{Shorter REVIEWED}
 
-Uas1 notes that decision accuracy (DA) counts a reversal between two near-identical configurations and a large reversal alike, and asks how much a wrong decision actually costs. We thank the reviewer for this suggestion. We ran a new analysis that measures the performance and computational costs of every wrong decision, and we will use it to strengthen the paper's motivation. 
+R1 notes that decision accuracy (DA) counts a reversal between two near-identical configurations and a large reversal alike, the paper examines near-tide configurations (\S{}5) and the reviewer asks how much a wrong decision actually costs. We ran a new analysis that measures the performance and computational costs of every wrong decision. We thank the reviewer for this suggestion, as we will use it to strengthen the paper's motivation.
 
-\textbf{Performance cost.} When the proxy size and the 1.7B reference prefer different configurations, choosing based on the proxy size loses the performance gain of the better configuration at 1.7B. We report the share of that attainable gain lost (0\% when every decision matches the reference, 50\% when decisions are random). This cost weights each wrong decision by how much the two configurations differ at 1.7B, so a reversal between near-identical configurations costs little and a large reversal costs much.
+When the proxy size and the 1.7B reference prefer different configurations, choosing based on the proxy size loses the performance gain of the better configuration at 1.7B. We report as performance cost the share of that attainable gain lost (0\% when every decision matches the reference, 50\% when decisions are random). This cost weights each wrong decision by how much the two configurations differ at 1.7B, so a reversal between near-identical configurations costs little and a large reversal costs much.
 
-\textbf{Computational cost.} Between 1B and 1.7B, accuracy rises by 2.7--2.8 points. Each lost point therefore has a price in compute equal to the extra training a larger model needs to gain it back. One 1.7B run costs 577 node-hours. Since a decision is made after comparing two configurations, deciding with two 90M--1B models instead of two 1.7B ones saves 2 x (577 - proxy cost) = 682--1,141 node-hours. This saving is fixed, but the compute needed to recover the lost points grows with the size of the final model, the one trained after the design decision. Making a decision based on the small model pair is therefore worth it up to the final model size at which the compute needed to recover the lost points equals the compute saved.
+The computational cost converts lost accuracy points into compute. Between 1B and 1.7B, accuracy rises by 2.7--2.8 points. Each lost point costs the extra compute needed for the final model to gain it back. One 1.7B run costs 2,308 GPU hours (GH200). Since a decision compares two configurations, deciding with two 90M--1B models instead of two 1.7B ones saves 2 $\times$ (2,308 $-$ proxy cost) = 2,730--4,560 GPU hours. This saving is fixed, but the compute needed to recover the lost points grows with the size of the final model, the one trained after the decision. Making a decision based on the small model pair is therefore worth using up to the final model size at which the compute needed to recover the lost points equals the compute saved.
 
 We find that for decisions made based on mean accuracy over the suite, a 175M--1B proxy model loses only 0.05--0.10 accuracy points per decision (7--14\% of the attainable gain, over all 496 pairs of configurations). Moreover, making decisions based on the smaller proxy models instead of with 1.7B models saves compute for final models up to about 12--16B parameters.
 
 Decisions based on a single task lose about 40\% of the gain (all pairs), but still only 0.72--0.76 accuracy points per decision, because large reversals are rare. Wrong decisions on pairs the 1.7B run separates by more than two seed standard deviations (i.e., seed standard deviations of the difference between two runs that differ only in seed) are 3--5\% of accuracy decisions, and 88--93\% of wrong accuracy decisions are between configurations it cannot separate from seed noise. Even then, the proxy model is worth using for final models up to 3.4--4.2B. These limits assume that the performance cost and the gain per doubling measured at 1.7B hold at the final model size, and that the final model is trained on 100 tokens per parameter like our models. The table gives both costs for a 1B proxy model on all pairs, with 95\% intervals.
 
-\begin{center}\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}Xll@{}}
-\toprule
-decision based on & suite mean (559 tasks) & one task \\
-\midrule
-share of the 1.7B gain lost (\%) & 7 [4, 27] & 40 [34, 45] \\
-accuracy points lost per decision & 0.06 [0.03, 0.20] & 0.74 [0.62, 0.89] \\
-computational cost per decision for a 1.7B final model (node-hours) & 13 [7, 47] & 196 [157, 252] \\
-proxy worth using for final models up to (B parameters) & 13.0 [6.9, 17.7] & 3.4 [3.0, 3.8] \\
-\bottomrule
-\end{tabularx}
-\end{center}
+\begin{verbatim}
+| Decision based on | Suite mean (559 tasks) | One task |
+|---|---|---|
+| Share of the 1.7B gain lost (%) | 7 [4, 27] | 40 [34, 45] |
+| Accuracy points lost per decision | 0.06 [0.03, 0.20] | 0.74 [0.62, 0.89] |
+| GPU hours lost per decision (1.7B final model) | 52 [28, 187] | 786 [628, 1,008] |
+| Proxy worth using for final models up to (B parameters) | 13.0 [6.9, 17.7] | 3.4 [3.0, 3.8] |
+\end{verbatim}
 
 \textbf{Changes.} We will include a motivational sentence on the cost of unreliable decisions to the introduction, an appendix on the cost of wrong decisions, report the performance and computational costs beside DA in \S{}5, and replace ``our study does not \ldots{} quantify its impact'' with these numbers.
 
@@ -115,8 +113,10 @@ We make no claim beyond 3B for controlled decisions. But inside the ladder, from
 
 \textit{Public models above 3B.} Do the 4--8B members of four lines (gemma-3, OLMo-2, Olmo-3, Apertus) order the six line pairs like the 27--70B members? (128 tasks, accuracy only, intervals over task families and line pairs.) Between-lab decisions have large effects, so this is an upper bound for our one-axis decisions. DA is 0.712:
 
-\begin{center}\small
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\begin{table*}[th]
+\centering
+\small
+\begin{tabular}{lll}
 \toprule
 baseline & what it uses & DA minus baseline \\
 \midrule
@@ -125,8 +125,8 @@ proxy-only majority & each line pair's most frequent small-model order across ta
 coin flip & nothing & +0.21 [0.011, 0.377] \\
 oracle majority & the reference outcomes & $-$0.12 [$-$0.338, +0.042] \\
 \bottomrule
-\end{tabularx}
-\end{center}
+\end{tabular}
+\end{table*}
 
 Agreement beats independence but is modest, and its margin over independence falls by 0.10 [0.06, 0.13] per tenfold size ratio across all public line pairs (benchmark families resampled). Over the proxy-only majority the gain is not detectable, also from 1--1.7B to 12--14B, where DA beats independence by +0.14 [0.079, 0.201]. What improves with scale is measurability: the share of tasks above chance rises from the smallest to the largest member of each public line (gemma-3 60\% at 270M to 96\% at 27B, OLMo-2 67\% at 1B to 93\% at 32B), and models of 7B and above reach 88--99\% of the 40--72 shared tasks they were scored on, against 64\% of 74 for our 1.7B, which saw far fewer tokens.
 
@@ -136,8 +136,10 @@ Agreement beats independence but is modest, and its margin over independence fal
 
 \textit{English share.} The ladder fixes it at 50\% for K $>$ 1 and 100\% at K = 1. Our earlier 36-model sweep varies it (30, 60, 90\%) with three seeds (175M--600M against 1B, accuracy, another harness, never pooled). The English-share decision is read above its seed null at every size:
 
-\begin{center}\small
-\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\begin{table*}[th]
+\centering
+\small
+\begin{tabular}{llll}
 \toprule
 proxy & DA, three seeds & above seed null & two seeds: DA, above null \\
 \midrule
@@ -145,8 +147,8 @@ proxy & DA, three seeds & above seed null & two seeds: DA, above null \\
 350M & 0.722 [0.578, 0.843] & +0.270 [0.101, 0.407] & 0.718, +0.250 \\
 600M & 0.711 [0.565, 0.837] & +0.225 [0.111, 0.316] & 0.726, +0.259 \\
 \bottomrule
-\end{tabularx}
-\end{center}
+\end{tabular}
+\end{table*}
 
 \textit{English-only models.} The paper covers their scaling (App. D.4), and App. E.5, on HellaSwag, how the English task predicts other languages' rankings on multilingual runs. New: on the one decision both regimes share (deep against shallow), English-only models do not rank English tasks detectably better than multilingual ones (+0.022 [$-$0.103, +0.130] accuracy, +0.041 [$-$0.018, +0.108] bBPB). On DataDecide (Magnusson et al., 2025, English, 25 recipes), our own analysis, to be added to the paper, reproduces the strong SNR--DA relation ($\rho$ = 0.89 [0.44, 0.96], 8 task families). Cut to 4 recipes, the median $\rho$ falls from 0.86 (all 25 recipes, on the checkpoints the subsets use) to 0.56 (95\% of subsets 0.21--0.79), so few configurations weaken the relation in English too.
 
@@ -154,7 +156,7 @@ proxy & DA, three seeds & above seed null & two seeds: DA, above null \\
 
 \subsubsubsection{Shorter REVIEWED}
 
-Uas1 asks whether the decision-reliability patterns extend to models larger than our 1.7B reference, which six configurations extend to 3B, and to training recipes other than ours, which varies language count, language selection scheme, sampling temperature, depth, activation, and optimizer, fixing the English share at 50\%. As our Limitations section states, compute limited our controlled experiments at 3B. Within that range, decision reliability averaged over benchmarks does not improve with scale, although some benchmarks stay reliable throughout. To address the valid generalization concerns, we evaluate public models from 4 families (Gemma-3, OLMo-2, Olmo-3, Apertus) with sizes ranging 4B--70B and pretrain a separate 36-model ladder that varies the English share (30\%, 60\% and 90\%) with sizes ranging 175M--1B. Nothing suggests that the limits we report disappear at larger scale or under other training recipes. What does reduce the limits is deciding on the suite mean and using bBPB (W1).
+R1 asks whether the decision-reliability patterns extend to models larger than our 1.7B reference, which six configurations extend to 3B, and to training recipes other than ours, which varies language count, language selection scheme, sampling temperature, depth, activation, and optimizer, fixing the English share at 50\%. As our Limitations section states, compute limited our controlled experiments at 3B. Within that range, decision reliability averaged over benchmarks does not improve with scale, although some benchmarks stay reliable throughout. To address the valid generalization concerns, we evaluate public models from 4 families (Gemma-3, OLMo-2, Olmo-3, Apertus) with sizes ranging 4B--70B and pretrain a separate 36-model ladder that varies the English share (30\%, 60\% and 90\%) with sizes ranging 175M--1B. Nothing suggests that the limits we report disappear at larger scale or under other training recipes. What does reduce the limits is deciding on the suite mean and scoring using bBPB (W1).
 
 \textbf{Model size.}
 For every proxy and every reference from 350M to 1.7B, decision accuracy (DA), the share of decisions (two configurations compared on one task) on which the proxy and the 1.7B reference prefer the same configuration stays at 0.50–0.56 with accuracy (0.55–0.64 with bBPB, the bits per byte of the gold answer). At a fixed proxy-to-reference size ratio, each doubling of the reference size changes accuracy DA by +0.002 [−0.010, +0.012] (95\% bootstrap interval) on single-axis pairs (the pairs of configurations that differ in one design choice) and +0.006 [−0.003, +0.014] on all pairs. Replacing the 1.7B reference by 3B (the six configurations of App.~E.6) changes DA by −0.036 to +0.021 on identical decisions of the six 3B configurations, every interval including 0.
@@ -170,39 +172,217 @@ The one configuration choice the original model ladder fixes is the English shar
 This higher DA is consistent with the English share changing model quality more than our other design choices. At a fixed token budget and model size, giving more of the budget to other languages lowers performance per language, i.e., ``the curse of multilinguality" (Conneau et al., 2020, Chang et al., 2024). This is precisely why we had decided to fix the English share in the original ladder. % TODO: Add link to paper
 % At the other end, English-only and multilingual models share one decision, deep against shallow. On English tasks, DA for this decision is not detectably different between them (+0.022 [$-$0.103, +0.130] accuracy, +0.041 [$-$0.018, +0.108] bBPB).
 
-\textbf{Changes.} We will add an appendix on generalization in terms of scale and training configurations, to present the results of our new analyses on public models and English-share. The Limitations section will mention that above 3B our evidence comes exclusively from public models, whose between-lab decisions differ more than our controlled ones, and that the English share is varied only in an independent model ladder.
+\textbf{Changes.} We will add an appendix on generalization to larger scale and other training configurations, with the new analyses of the 3B configurations, the public models and the English share. The Limitations section will state that above 3B our evidence comes only from public models, whose between-lab decisions differ more than our controlled ones, and that the English share is varied only in a separate model ladder.
 
 \subsubsubsection{Shorter with Table}
 
-Uas1 asks whether the decision-reliability patterns extend to models larger than our 1.7B reference, which six configurations extend to 3B, and to recipes other than ours, which fixes the English share at 50\%. As our Limitations section states, compute limited our controlled experiments to 3B. We test the main claims of the paper beyond this setting with new evidence: the six 3B configurations, public models from four families up to 70B, each of our six design axes, and a separate 36-model ladder that varies the English share (30\%, 60\% and 90\%) with three seeds per configuration. The table below gives every check with its 95\% intervals.
+R1 asks whether the decision-reliability patterns extend to models larger than our 1.7B reference, which six configurations extend to 3B, and to other training recipes, since our ladder varies language count, language-selection scheme, sampling temperature, depth, activation and optimizer but fixes the English share at 50\%. As our Limitations section states, compute limited our controlled experiments to 3B. Our 1.7B and 3B references are nonetheless larger than the 1B reference of DataDecide (Magnusson et al., 2025), and our proxies are 1.7$\times$ (1B) to 19$\times$ (90M) smaller than the 1.7B reference and up to 33$\times$ smaller than the 3B reference. This matches how proxies are used in practice: DataDecide ranks pretraining data at 150M for a 1B target (7$\times$), DoReMi tunes the data mixture of an 8B model with a 280M proxy (29$\times$, Xie et al., 2023), and the OLMo~2 model ladder predicts 7B and 13B models from 190M--1.3B models (5$\times$ to 70$\times$, Bhagia et al., 2024). To address the valid generalization concern raised, we ran new analyses of three sources: the six configurations trained to 3B, public models from four families (Gemma-3, OLMo-2, Olmo-3, Apertus) from 4B to 70B (about 1,500 GH200 GPU hours), and a separate 36-model ladder (175M--1B) that varies the English share (30\%, 60\% and 90\%) with three seeds per configuration (about 41,000 GPU hours). All three support the paper's conclusions beyond our original setting. Here, decision accuracy (DA) is the share of decisions (two configurations compared on one task) on which a proxy and the reference prefer the same configuration (0.5 when decisions are random).
+% DataDecide, Magnusson et al. 2025, ICML: https://proceedings.mlr.press/v267/magnusson25a.html
+% DoReMi, Xie et al. 2023, NeurIPS: https://arxiv.org/pdf/2305.10429
+% RegMix https://arxiv.org/html/2407.01492v1
+% Bhagia et al. 2024: https://arxiv.org/abs/2412.04403v2
 
-\begin{center}\footnotesize
-\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}*{5}{>{\raggedright\arraybackslash}X}@{}}
-\toprule
-paper claim & ladder, 1.7B reference & ladder, 3B reference (six configurations) & public models, 4--8B against 27--70B & six design axes (1.7B reference) & English share (separate 36-model ladder, 1B reference) \\
-\midrule
-More tasks pass the above-chance threshold at larger sizes (share of accuracy tasks) & 64\% (600 of 938)$^a$ & 83\% (783 of 938)$^a$ & 88--99\% for every model of 7B or more, 64\% for our 1.7B (74 shared tasks) & -- & -- \\
-Scale agreement of single-task accuracy stays near chance (DA of the proxy's final checkpoint) & 0.50--0.56, all within [0.47, 0.60] for every proxy and reference from 350M up, per doubling of the reference +0.002 [$-$0.010, +0.012] & 0.47--0.51, change from 1.7B $-$0.04 to +0.01 on identical decisions$^a$ & 0.71, only +0.09 [0.04, 0.15] above independent rankings ($\kappa$ $\approx$ 0.24), falling 0.10 [0.06, 0.13] per tenfold size ratio & 0.47--0.54 per axis, all within [0.42, 0.60] & 0.66--0.72, +0.22 to +0.27 above the seed null (lower bounds $\geq$ 0.07) \\
-Target and within-model training agreement stay low (DA of intermediate checkpoints) & target 0.43--0.52, within-model at 90\% of training 0.71 [0.68, 0.73]$^a$ & target: change from 1.7B $-$0.05 to +0.04, within-model at 90\% of training 0.66 [0.63, 0.68]$^a$ & within-model at 3--8B 0.70--0.85, only +0.04 to +0.09 above independence & -- & -- \\
-Likelihood-based scores agree more than accuracy & bBPB 0.55--0.64, +0.07 to +0.12 over accuracy on the same decisions (every $p \leq$ 0.014), per-language BPB 0.83--0.95 (1B proxy) & per-language BPB: the 1.7B model orders the 3B decisions at 0.94 [0.75, 1.00] & -- & bBPB 0.51--0.65 per axis, all within [0.47, 0.68] & -- \\
-Design effects stay close to seed noise (single-axis decisions beyond two seed standard deviations) & 8.5\% [4.9, 12.5], median gap 1.27--1.41 per-run seed standard deviations & 8.0\% [3.9, 12.1], change $-$0.005 [$-$0.043, +0.044] & between labs, much larger than our design choices & -- & large enough to rank above the seed null (row 2) \\
-Some benchmarks stay reliable (HellaSwag DA minus the average benchmark) & +0.22 [0.17, 0.25] & +0.11 [$-$0.01, +0.23] (single-axis +0.17 [0.09, 0.26]) & +0.05 (0.76 against 0.71) & -- & -- \\
-\bottomrule
-\end{tabularx}
-\end{center}
-{\footnotesize Brackets are 95\% bootstrap intervals, -- is not measured. $^a$ On the six configurations trained to 3B, accuracy tasks above the chance threshold at both references for the agreement rows. Scale agreement is DA-size in the paper, target agreement compares a checkpoint with the final 1.7B (or 3B) reference, and within-model training agreement compares it with the final checkpoint of the same model.}
+The table compares the two references at the same proxy-to-reference size ratio (90M--1B proxies against 1.7B, 175M--1.7B against 3B) on identical decisions: the six configurations trained to 3B, single-axis pairs unless stated, and the accuracy tasks above chance at both references and proxies. Scale agreement compares a proxy's final model with the reference, target agreement its checkpoints at 10--90\% of training, and within-model agreement the reference's checkpoint at 90\% of training with its final model. bBPB is the bits per byte of the gold answer. Reliable benchmarks are selected against 1.7B on the configurations not trained to 3B. Public models: 4--8B against 27--70B. Accuracy unless stated, 95\% intervals in brackets, -- not measured.
 
+\begin{verbatim}
+| | 1.7B ref. | 3B ref. | 3B − 1.7B | Public |
+|---|---|---|---|---|
+| Tasks above chance (%) | 66 | 83 | +17 | 88–99 |
+| Scale agreement | 0.50 [0.48, 0.52] | 0.50 [0.49, 0.52] | 0.00 [−0.02, +0.02] | 0.71 |
+| Scale agreement, all pairs | 0.51 [0.49, 0.52] | 0.51 [0.49, 0.52] | 0.00 [−0.02, +0.01] | – |
+| Target agreement | 0.50 [0.48, 0.51] | 0.49 [0.48, 0.50] | −0.01 [−0.02, +0.01] | – |
+| Within-model agreement | 0.70 [0.68, 0.73] | 0.66 [0.63, 0.68] | −0.04 [−0.07, −0.01] | 0.81 |
+| Scale agreement, bBPB | 0.55 [0.53, 0.56] | 0.53 [0.51, 0.54] | −0.02 [−0.04, +0.00] | – |
+| Scale agreement, bBPB, all pairs | 0.56 [0.55, 0.57] | 0.54 [0.53, 0.56] | −0.02 [−0.03, +0.00] | – |
+| Reliable − other benchmarks | +0.12 [0.08, 0.16] | +0.13 [0.10, 0.16] | +0.01 [−0.03, +0.05] | −0.01 |
+| Reliable − other, bBPB | +0.05 [0.01, 0.09] | +0.09 [0.04, 0.13] | +0.03 [−0.02, +0.09] | – |
+| HellaSwag − median | +0.25 [0.19, 0.31] | +0.11 [0.03, 0.22] | −0.14 [−0.24, −0.01] | +0.05 |
+| HellaSwag, bBPB − median | +0.05 [−0.05, 0.23] | +0.20 [0.08, 0.41] | +0.15 [+0.04, +0.26] | – |
+| XStoryCloze, bBPB − median | +0.17 [−0.05, 0.41] | +0.24 [0.05, 0.38] | +0.08 [−0.20, +0.21] | – |
+| Global-MMLU − median | +0.08 [0.01, 0.14] | +0.09 [0.05, 0.17] | +0.01 [−0.05, +0.12] | −0.09 |
+| MMMLU − median | +0.09 [0.03, 0.16] | +0.09 [0.08, 0.18] | 0.00 [−0.06, +0.13] | – |
+\end{verbatim}
 
-\textbf{Model size.} Scale changes which benchmarks are measurable, not whether small-model decisions transfer. The share of accuracy tasks above the chance threshold rises from 64\% at 1.7B to 83\% at 3B, mostly in letter-format benchmarks (App.~E.6). Scale agreement, target agreement and within-model training agreement do not rise with the 3B reference, and on identical decisions the 3B reference changes scale agreement by $-$0.04 to +0.01. This is consistent with the effects of our design choices staying close to seed noise at both sizes. Public models agree only modestly up to 70B, although the differences between labs are much larger than our design choices, and their agreement falls as the size gap grows. Some benchmarks stay reliable at every scale we test, above all HellaSwag, and the project page linked in the paper (footnote 2, ``Find reliable benchmarks'') turns such results into a per-benchmark guide for practitioners.
+\textbf{Model size.} The paper's two-stage finding holds one rung above our reference and in public models up to 70B. First, scale makes benchmarks measurable: the share of accuracy tasks above chance rises from 66\% at 1.7B to 83\% at 3B (App.~E.6) and reaches 88--99\% for public models of 7B or more. Second, measurability does not make decisions more reliable. For a like-for-like test, we compare the two references at the same proxy-to-reference size ratio (for example, 1B against 1.7B and 1.7B against 3B), on identical configurations, tasks and decisions. Moving to 3B does not raise scale or target agreement, with accuracy or with bBPB, and the intervals exclude any gain larger than 0.02. Within-model training agreement does not rise either. Keeping the same 90M--1B proxies for both references gives the same result, so neither the larger reference nor the wider size gap hides a gain. This is consistent with the effects of our design choices staying close to seed noise at both sizes. Public models show the same pattern on decisions that differ far more than ours. At a fixed size ratio, their agreement does not change with model size from 1B to 70B, while it falls as the size gap grows. The limits we report are therefore unlikely to be an artefact of small scale.
+
+\textbf{Reliable benchmarks.} The paper's practical recommendations also hold at scale. We select the benchmarks that are reliable against 1.7B using only the configurations \emph{not} trained to 3B, and score them out of sample on the 3B configurations at the same size ratio. Their advantage over the other benchmarks does not shrink with the larger reference: it stays at about 0.12 with accuracy and grows with bBPB. Individual benchmarks follow the same pattern. Translated MMLU stays above the median benchmark against both references. HellaSwag stays above it against 3B and among public models, although its lead narrows, and bBPB lifts HellaSwag and XStoryCloze furthest above it at 3B. Among public models, whose differences between labs are large, the selected benchmarks agree about as well as the others: the choice of benchmark matters most for the small, controlled differences that ablations decide. bBPB keeps its advantage over accuracy, and per-language BPB, which needs no benchmark, lets the 1.7B model order the 3B decisions with DA 0.94. The project website linked in the paper (footnote 2, scaling-reliability.netlify.app, page ``Find reliable benchmarks'') turns these results into a per-benchmark guide, and deciding on mean accuracy over the suite keeps small proxy models worth using for final models up to about 12--16B parameters (W1). The benchmarks we recommend are therefore the ones that remain reliable as the reference grows.
 
 % [OPTIONAL, pending compute decision: For the camera-ready we will re-run the public-model analysis on our full benchmark suite (with bBPB and late checkpoints of the 32--70B models, under 1,000 node-hours).]
 
 \textbf{Training configurations.} The low single-task agreement holds for each of the six design axes taken separately, so it is not specific to one kind of decision. The one choice the main ladder fixes is the English share, at 50\% (100\% for monolingual models). In the separate ladder, small models rank the English share clearly above seed noise. This is consistent with the English share changing model quality more than our other design choices: at a fixed token budget and model size, giving more of the budget to other languages lowers performance per language, the curse of multilinguality (Conneau et al., 2020, Chang et al., 2024). This is why we fixed the English share in the main ladder. % TODO: Add link to paper
 % At the other end, English-only and multilingual models share one decision, deep against shallow. On English tasks, DA for this decision is not detectably different between them (+0.022 [$-$0.103, +0.130] accuracy, +0.041 [$-$0.018, +0.108] bBPB).
 
-What does reduce the limits is deciding on the suite mean and using bBPB, the bits per byte of the gold answer (W1).
+\textbf{Changes.} We will add an appendix on generalization in terms of scale and training configurations, to present the results of our new analyses on the 3B configurations (with the full comparison of every agreement setting on identical decisions and the out-of-sample benchmark selection), public models and the English share. The Limitations section will mention that above 3B our evidence comes exclusively from public models, whose between-lab decisions differ more than our controlled ones, and that the English share is varied only in an independent model ladder.
 
-\textbf{Changes.} We will add an appendix on generalization in terms of scale and training configurations, to present the results of our new analyses on public models and English-share. The Limitations section will mention that above 3B our evidence comes exclusively from public models, whose between-lab decisions differ more than our controlled ones, and that the English share is varied only in an independent model ladder.
+\subsubsubsection{Full comparison table}
+
+Every DA reading recomputed from the final and intermediate scores (2026-11-28). These tables keep the 90M--1B proxies for both references. The short table keeps the proxy-to-reference ratio fixed instead (ledger L24), and both designs give the same reading. A decision is a pair of configurations on one task, and it agrees when proxy and reference order the pair the same way (a tie is a miss). DA is pooled over the 90M--1B proxies (and over the 10, 30, 50, 70 and 90\% checkpoints for target agreement), with 95\% intervals from a task bootstrap (1,000 draws). Accuracy tasks pass the above-chance gate at the proxy and the reference (rule 1). bBPB is never gated. Bold rows are the ones to discuss.
+
+\begin{table*}[th]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llllll}
+\toprule
+Scoring & Pairs & Agreement & 1.7B & 3B & 3B $-$ 1.7B \\
+\midrule
+\textbf{Accuracy} & \textbf{Single-axis} & \textbf{Scale} & \textbf{0.50 [0.48, 0.52]} & \textbf{0.50 [0.48, 0.52]} & \textbf{0.00 [$-$0.02, +0.02]} \\
+\textbf{Accuracy} & \textbf{Single-axis} & \textbf{Target} & \textbf{0.50 [0.48, 0.51]} & \textbf{0.48 [0.47, 0.50]} & \textbf{$-$0.01 [$-$0.02, +0.00]} \\
+Accuracy & Single-axis & Within-model & 0.70 [0.68, 0.73] & 0.66 [0.63, 0.68] & $-$0.04 [$-$0.07, $-$0.01] \\
+\cmidrule{2-6}
+\textbf{Accuracy} & \textbf{All pairs} & \textbf{Scale} & \textbf{0.51 [0.49, 0.52]} & \textbf{0.50 [0.48, 0.51]} & \textbf{$-$0.01 [$-$0.03, +0.01]} \\
+Accuracy & All pairs & Target & 0.50 [0.49, 0.51] & 0.49 [0.48, 0.50] & $-$0.01 [$-$0.03, $-$0.00] \\
+Accuracy & All pairs & Within-model & 0.71 [0.68, 0.73] & 0.66 [0.63, 0.68] & $-$0.05 [$-$0.08, $-$0.02] \\
+\midrule
+\textbf{bBPB} & \textbf{Single-axis} & \textbf{Scale} & \textbf{0.55 [0.53, 0.56]} & \textbf{0.53 [0.52, 0.55]} & \textbf{$-$0.01 [$-$0.03, +0.01]} \\
+bBPB & Single-axis & Target & 0.54 [0.53, 0.55] & 0.53 [0.52, 0.54] & $-$0.01 [$-$0.02, +0.01] \\
+bBPB & Single-axis & Within-model & 0.80 [0.78, 0.82] & 0.74 [0.72, 0.77] & $-$0.06 [$-$0.09, $-$0.03] \\
+\cmidrule{2-6}
+\textbf{bBPB} & \textbf{All pairs} & \textbf{Scale} & \textbf{0.56 [0.55, 0.57]} & \textbf{0.56 [0.54, 0.57]} & \textbf{0.00 [$-$0.02, +0.02]} \\
+bBPB & All pairs & Target & 0.55 [0.54, 0.57] & 0.55 [0.54, 0.56] & 0.00 [$-$0.02, +0.01] \\
+bBPB & All pairs & Within-model & 0.80 [0.78, 0.81] & 0.74 [0.72, 0.76] & $-$0.05 [$-$0.08, $-$0.03] \\
+\midrule
+BPB & Single-axis & Scale & 0.80 [0.74, 0.86] & 0.77 [0.70, 0.83] & $-$0.03 [$-$0.11, +0.03] \\
+BPB & Single-axis & Target & 0.81 [0.74, 0.87] & 0.78 [0.69, 0.83] & $-$0.04 [$-$0.11, +0.02] \\
+BPB & Single-axis & Within-model & 0.99 [0.97, 1.00] & 0.97 [0.93, 1.00] & $-$0.02 [$-$0.06, +0.03] \\
+\cmidrule{2-6}
+BPB & All pairs & Scale & 0.85 [0.79, 0.90] & 0.83 [0.77, 0.88] & $-$0.02 [$-$0.07, +0.01] \\
+BPB & All pairs & Target & 0.86 [0.79, 0.91] & 0.83 [0.76, 0.88] & $-$0.02 [$-$0.08, +0.01] \\
+BPB & All pairs & Within-model & 0.99 [0.97, 1.00] & 0.98 [0.96, 1.00] & $-$0.01 [$-$0.02, +0.02] \\
+\bottomrule
+\end{tabular}
+\caption{Identical decisions against the 1.7B and the 3B reference: the six configurations trained to 3B, the tasks above chance at both 1.7B and 3B (bBPB and BPB: the tasks scored at both), and 3B $-$ 1.7B as a paired difference. Scale: proxy final against reference final. Target: proxy checkpoint against reference final. Within-model: the reference's own checkpoint at 90\% of training against its final. bBPB has five 3B configurations (scheme A at $K = 30$ has no bBPB evaluation). BPB: per-language bits per byte on held-out text, 30--34 languages.}
+\end{table*}
+
+\begin{table*}[th]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llllll}
+\toprule
+ & & & \multicolumn{2}{l}{Six 3B configurations, all tasks} & All configurations \\
+\cmidrule(lr){4-5}\cmidrule(lr){6-6}
+Scoring & Pairs & Agreement & 1.7B & 3B & 1.7B \\
+\midrule
+\textbf{Accuracy} & \textbf{Single-axis} & \textbf{Scale} & \textbf{0.50 [0.48, 0.52]} & \textbf{0.50 [0.48, 0.51]} & \textbf{0.51 [0.50, 0.52]} \\
+\textbf{Accuracy} & \textbf{Single-axis} & \textbf{Target} & \textbf{0.49 [0.48, 0.51]} & \textbf{0.48 [0.47, 0.49]} & \textbf{0.50 [0.49, 0.51]} \\
+Accuracy & Single-axis & Within-model & 0.70 [0.68, 0.72] & 0.67 [0.65, 0.69] & 0.70 [0.69, 0.72] \\
+\cmidrule{2-6}
+\textbf{Accuracy} & \textbf{All pairs} & \textbf{Scale} & \textbf{0.51 [0.49, 0.52]} & \textbf{0.50 [0.48, 0.51]} & \textbf{0.54 [0.53, 0.55]} \\
+Accuracy & All pairs & Target & 0.50 [0.49, 0.51] & 0.49 [0.47, 0.50] & 0.52 [0.51, 0.54] \\
+Accuracy & All pairs & Within-model & 0.71 [0.68, 0.73] & 0.68 [0.66, 0.70] & 0.72 [0.71, 0.73] \\
+\midrule
+\textbf{bBPB} & \textbf{Single-axis} & \textbf{Scale} & \textbf{0.53 [0.52, 0.54]} & \textbf{0.53 [0.52, 0.55]} & \textbf{0.57 [0.56, 0.57]} \\
+bBPB & Single-axis & Target & 0.54 [0.53, 0.55] & 0.53 [0.52, 0.54] & 0.56 [0.56, 0.57] \\
+bBPB & Single-axis & Within-model & 0.78 [0.76, 0.79] & 0.74 [0.72, 0.77] & 0.81 [0.80, 0.81] \\
+\cmidrule{2-6}
+\textbf{bBPB} & \textbf{All pairs} & \textbf{Scale} & \textbf{0.55 [0.54, 0.56]} & \textbf{0.56 [0.54, 0.57]} & \textbf{0.60 [0.59, 0.60]} \\
+bBPB & All pairs & Target & 0.55 [0.54, 0.56] & 0.55 [0.54, 0.56] & 0.58 [0.58, 0.59] \\
+bBPB & All pairs & Within-model & 0.78 [0.77, 0.79] & 0.74 [0.72, 0.76] & 0.82 [0.81, 0.82] \\
+\midrule
+BPB & Single-axis & Scale & 0.80 [0.74, 0.86] & 0.77 [0.70, 0.83] & 0.82 [0.80, 0.84] \\
+BPB & Single-axis & Target & 0.81 [0.75, 0.87] & 0.78 [0.70, 0.83] & 0.79 [0.77, 0.81] \\
+BPB & Single-axis & Within-model & 0.99 [0.97, 1.00] & 0.97 [0.93, 1.00] & 0.98 [0.97, 0.98] \\
+\cmidrule{2-6}
+BPB & All pairs & Scale & 0.85 [0.80, 0.90] & 0.83 [0.77, 0.88] & 0.88 [0.86, 0.89] \\
+BPB & All pairs & Target & 0.86 [0.80, 0.90] & 0.83 [0.76, 0.88] & 0.82 [0.79, 0.84] \\
+BPB & All pairs & Within-model & 0.99 [0.97, 1.00] & 0.98 [0.95, 1.00] & 0.92 [0.91, 0.93] \\
+\bottomrule
+\end{tabular}
+\caption{The same readings on other populations. All tasks: the tasks above chance at each reference, so the two columns do not compare identical decisions. All configurations: the 218-model ladder against 1.7B (no 3B column), the tasks above chance at 1.7B (BPB: 50 languages). With the shared tasks instead, the all-configuration values change by at most 0.001.}
+\end{table*}
+
+\begin{table*}[th]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lllll}
+\toprule
+ & & \multicolumn{3}{l}{Six 3B configurations, shared tasks} \\
+\cmidrule(lr){3-5}
+Benchmark & Scoring & 1.7B & 3B & 3B $-$ 1.7B \\
+\midrule
+\multicolumn{5}{l}{\textit{Single-axis pairs}} \\
+\textbf{HellaSwag} & \textbf{Accuracy} & \textbf{+0.25 [+0.19, +0.32]} & \textbf{+0.14 [+0.05, +0.23]} & \textbf{$-$0.11 [$-$0.22, $-$0.01]} \\
+\textbf{HellaSwag} & \textbf{bBPB} & \textbf{+0.05 [$-$0.05, +0.21]} & \textbf{+0.20 [+0.05, +0.40]} & \textbf{+0.15 [+0.01, +0.29]} \\
+XStoryCloze & Accuracy & +0.06 [$-$0.04, +0.18] & $-$0.01 [$-$0.08, +0.07] & $-$0.07 [$-$0.24, +0.08] \\
+\textbf{XStoryCloze} & \textbf{bBPB} & \textbf{+0.17 [$-$0.06, +0.44]} & \textbf{+0.23 [+0.06, +0.39]} & \textbf{+0.07 [$-$0.18, +0.21]} \\
+\textbf{Global-MMLU} & \textbf{Accuracy} & \textbf{+0.08 [+0.02, +0.14]} & \textbf{+0.14 [+0.07, +0.20]} & \textbf{+0.06 [$-$0.04, +0.16]} \\
+Global-MMLU & bBPB & +0.05 [$-$0.00, +0.10] & +0.01 [$-$0.04, +0.08] & $-$0.04 [$-$0.12, +0.05] \\
+\textbf{MMMLU} & \textbf{Accuracy} & \textbf{+0.09 [+0.03, +0.17]} & \textbf{+0.09 [+0.05, +0.15]} & \textbf{0.00 [$-$0.08, +0.08]} \\
+M-MMLU & Accuracy & +0.07 [$-$0.00, +0.13] & +0.07 [+0.02, +0.14] & +0.01 [$-$0.05, +0.09] \\
+Belebele & Accuracy & $-$0.01 [$-$0.04, +0.04] & $-$0.03 [$-$0.06, +0.00] & $-$0.03 [$-$0.08, +0.03] \\
+Belebele & bBPB & $-$0.01 [$-$0.07, +0.04] & +0.03 [$-$0.01, +0.09] & +0.04 [$-$0.02, +0.13] \\
+INCLUDE & bBPB & +0.04 [$-$0.02, +0.09] & +0.03 [$-$0.01, +0.09] & 0.00 [$-$0.06, +0.08] \\
+XNLI & bBPB & 0.00 [$-$0.08, +0.08] & +0.11 [+0.03, +0.20] & +0.11 [+0.00, +0.22] \\
+\cmidrule{1-5}
+\textbf{Selected elsewhere} & \textbf{Accuracy} & \textbf{+0.12 [+0.08, +0.16]} & \textbf{+0.12 [+0.08, +0.16]} & \textbf{--} \\
+\textbf{Selected elsewhere} & \textbf{bBPB} & \textbf{+0.05 [+0.01, +0.09]} & \textbf{+0.08 [+0.03, +0.13]} & \textbf{--} \\
+Spearman $\rho$ & Accuracy & -- & 0.74 [0.40, 0.80] & -- \\
+Spearman $\rho$ & bBPB & -- & 0.43 [$-$0.10, 0.61] & -- \\
+\midrule
+\multicolumn{5}{l}{\textit{All pairs}} \\
+HellaSwag & Accuracy & +0.21 [+0.15, +0.27] & +0.08 [$-$0.01, +0.21] & $-$0.13 [$-$0.24, +0.01] \\
+HellaSwag & bBPB & +0.05 [$-$0.03, +0.24] & +0.15 [+0.02, +0.31] & +0.10 [$-$0.10, +0.24] \\
+XStoryCloze & Accuracy & +0.10 [+0.05, +0.17] & +0.01 [$-$0.07, +0.07] & $-$0.10 [$-$0.23, +0.00] \\
+XStoryCloze & bBPB & +0.16 [$-$0.07, +0.38] & +0.25 [+0.11, +0.37] & +0.09 [$-$0.11, +0.21] \\
+Global-MMLU & Accuracy & +0.08 [+0.03, +0.14] & +0.08 [+0.03, +0.15] & $-$0.01 [$-$0.08, +0.09] \\
+Global-MMLU & bBPB & +0.06 [+0.00, +0.11] & 0.00 [$-$0.07, +0.06] & $-$0.05 [$-$0.14, +0.01] \\
+MMMLU & Accuracy & +0.11 [+0.05, +0.18] & +0.11 [+0.09, +0.16] & 0.00 [$-$0.06, +0.08] \\
+M-MMLU & Accuracy & +0.05 [$-$0.01, +0.11] & +0.07 [+0.03, +0.15] & +0.03 [$-$0.03, +0.10] \\
+Belebele & Accuracy & $-$0.02 [$-$0.06, +0.02] & $-$0.02 [$-$0.05, +0.01] & $-$0.01 [$-$0.05, +0.05] \\
+Belebele & bBPB & +0.02 [$-$0.03, +0.07] & +0.05 [+0.00, +0.10] & +0.04 [$-$0.03, +0.09] \\
+INCLUDE & bBPB & +0.08 [+0.02, +0.13] & +0.07 [+0.01, +0.12] & 0.00 [$-$0.09, +0.07] \\
+XNLI & bBPB & $-$0.03 [$-$0.12, +0.07] & +0.19 [+0.12, +0.25] & +0.22 [+0.08, +0.35] \\
+\cmidrule{1-5}
+Selected elsewhere & Accuracy & +0.09 [+0.05, +0.13] & +0.09 [+0.05, +0.12] & -- \\
+Selected elsewhere & bBPB & +0.09 [+0.04, +0.14] & +0.11 [+0.06, +0.16] & -- \\
+Spearman $\rho$ & Accuracy & -- & 0.78 [0.48, 0.84] & -- \\
+Spearman $\rho$ & bBPB & -- & 0.49 [0.09, 0.72] & -- \\
+\bottomrule
+\end{tabular}
+\caption{Do the reliable benchmarks stay reliable at 3B? Scale agreement (DA-size) of one benchmark's tasks minus the median DA over all benchmarks with at least five tasks, identical decisions, pooled over the 90M--1B proxies, stratified task bootstrap. Selected elsewhere: the benchmarks whose DA against 1.7B is above the median (95\% interval above 0) on the configurations NOT trained to 3B (accuracy: ARC, Global-MMLU, HellaSwag, LAMBADA, M-MMLU, MMMLU, XStoryCloze; bBPB: Global PIQA, HellaSwag, INCLUDE, M-MMLU, MMMLU, XCOPA, XStoryCloze), then scored out of sample on the six 3B configurations: their DA minus the DA of all other tasks. Spearman $\rho$: rank correlation of benchmark DA against 1.7B and against 3B (the same proxy scores enter both, so $\rho$ is an upper bound). Public models are in the next table.}
+\end{table*}
+
+\begin{table*}[th]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llll}
+\toprule
+Benchmark & Scoring & All configurations, 1.7B & Public, 27--70B \\
+\midrule
+\multicolumn{4}{l}{\textit{Single-axis pairs}} \\
+\textbf{HellaSwag} & \textbf{Accuracy} & \textbf{+0.21 [+0.17, +0.25]} & \textbf{+0.05} \\
+\textbf{HellaSwag} & \textbf{bBPB} & \textbf{+0.17 [+0.14, +0.21]} & \textbf{--} \\
+XStoryCloze & Accuracy & +0.10 [+0.05, +0.13] & +0.07 \\
+\textbf{XStoryCloze} & \textbf{bBPB} & \textbf{+0.16 [+0.07, +0.24]} & \textbf{--} \\
+\textbf{Global-MMLU} & \textbf{Accuracy} & \textbf{+0.05 [+0.02, +0.09]} & \textbf{$-$0.09} \\
+Global-MMLU & bBPB & $-$0.02 [$-$0.03, +0.00] & -- \\
+\textbf{MMMLU} & \textbf{Accuracy} & \textbf{+0.04 [+0.00, +0.09]} & \textbf{--} \\
+M-MMLU & Accuracy & +0.04 [+0.01, +0.07] & -- \\
+Belebele & Accuracy & $-$0.03 [$-$0.05, $-$0.01] & 0.00 \\
+Belebele & bBPB & 0.00 [$-$0.01, +0.02] & -- \\
+INCLUDE & bBPB & +0.02 [+0.00, +0.05] & -- \\
+XNLI & bBPB & +0.02 [+0.00, +0.05] & -- \\
+\midrule
+\multicolumn{4}{l}{\textit{All pairs}} \\
+HellaSwag & Accuracy & +0.20 [+0.16, +0.26] & -- \\
+HellaSwag & bBPB & +0.19 [+0.17, +0.22] & -- \\
+XStoryCloze & Accuracy & +0.10 [+0.06, +0.16] & -- \\
+XStoryCloze & bBPB & +0.18 [+0.10, +0.26] & -- \\
+Global-MMLU & Accuracy & +0.05 [+0.02, +0.10] & -- \\
+Global-MMLU & bBPB & +0.01 [$-$0.00, +0.04] & -- \\
+MMMLU & Accuracy & +0.05 [+0.01, +0.10] & -- \\
+M-MMLU & Accuracy & +0.03 [+0.01, +0.08] & -- \\
+Belebele & Accuracy & $-$0.05 [$-$0.07, $-$0.01] & -- \\
+Belebele & bBPB & 0.00 [$-$0.02, +0.03] & -- \\
+INCLUDE & bBPB & +0.03 [+0.01, +0.07] & -- \\
+XNLI & bBPB & +0.02 [$-$0.00, +0.06] & -- \\
+\bottomrule
+\end{tabular}
+\caption{Benchmark minus median benchmark on the 218-model ladder against 1.7B (tasks above chance at 1.7B), and on public models (4--8B against 27--70B, accuracy, median of the benchmarks with at least five tasks).}
+\end{table*}
 
 \subsection{W3. The 3B configurations}
 
@@ -235,13 +415,13 @@ These flip rates are shares of all items. A flip can only show on an item the pr
 
 \subsubsubsection{Shorter}
 
-Uas1 suggests a more robust verification that the LLM reformulation of Belebele and INCLUDE items into cloze statements preserves their meaning in every language. We thank the reviewer for this suggestion and ran two new checks over all languages. The paper already shows, in App.~D.2, that the LLM reformulation adds no length cue (the correct option is the longest in 22.2\% of the original items and 21.9\% of the reformulated ones). 
+Uas1 suggests a more robust verification that the LLM reformulation of Belebele and INCLUDE items into cloze statements preserves their meaning in every language. The paper already shows, in App.~D.2, that the LLM reformulation adds no length cue (the correct option is the longest in 22.2\% of the original items and 21.9\% of the reformulated ones). We thank the reviewer for this robustness suggestion and ran two new checks over all languages. 
 
-\textbf{LLM judge.} A model of a different family than the one that reformulated the items (Claude Sonnet, LLM reformulation by Gemini) compared 30 random LLM-reformulated items per language with their original items, for all 59 Belebele and 43 INCLUDE languages. It does not see the correct answer. It answers the reformulated item, checks for missing information, options that refer to other options, broken items, changed content and added cues, and scores each pair: 0 (meaning or answer changed), 1 (minor change, same answer) or 2 (same meaning). On control items with known defects (e.g., passage removed, correct option replaced, question cut), it scores 0 or 1 on 300/306, and on unchanged items 2 on 102/102. It finds a meaning change in 1.3\% [0.9, 1.8] of the reformulated items (Belebele 0.9\%, INCLUDE 1.9\%). A further 1.7\%, all in INCLUDE, are items whose original options refer to other options (``all of the above''), which no reformulation without answer letters can keep. Removing the flagged items changes DA on these benchmarks by $-$0.004 to +0.001.
+\textbf{Meaning preserving verification.} We compare with Claude Sonnet, a model of a different family than the one that reformulated the items (Gemini), 30 random LLM-reformulated items per language with their original items, for all 59 Belebele and 43 INCLUDE languages. The LLM judge does not see the correct answer. It answers the reformulated question, checks for missing information, options that refer to other options, changed content and added cues. Then, it scores each original-reformulated pair: 0 (meaning or answer changed), 1 (minor change, same answer) or 2 (same meaning). On control items with known defects (e.g., passage removed, correct option replaced, question cut), it scores 0 or 1 on 300/306, and on unchanged items 2 on 102/102. It finds a meaning change in 1.3\% [0.9, 1.8] of the reformulated items (Belebele 0.9\%, INCLUDE 1.9\%). It also finds that 1.7\%, all in INCLUDE, are items whose original options refer to other options (``all of the above''), which no reformulation without answer letters can keep. Removing the flagged items changes DA on these benchmarks by $-$0.004 to +0.001.
 
-\textbf{Difficulty check.} The LLM reformulation makes items easier overall, which is why more tasks clear chance. A reformulation that keeps the meaning of an item should still keep its difficulty relative to the other items. We compare each LLM-reformulated item with its programmatic cloze reformatting, which keeps the question and options verbatim and only drops the answer letters, with item difficulty from all our models (90M--1.7B). The ranking of items by difficulty agrees at a median 0.767 [0.748, 0.786] over the 57 Belebele languages above chance and 0.845 [0.818, 0.872] over 21 INCLUDE languages.
+\textbf{Difficulty ranking verification.} The LLM reformulation makes items easier overall, which is why more tasks clear chance. A reformulation that keeps the meaning of an item should still keep its difficulty relative to the other items. We compare each LLM-reformulated item with its programmatic cloze reformatting, which keeps the question and options verbatim and only drops the answer letters. For all the 90M--1.7B models, the ranking of items by difficulty agrees at a median 0.767 [0.748, 0.786] over the 57 Belebele languages above chance and 0.845 [0.818, 0.872] over 21 INCLUDE languages.
 
-Neither check can prove that meaning is preserved, but both find defective reformulations rare, and removing them does not change our decisions. We will add an appendix with the judge's prompt, its annotations and the per-language tables.
+Neither check can prove that meaning is preserved, but both find defective reformulations rare, and removing them does not change DA. We will add an appendix with the judge's prompt, its annotations and the per-language tables.
 
 
 \subsection{Ethics}
