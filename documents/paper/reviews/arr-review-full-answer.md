@@ -225,9 +225,63 @@ This paper studies whether small proxy models can reliably inform pretraining de
 
 <!-- I would suggest checking how much of the low agreement is actually due to noise in the reference model. Most configurations, including the 1.7B reference, use only one seed. Interestingly, the paper itself shows that when the reference separates two choices by more than two seed standard deviations, agreement improves quite substantially. -->
 
+R2 suggests checking how much of the low agreement comes from noise in the 1.7B reference, which uses a single seed, and notes that the paper already shows higher agreement when the reference separates two configurations by more than two seed standard deviations. Our Limitations section names this risk (most configurations use a single seed), and our new analyses measure it: on accuracy, reference noise explains most of the low agreement, and our proxies agree with the reference about as well as its seed noise allows.
+
+With one seed, the 1.7B reference ranking differs from the true 1.7B ranking (the ranking averaged over seeds), so even a proxy that knew the true ranking would disagree with the reference on some decisions. Such a proxy would agree with the single-seed reference on only about 0.54 of accuracy decisions on single-axis pairs (the 77 pairs of configurations that differ in one design choice) and 0.57 on all pairs (table below). Our proxies reach this ceiling, within intervals that include 0, and under each of the four ways we estimated seed noise, reference noise alone accounts for at least 71% of the gap between our proxies' accuracy DA and perfect agreement.
+
+R2's observation also holds when we measure it directly: DA rises steadily with the gap between the two configurations at 1.7B. Most accuracy decisions compare configurations that differ by less than one seed standard deviation of the difference between two runs, and on those, accuracy DA is at chance. As the reference separates a pair more clearly, DA rises steadily, with accuracy and with bBPB, and on the pairs separated by more than three such standard deviations it reaches up to 0.84. When a design choice clearly matters at 1.7B, small proxies therefore mostly rank it correctly.
+
+We pretrain another model ladder to extend our analysis on seeds and find that averaging seeds raises agreement. Our separate 36-model ladder varies the English share (30%, 60% and 90%) with three seeds per configuration and uses 175M–600M models as proxies against a 1B reference. In this ladder, averaging three seeds for both the proxy and the reference raises DA at 175M and 600M (not detectably at 350M). In the main 218-model ladder, using the mean of the four 1B configurations with three seeds as the reference raises the accuracy DA of the 90M–600M proxies by about as much as seed noise predicts, although four configurations are too few to detect a gain of this size. Averaging seeds is therefore a practical way to make small-scale decisions more reliable.
+
+Ranges over proxy sizes, 95% intervals in brackets. A seed SD is the standard deviation of the difference between two runs that differ only in seed.
+
+| Accuracy DA | Single-axis pairs | All pairs |
+|---|---|---|
+| **218-model ladder, one 1.7B seed, 90M–1B proxies** | | |
+| Ceiling (proxy knowing the true ranking) | 0.540–0.546 [0.527, 0.576] | 0.568–0.573 [0.553, 0.606] |
+| Our proxies (ties counted half) | 0.535–0.554 [0.505, 0.595] | 0.560–0.593 |
+| Pairs within 1 seed SD (62–67%) | 0.48–0.51 | 0.48–0.51 |
+| Pairs beyond 2 seed SDs | 0.63–0.69 | 0.65–0.75 |
+| Pairs beyond 2 seed SDs, bBPB | 0.65–0.72 | 0.75–0.79 |
+| Pairs beyond 3 seed SDs | 0.71–0.77 | 0.74–0.84 |
+| **218-model ladder, three 1B seeds, 4 configurations, 90M–600M proxies** | | |
+| Change against one seed | +0.004 to +0.046 | +0.017 to +0.056 |
+| Expected from seed noise | +0.016 to +0.024 | +0.016 to +0.024 |
+| **36-model ladder, three seeds, 175M–600M proxies, 1B reference (single-axis)** | | |
+| One seed at both ends | 0.66–0.72 | – |
+| Three seeds at both ends | 0.73–0.82 | – |
+| Change at 175M | +0.07 [0.03, 0.12] | – |
+| Change at 350M | +0.02 [−0.07, 0.10] | – |
+| Change at 600M | +0.11 [0.04, 0.19] | – |
+
+**Changes.** New appendices on reference noise (ceiling, three-seed tests, DA against the reference gap) and on the cost of wrong decisions. In §5, the sentences from “Seed-to-seed noise” to “0.69 to 0.73” will state the accuracy ceiling (about 0.54–0.57, 0.52–0.69 over the seed-noise estimates), that reference noise accounts for at least 71% of the gap to 1, and the DA on pairs the reference separates by more than two seed standard deviations.
+
 ## W2. English-only control on the same ladder
 
 <!-- The paper argues that surrogates previously studied in monolingual settings do not transfer well to the multilingual setting, but I did not see a clean English-only analysis on this same model ladder. Without that comparison, it is difficult to separate effects of multilinguality from other aspects of the setup, such as single seeds, limited variant pairs, or the relatively small reference model. An English-only control using the same setup would make this claim much more convincing. -->
+
+R2 asks for an English-only control on the same ladder, to separate the effect of multilinguality on the surrogates from other aspects of our setup (single seeds, few configuration pairs, a small reference). We ran this control as a new experiment, and it sharpens our claim: the weakness of the surrogates is not detectably specific to non-English tasks. The paper already reports two English results on this ladder: on the monolingual English models, 17 of the 39 English accuracy tasks scale predictably with both model size and training (§4.3, App. D.4), and on HellaSwag, English predicts the 1.7B ranking of the other languages at only 0.45, against 0.78 among the four European languages of the 8-language mixture (App. E.5). Below, ρ is the Spearman correlation between the relative-std SNR and DA, over tasks (accuracy and bBPB pooled, except on DataDecide and the nine OLMES tasks, which use accuracy).
+
+The control compares English and non-English tasks in three ways. First, on the same benchmarks, the surrogate is as predictive in English as in other languages. Over all 39 families the English ρ is lower, but this difference is not detectable when benchmark families are resampled, and the lower English value comes with benchmarks that exist only in English, such as BBH and ACP-Bench. Second, on the one decision both kinds of models share (deep against shallow), English-only models do not rank English tasks detectably better than multilingual models, with accuracy or with bBPB. Finally, the surrogate stays predictive within the English-only models, whose decisions change the English data, while for the multilingual models at 15 and 30 languages, whose decisions do not, it has no relation with DA on the same English tasks.
+
+ρ is the Spearman correlation between SNR (relative std) and DA over tasks, and DA is measured on English tasks. The multilingual models of the last row are the 15- and 30-language configurations, whose decisions do not change the English data. 95% intervals in brackets.
+
+| | English | Non-English | Difference |
+|---|---|---|---|
+| ρ, 14 families with both | 0.62 [0.38, 0.79] | 0.62 [0.54, 0.69] | −0.01 [−0.20, +0.16] |
+| ρ, all 39 families | 0.42 | 0.58 | −0.16 [−0.30, +0.02] |
+| | **English-only models** | **Multilingual models** | **Difference** |
+| Accuracy DA, deep vs shallow | 0.49 | 0.47 | +0.02 [−0.10, +0.13] |
+| bBPB DA, deep vs shallow | 0.54 | 0.49 | +0.04 [−0.02, +0.11] |
+| ρ, 70 English task clusters | 0.32 [0.21, 0.42] | −0.03 to +0.03 | – |
+
+<!-- Do we need the paragraph below? Does it add strength to our answer? Half of it. The DataDecide part (few configurations weaken rho even in English, and its range contains our 0.46) answers R2's "limited variant pairs" and "small reference" directly: keep it. The seed sentence is fine (one line, points to W1). The 3B and public-model sentences repeat R1/general, use the old per-proxy 3B numbers (-0.036 to +0.021, superseded by the matched-ratio result) and the public kappa is about decisions, not surrogates: they dilute the answer. Proposed replacement for everything after "...a range that contains our 0.46.": -->
+<!-- "English and non-English tasks share the single-seed reference, whose noise explains most of the low accuracy agreement (W1), and a small reference does not remove the relation either, since DataDecide's 1B reference is smaller than ours. A larger reference does not change agreement on our ladder (general response)." -->
+Among the other aspects R2 lists, the number of configurations matters most. With few configurations, the relation weakens even in English: on the nine OLMES tasks the English-only models give ρ = 0.46 [−0.13, 0.80], and to test whether six pairs can explain such a value, we used DataDecide (English, 25 recipes, 1B reference). Our own analysis, to be added to the paper, reproduces its strong SNR–DA relation (ρ = 0.89 [0.44, 0.96]), but with only 4 of its recipes, which give six pairs, the median ρ falls from 0.86 (all 25 recipes, on the checkpoints the subsets use) to 0.56, and 95% of the subsets lie between 0.21 and 0.79, a range that contains our 0.46. English and non-English tasks share the single-seed reference, whose noise explains most of the low accuracy agreement (W1). A small reference alone does not remove the relation either, since DataDecide's 1B reference is smaller than ours. Moving to a larger reference does not change agreement: replacing our 1.7B reference by 3B changes accuracy DA by −0.036 to +0.021 on identical decisions, every interval including 0, and public models agree only modestly up to 70B, although their between-lab decisions differ more than ours. The 4–8B public models of four families order pairs of families like the 27–70B models of the same families with accuracy DA 0.712, only +0.089 [0.035, 0.148] above what independent rankings would give (κ ≈ 0.24).
+
+<!-- [OPTIONAL, pending compute decision: For the camera-ready we will re-run the public-model analysis on our full benchmark suite (with bBPB and late checkpoints of the 32–70B models, under 1,000 node-hours).] -->
+
+**Changes.** We will add an appendix on the English control and one on scale. The introduction's “statistics computed from the proxy runs alone, used to predict ranking agreement in monolingual settings, do not transfer to our multilingual ladder” becomes “Statistics computed from the proxy runs alone predict ranking agreement moderately (ρ = 0.53–0.62 for the two strongest), with no detectable difference in the SNR correlation between English and non-English tasks of the same benchmarks. They weaken when a decision compares few configurations and, on English tasks, when it does not change English data.” “Cannot be transferred directly” becomes “need not transfer”.
 
 ## Limitations: LLM reformulation -> Same as R1 C1
 
@@ -301,6 +355,29 @@ Same as R1 W1
 <!-- Q3. How sensitive are the findings to multilingual benchmark coverage, particularly for low-resource languages? -->
 
 R3 asks how sensitive our findings are to benchmark coverage, in particular for low-resource languages. For accuracy, we find no effect of language resources that holds beyond our benchmark families, so our findings are not driven by the best-covered languages. The project website linked in the paper (footnote 2, scaling-reliability.netlify.app, page “Benchmarks”) lists every multilingual benchmark implemented in lm-evaluation-harness or lighteval with the languages it covers, and Appendix C.2 lists the benchmarks we evaluate. As our Limitations section states, few benchmarks exist for many low- and mid-resource languages, which limits the statistical strength of our tests for the lowest-resource languages. To answer R3's question, we ran a new analysis that groups languages into tiers by the smallest language count (8, 15, 30 or 50) at which our main data build includes them, so the 50-language tier holds the lowest-resource languages. Here, DA is the mean over tasks.
+
+Coverage drops sharply with resources, but agreement does not (table below). The lowest-tier languages have about a quarter of the accuracy tasks of the highest tier, and about a third as many above chance. Agreement, however, does not detectably drop with coverage: at 1B, on single-axis pairs (pairs of configurations that differ in one design choice), accuracy DA is level across the four tiers, and the gap between the highest and the lowest tier includes 0. Most lowest-tier languages are trained only by the four 50-language configurations, so most of their tasks have four single-axis pairs: two change the depth (deep against shallow, at temperature 1 and at temperature 3) and two change the sampling temperature (1 against 3, for the deep and for the shallow model). With four pairs per lowest-tier task, a gap smaller than about 0.3 could go undetected. With bBPB, the bits per byte of the gold answer, DA rises towards the lowest tier, but not detectably. This is consistent with our design: sampling at temperature 3 gives these languages more training data, and on their tasks the pairs that change the temperature differ in bBPB by a median 2.8 seed standard deviations at 1.7B, against 0.9–1.4 in the other tiers. On the two depth pairs alone, lowest-tier bBPB agrees with the reference as often as in the other tiers.
+
+A task is read on the single-axis pairs whose two configurations train its language, so the number of pairs varies between tasks. DA at 1B, 95% intervals resampling configuration families and languages. The last two rows group the languages by our diversity-first data build (scheme B) instead.
+
+| Tier (language count) | 8 (highest) | 15 | 30 | 50 (lowest) |
+|---|---|---|---|---|
+| Languages | 8 | 7 | 15 | 20 |
+| Accuracy tasks | 40.8 | 22.7 | 15.7 | 10.9 |
+| Benchmarks | 17.6 | 11.4 | 8.6 | 6.7 |
+| Tasks above chance, 90M–1.7B | 15.6–22.6 | 8.6–14.3 | 6.7–11.4 | 4.6–7.2 |
+| Pairs per task, median (range) | 51 (39–77) | 26 (26–36) | 14 (11–22) | 4 (4–8) |
+| Accuracy DA | 0.52 [0.47, 0.59] | 0.52 [0.44, 0.61] | 0.51 [0.42, 0.61] | 0.55 [0.31, 0.71] |
+| bBPB DA | 0.55 [0.51, 0.61] | 0.57 [0.49, 0.66] | 0.58 [0.49, 0.69] | 0.69 [0.42, 0.86] |
+| Per-language BPB DA | 0.83 [0.67, 0.96] | 0.85 [0.66, 1.00] | 0.85 [0.66, 1.00] | 0.91 [0.36, 1.00] |
+| Accuracy DA, scheme-B tiers | 0.53 [0.48, 0.60] | 0.52 [0.38, 0.63] | 0.52 [0.46, 0.59] | 0.53 [0.39, 0.65] |
+| bBPB DA, scheme-B tiers | 0.55 [0.51, 0.62] | 0.60 [0.45, 0.77] | 0.57 [0.49, 0.64] | 0.67 [0.51, 0.84] |
+
+The same holds across languages and benchmarks. Across 49 languages, accuracy DA does not detectably follow the number of benchmarks (Spearman 0.14 [−0.17, +0.44]), and English, the best-covered language, has lower DA than the non-English tasks of the same 14 benchmark families (−0.047 [−0.101, −0.014]). The result does not depend on how we form the tiers: grouping the languages by our diversity-first data build instead moves 23 of the 50 languages to another tier, and accuracy DA stays level (highest minus lowest +0.01 [−0.13, +0.15]). No single language or benchmark drives the overall result: leaving out English or any one benchmark family changes the overall DA by at most 0.018 [0.004, 0.036] (accuracy) and 0.019 [0.008, 0.032] (bBPB). Comparing tiers within the same benchmark, which removes differences in benchmark mix, gives the only hint of a tier effect. At 90M, highest-tier tasks agree with the reference more than lowest-tier tasks of the same benchmark (+0.175 on accuracy, single-axis pairs, 10 benchmark families). This gap is detectable when we resample tasks within our benchmark families, but not when we also resample the families and languages ([−0.175, +0.386]), and at 1B it is −0.06 (single-axis pairs) and −0.03 (all pairs).
+
+For languages with few tasks above chance, a measure that needs no benchmark remains reliable: per-language BPB covers all 50 languages and agrees with the reference far better than benchmark scores in every tier, the lowest included. We will recommend it for these languages.
+
+**Changes.** We will add an appendix on coverage with these analyses, and state in Limitations the smallest tier gap we could detect.
 
 ## Reproducibility, datasets and software
 
