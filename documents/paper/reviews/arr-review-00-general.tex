@@ -1,5 +1,7 @@
 \section{General response}
 
+\textit{Characters: 3,770 / 5,000 (the sections we send, as pasted into OpenReview, 2026-11-28).}
+
 \subsection{General response}
 
 Ri = Reviewers (R1 is Uas1, R2 is LHi5, R3 is z9kP), Si = Strength, Wi = Weakness, Ci = Comment
@@ -23,3 +25,21 @@ Below, a configuration is one training setup of our ladder, and decision accurac
 R1 and R2 ask whether our LLM reformulation of letter-format benchmarks preserves item meaning. A new LLM-based check of the reformulated benchmarks, over all 59 Belebele and 43 INCLUDE languages, finds a meaning change in only 1.3\% [0.9, 1.8] of the reformulated items, and removing them changes DA by $-$0.004 to +0.001.
 
 \textbf{Changes to the paper.} We will add appendices on the cost of wrong decisions, on generalisation to larger scale and other recipes, on reference noise, on the English-only control, on benchmark coverage and on the reformulation checks, and update the introduction, \S{}5 and the Limitations section accordingly. These additions bound the paper's claims more precisely and make its practical message more concrete. We will release the models and all checkpoints, the evaluation results, the reformulated benchmarks and the code. The project page linked in the paper (footnote 2) already turns the findings into a guide for practitioners, with a recommender of reliable benchmarks and a table of the multilingual benchmarks available per language. We address the remaining points in the individual responses, and will address all other comments in the camera-ready version.
+
+\subsubsubsection{Shorter}
+
+We thank the reviewers for their careful reviews. All three find the question important and practical, whether small proxy models and early checkpoints can reliably guide multilingual pretraining decisions (R1 S2, R2 S1, R3 S1), and value the scale of the controlled study, 218 models from 90M to 3B in up to 50 languages (R1 S1, R2 S2, R3 S2). R2 finds our results on answer formats, cloze reformulation and BPB-based scoring directly useful (S3), and R3 values the distinction between measurability and decision reliability and our negative findings (S3).
+
+Decision accuracy (DA) is the share of decisions (two configurations compared on one task) on which a proxy model and the reference prefer the same configuration (0.5 at random). We answer the four shared concerns with new analyses of our 218-model ladder, public models from four families up to 70B (about 1,500 GPU hours of evaluation) and a separate 36-model ladder with three seeds per configuration. None of these results is in the submitted paper.
+
+\textbf{$>>$ Do the findings hold at larger scale? (R1 W2, R3 W1, Q1)} Yes, both stages. Scale makes benchmarks measurable: tasks above chance rise from 66\% at 1.7B to 83\% at 3B, and to 88--99\% for public models of 7B or more. But measurability does not bring reliable decisions. At the same proxy-to-reference size ratio, agreement with the 3B reference is not higher than with the 1.7B reference in any of the paper's three settings (scale, target and within-model agreement). Public models, whose design choices differ far more than ours, agree only modestly up to 70B (DA 0.71). The paper's practical recommendation also holds: benchmarks selected as reliable on configurations not trained to 3B keep their lead when scored against 3B (+0.12 DA over the other benchmarks).
+
+\textbf{$>>$ What does a wrong decision cost? (R1 W1, R3 Q2)} For decisions on the suite mean, a 175M--1B proxy loses 0.05--0.10 accuracy points per decision (7--14\% of the attainable gain), so deciding with these proxies instead of 1.7B models saves compute for final models up to about 12--16B parameters. Decisions on a single task lose about 40\% of the gain, but under one accuracy point, because large reversals are rare.
+
+\textbf{$>>$ Do the findings depend on our recipe? (R1 W2, R2 W2)} Our ladder varies language count, selection scheme, temperature, depth, activation and optimizer. On the 36-model ladder, which varies the English share (30, 60, 90\%), small models rank this share well above seed noise (DA 0.66--0.72), so fixing it at 50\% does not hide a choice they fail to rank. An English-only control finds no detectable difference in how well SNR predicts DA on English and non-English tasks of the same benchmarks, so the weak reliability is not specific to non-English tasks.
+
+\textbf{$>>$ How reliable are the measurements? (R2 W1)} Our proxies agree with the single-seed 1.7B reference as well as its seed noise allows: even the true 1.7B ranking would reach only 0.54--0.57, and our proxies are not detectably below this ceiling. When the reference separates two configurations by more than two seed standard deviations, DA rises to 0.65--0.75, and averaging three seeds raises it by up to 0.11.
+
+\textbf{$>>$ Do the LLM reformulations preserve meaning? (R1 C1, R2 Limitations)} An LLM check of all 102 reformulated Belebele and INCLUDE tasks finds a meaning change in 1.3\% [0.9, 1.8] of items, and removing them changes DA by $-$0.004 to +0.001.
+
+\textbf{Changes.} We will add appendices on each of these analyses and update the introduction, \S{}5 and the Limitations. We will release the models and checkpoints, evaluation results, reformulated benchmarks and code. The project page (footnote 2) already offers a recommender of reliable benchmarks and the multilingual benchmarks available per language.

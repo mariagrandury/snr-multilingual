@@ -525,6 +525,7 @@ evals/
 │   ├── snr_pretraining_all.sh           # 36 models × 13 canonical iters = 468 cells
 │   ├── snr_pretraining_local_hf.sh      # vLLM on converted Megatron ckpts
 │   ├── snr_pretraining_hf_top.sh        # SmolLM3-3B / Olmo-3-7B / Apertus-8B (HF)
+│   ├── snr_pretraining_hf_auto.sh       # public base models 1B–70B on the current `auto` group, every language
 │   └── snr_pretraining_hf_70b.sh        # Apertus-70B (HF)
 ├── containers/
 │   ├── env.toml                         # standard HF eval container
