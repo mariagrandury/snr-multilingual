@@ -53,7 +53,7 @@ This paper investigates whether evaluations of small multilingual language model
 - Datasets: 1 = No usable datasets submitted.
 - Software: 2 = Documentary: The new software will be useful to study or replicate the reported research, although for other purposes it may have limited interest or limited usability. (Still a positive rating)
 
-## R1 Answer (5,410)
+## R1 Answer (5,351)
 
 We thank R1 for recognising our extensive evaluation of 218 controlled models (S1), the practical importance of the question (S2) and the breadth of our analyses (S3).
 
@@ -150,7 +150,7 @@ This paper studies whether small proxy models can reliably inform pretraining de
 - Datasets: 4
 - Software: 4
 
-# R2 Answers (5,189)
+# R2 Answers (5,191)
 
 We thank R2 for finding the question important and practical (S1), our 218-model ladder a useful resource (S2) and our results on answer formats and BPB-based scoring directly relevant for small-scale ablations (S3).
 
@@ -176,7 +176,7 @@ R2 asks for an English-only control on the same ladder, to separate the effect o
 
 The control compares English and non-English tasks in 3 ways. First, on benchmarks that exist in English and in other languages, SNR predicts DA as well on the English tasks as on the non-English ones (ρ = 0.62 for each, no detectable difference). Second, on the one decision that English-only and multilingual models share (deep against shallow), English-only models don't rank English tasks detectably better. Third, what matters is whether a decision changes the English training data. The English-only models compare different English corpora, and among them SNR still predicts DA on English tasks (ρ = 0.32 [0.21, 0.42]). The 15- and 30-language models keep the same English data and compare non-English languages, so English tasks have little to rank, and there SNR has no relation with DA on them.
 
-What weakens the relation, in English too, is the small number of configurations. Our pipeline reproduces DataDecide's strong SNR–DA relation (English, 25 recipes, 1B reference: ρ = 0.89 [0.44, 0.96]), but keeping only 4 random recipes (6 pairs) lowers it to a median ρ of 0.56, with 95% of 2,000 subsets between 0.21 and 0.79. With so few configurations, even a strong relation is hard to measure. Our English-only models, on the 9 OLMES tasks we evaluate, give ρ = 0.46 [−0.13, 0.80], within the range DataDecide itself gives at this scale of comparison. The small reference also doesn't explain the weak relation, since DataDecide's 1B reference is smaller than ours.
+What weakens the SNR–DA relation, in English too, is the small number of configurations. Our pipeline reproduces DataDecide's strong SNR–DA relation (English, 25 recipes, 1B reference: ρ = 0.89 [0.44, 0.96]), but keeping only 4 random recipes (6 pairs) lowers it to a median ρ of 0.56, with 95% of 2,000 subsets between 0.21 and 0.79. With so few configurations, even a strong relation is hard to measure. Our English-only models, on the 9 OLMES tasks we evaluate, give ρ = 0.46 [−0.13, 0.80], within the range DataDecide itself gives at this scale of comparison. The small reference also doesn't explain the weak relation, since DataDecide's 1B reference is smaller than ours.
 
 <!-- [OPTIONAL, pending compute decision: For the camera-ready we will re-run the public-model analysis on our full benchmark suite (with bBPB and late checkpoints of the 32–70B models, under 1,000 node-hours).] -->
 
