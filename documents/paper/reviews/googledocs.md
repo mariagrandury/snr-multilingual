@@ -2,7 +2,7 @@ Deadline Monday 23:59 AoE.
 The rebuttal is not multi-turn, we will only answer once.  
 Each of the responses is limited to 5000 characters.
 
-# General Response (4970 chars)
+# General Response (5114 chars)
 
 We thank the reviewers for recognizing the practical importance of using small proxy models and early checkpoints to reliably guide multilingual pretraining decisions. All value the scale of the controlled study, 218 models from 90M to 3B in up to 50 languages (\~200,000 GH200 GPUh). R2 finds our results on answer formats, cloze reformulation and BPB-based scoring directly useful for small-scale ablations, and R3 values the distinction between benchmark measurability and decision reliability and our negative findings.
 
@@ -55,7 +55,7 @@ This paper investigates whether evaluations of small multilingual language model
 - Datasets: 1 \= No usable datasets submitted.
 - Software: 2 \= Documentary: The new software will be useful to study or replicate the reported research, although for other purposes it may have limited interest or limited usability. (Still a positive rating)
 
-# R1 Answer (5173 chars)
+# R1 Answer (5025 chars)
 
 We thank the reviewer for recognising our extensive evaluation of 218 controlled models (S1), the practical importance of the question (S2) and the breadth of our analyses (S3).
 
@@ -63,25 +63,25 @@ We thank the reviewer for recognising our extensive evaluation of 218 controlled
 
 The reviewer notes that DA treats small and large reversals equally (§5 examines near-tied configurations) and asks what a wrong decision costs in practice. A new analysis measures the performance and computational cost of proxy-based decisions.
 
-We define the performance cost as the share of attainable accuracy gain at 1.7B lost when making a decision based on the proxy ranking. We then estimate the computational cost as the additional compute needed to recover this loss at the final model scale. Making a decision using two 90M–1B models instead of two 1.7B ones (2,308 GPUh each) saves 2,730–4,560 GPUh. Proxy-based decisions are cheaper up to the final size at which recovering the lost accuracy offsets these savings (extrapolated from the accuracy gained per compute doubling at 1.7B, with 100 tokens per parameter).
+We define the performance cost as the share of the attainable 1.7B accuracy gain lost: each wrong decision is weighted by how much the two configurations differ at 1.7B, so a reversal between near-ties costs little (1 − DA weighted by the 1.7B gap, a decision regret as in Wang et al., 2026). The computational cost converts lost accuracy into the compute needed to regain it, using the accuracy gained per doubling of compute (a compute multiplier as in Mizrahi et al., 2025). Making a decision using two 90M–1B models instead of two 1.7B ones (2,308 GPUh each) saves 2,730–4,560 GPUh. Proxy-based decisions are cheaper up to the final size at which recovering the lost accuracy offsets these savings (extrapolated from the accuracy gained per compute doubling at 1.7B, with 100 tokens per parameter).
 
-When decisions are based on mean suite accuracy, 175M–1B proxies lose only 0.05–0.10 accuracy points per decision (7–14% of the attainable gain) with estimated compute savings extending to final model sizes of 12–16B. When decisions are based on individua tasks, proxies lose \~40% of the attainable gain but only 0.72–0.76 acc points, because large reversals are rare and 88–93% of wrong decisions are near-ties. Even in this setting, proxy-based decisions are estimated to remain computationally beneficial up to 3.4–4.2B.
+When decisions are based on mean suite accuracy, 175M–1B proxies lose only 0.05–0.10 accuracy points per decision (7–14% of the attainable gain) with estimated compute savings extending to final model sizes of 12–16B. When decisions are based on individual tasks, proxies lose \~40% of the attainable gain but only 0.72–0.76 accuracy points, because large reversals are rare and 88–93% of wrong decisions are near-ties. Even in this setting, proxy-based decisions are estimated to remain computationally beneficial up to 3.4–4.2B.
 
 ## W2. Generalization
 
-R1 asks whether our findings extend to larger models and other multilingual mixtures. As our Limitations section states, compute limited our controlled 218-model ladder to 3B, after \~200,000 GH200 GPUh. For this rebuttal, we pretrain and evaluate a 175M-1B 36-model ladder (\~41,000 GPUh), evaluate 4-70B public models (\~1,500 GPUh), and run new analyses on the original ladder. All support the paper's conclusions beyond our original setting.
+R1 asks whether our findings extend to larger models and other multilingual mixtures. As our Limitations section states, compute limited our controlled 218-model ladder to 3B, after \~200,000 GH200 GPUh. For this rebuttal, we pretrain and evaluate a 175M–1B 36-model ladder (\~41,000 GPUh), evaluate 4–70B public models (\~1,500 GPUh), and run new analyses on the original ladder. All support the paper's conclusions beyond our original setting.
 
 **Literature.** Our 1.7B and 3B references are up to 19× and 33× larger than our proxies. Prior work demonstrates the validity of these ranges: DataDecide ranks data at 150M for a 1B target (\~7×, Magnusson et al., 2025), RegMix predicts a 1B model's performance with 1M proxies (\~1000×, Liu et al., 2024). Our proxy-to-reference size ratios are therefore within the range studied in prior work.
 
-**Model size.** Our findings are consistent across scales that increasing model size improves measurability (66% of tasks at 1.7B, 83% at 3B, 88–99% for 4-70B public models), but we observe no detectable change in scale agreement between the 1.7B and 3B references at the same proxy-to-reference size ratio. Although lab differences should be easier to rank than our controlled one-axis interventions, public models agree modestly: DA 0.712, only \+0.089 \[0.035, 0.148\] above the 0.62 that independent ranking gives (κ ≈ 0.24). The decision reliability limits we report are thus unlikely to be an artefact of small scale. Benchmarks identified as reliable without the 3B runs remain more reliable at 3B (+0.12 \[0.08, 0.16\] DA).
+**Model size.** Our findings are consistent across scales: increasing model size improves measurability (66% of accuracy tasks at 1.7B, 83% at 3B, 88–99% for 7–70B public models), but we observe no detectable change in scale agreement between the 1.7B and 3B references at the same proxy-to-reference size ratio. Although lab differences should be easier to rank than our controlled one-axis interventions, public models agree modestly: DA 0.712, only \+0.089 \[0.035, 0.148\] above the 0.62 that independent ranking gives (κ ≈ 0.24). The decision reliability limits we report are thus unlikely to be an artefact of small scale. Benchmarks identified as reliable without the 3B runs remain more reliable at 3B (+0.12 \[0.08, 0.16\] DA).
 
-**Training configurations.** In the separate ladder, 175M–600M proxies rank English share (30%, 60%, 90%) against the 1B reference with DA 0.66–0.72, \+0.22 to \+0.27 above seed-only pairs. It affects performance more than our other choices (the “curse of multilinguality”, Conneau et al., 2020; Chang et al., 2024), which is why we decided to keep it fixed it to 50% when designing the original ladder.
+**Training configurations.** In the separate ladder, 175M–600M proxies rank English share (30%, 60%, 90%) against the 1B reference with DA 0.66–0.72, \+0.22 to \+0.27 above seed-only pairs. It affects performance more than our other choices (the “curse of multilinguality”, Conneau et al., 2020; Chang et al., 2024), which is why we decided to keep it fixed to 50% when designing the original ladder.
 
 ## C1. LLM reformulation
 
 R1 asks for a systematic check that the reformulation preserves meaning. We ran two new checks over all 59 Belebele and 43 INCLUDE languages.
 
-First, we have Claude Sonnet 5.5 compare 30 random Gemini-reformulated items per language with their originals. Blind to the correct answer, it scores each pair 0 (meaning or answer changed), 1 (minor change, same answer) or 2 (same meaning). It catches 300/306 control items with known defects, scores all 102 unchanged controls as same meaning, and finds a meaning change in only 1.3% \[0.9, 1.8\] of reformulated items. Removing these changes DA by −0.004 to \+0.001.
+First, we have Claude Sonnet 5.5 compare 30 random Gemini-reformulated items per language with their originals. Blind to the correct answer, it scores each pair 0 (meaning or answer changed), 1 (minor change, same answer) or 2 (same meaning). It catches 300/306 control items with known defects (passage removed, correct option replaced, question cut), scores all 102 unchanged controls as same meaning, and finds a meaning change in only 1.3% \[0.9, 1.8\] of reformulated items. Removing these changes DA by −0.004 to \+0.001.
 
 Items also keep their relative difficulty. Over our 90M–1.7B models, their difficulty ranking agrees with that of their cloze version at a median 0.767 \[0.748, 0.786\] on Belebele and 0.845 \[0.818, 0.872\] on INCLUDE.
 
@@ -119,7 +119,7 @@ This paper studies whether small proxy models can reliably inform pretraining de
 - Datasets: 4
 - Software: 4
 
-# R2 Answers (4840 chars)
+# R2 Answers (4073 chars)
 
 We thank R2 for finding the question important and practical (S1), our 218-model ladder a useful resource (S2) and our results on answer formats and BPB-based scoring directly relevant for small-scale ablations (S3).
 
@@ -185,15 +185,15 @@ This paper presents a comprehensive empirical investigation of whether decisions
 - Datasets: 1 \= No usable datasets submitted.
 - Software: 1 \= No usable software released.
 
-# R3 Answer (5103 chars)
+# R3 Answer (5132 chars)
 
 We thank R3 for highlighting the importance of the problem, the extensive study of 218 models in up to 50 languages, the thorough evaluation and the value of our negative findings.
 
 ## W1 and Q1. Size generalization
 
-R3 asks how confident we are about our findings extending to larger models. As our Limitations section states, compute limited our controlled pretraining to 3B, after \~200,000 GH200 GPUh. We run new analyses on this ladder and 4-70B public models (\~1,500 GPUh). We are confident at 3B, where our evidence is controlled, and moderately confident beyond, because public models differ by lab, not by one controlled choice. Both sets support the main finding: scale makes benchmarks measurable but doesn't make small-model decisions transfer better.
+R3 asks how confident we are about our findings extending to larger models. As our Limitations section states, compute limited our controlled pretraining to 3B, after \~200,000 GH200 GPUh. We run new analyses on this ladder and 4–70B public models (\~1,500 GPUh). We are confident at 3B, where our evidence is controlled, and moderately confident beyond, because public models differ by lab, not by one controlled choice. Both sets support the main finding: scale makes benchmarks measurable but doesn't make small-model decisions transfer better.
 
-**Literature.** Our 1.7B and 3B references are up to 19× and 33× larger than our proxies. DataDecide ranks data at 150M for a 1B target (\~7×, Magnusson et al., 2025), DoReMi tunes an 8B model's mixture with a 280M proxy (\~29×, Xie et al., 2023), RegMix a 1B model's with 1M proxies (\~1000×, Liu et al., 2024), and the OLMo 2 ladder predicts the performance of 7B and 13B models from 190M–1.3B ones (\~5× to \~70×, Bhagia et al., 2024). Our proxy-to-reference size ratios are therefore within the range studied in prior work.
+**Literature.** Our 1.7B and 3B references are up to 19× and 33× larger than our proxies. Prior work demonstrates the validity of these ranges: DataDecide ranks data at 150M for a 1B target (\~7×, Magnusson et al., 2025), RegMix predicts a 1B model's performance with 1M proxies (\~1000×, Liu et al., 2024). Our proxy-to-reference size ratios are therefore within the range studied in prior work.
 
 **Model size.** Scale changes which benchmarks are above chance (66% of accuracy tasks at 1.7B, 83% at 3B, 88–99% for public models of 7B or more), not whether small-model decisions transfer. At the same proxy-to-reference size ratio, scale agreement against 3B and 1.7B doesn't change detectably. Although lab differences should be easier to rank than our controlled one-axis interventions, public models (4–8B vs. 27–70B members of 4 families) agree only modestly: DA 0.712, just \+0.089 \[0.035, 0.148\] above the 0.62 that independent rankings give (κ ≈ 0.24). At a fixed size ratio, their agreement doesn't change with model size, and it falls as the size gap grows. The decision reliability limits we report are thus unlikely to be an artefact of small scale.
 
@@ -201,15 +201,15 @@ R3 asks how confident we are about our findings extending to larger models. As o
 
 R3 asks what wrong proxy decisions cost. We run new analyses to measure it in terms of performance and compute.
 
-We define the performance cost as the share of attainable 1.7B accuracy gain lost when choosing based on the proxy ranking, so a reversal between near-tie configurations costs little and a large reversal much. The computational cost converts each lost accuracy point into the extra compute the final model needs to regain it. Making a correct decision with two 90M–1B models instead of two 1.7B ones saves 2,730-4,560 GPUh. Proxy-based decisions are cheaper up to the final-model size where recovering the lost points costs as much as this saving (extrapolated from the accuracy gained per compute doubling at 1.7B, with 100 tokens per parameter).
+We define the performance cost as the share of the attainable 1.7B accuracy gain lost: each wrong decision is weighted by how much the two configurations differ at 1.7B, so a reversal between near-ties costs little (1 − DA weighted by the 1.7B gap, a decision regret as in Wang et al., 2026). The computational cost converts lost accuracy into the compute needed to regain it, using the accuracy gained per doubling of compute (a compute multiplier as in Mizrahi et al., 2025). Making a decision using two 90M–1B models instead of two 1.7B ones (2,308 GPUh each) saves 2,730–4,560 GPUh. Proxy-based decisions are cheaper up to the final size at which recovering the lost accuracy offsets these savings (extrapolated from the accuracy gained per compute doubling at 1.7B, with 100 tokens per parameter).
 
-Deciding on mean accuracy over the suite, a 175M–1B proxy loses only 0.05–0.10 accuracy points per decision (7–14% of the attainable gain) and saves compute for final models up to \~12–16B parameters. Deciding on a single task loses \~40% of the gain but only 0.72–0.76 points, because large reversals are rare: 88–93% of wrong decisions are between configurations the 1.7B run can't separate from seed noise. Even then, the proxy is worth using for final models up to 3.4–4.2B.
+When decisions are based on mean suite accuracy, 175M–1B proxies lose only 0.05–0.10 accuracy points per decision (7–14% of the attainable gain) with estimated compute savings extending to final model sizes of 12–16B. When decisions are based on individual tasks, proxies lose \~40% of the attainable gain but only 0.72–0.76 accuracy points, because large reversals are rare and 88–93% of wrong decisions are near-ties. Even in this setting, proxy-based decisions are estimated to remain computationally beneficial up to 3.4–4.2B.
 
 ## Q3. Sensitivity to low-resource languages
 
-The reviewer asks how sensitive our findings are to benchmark coverage, especially for low-resource languages. We included for every multilingual benchmark implemented in lm-evaluation-harness or lighteval, common evaluation frameworks..
+The reviewer asks how sensitive our findings are to benchmark coverage, especially for low-resource languages. We searched for every multilingual benchmark implemented in lm-evaluation-harness or lighteval, the two common evaluation frameworks, and the project website (footnote 2, page “Benchmarks”) lists them. As our Limitations section states, few exist for many low-resource languages, so we test whether this scarcity affects our findings with 2 new analyses.
 
-For low-resource languages, we assess whether benchmark scarcity affects our findings through three new analyses. First, we group languages into tiers by the smallest language count (8, 15, 30 or 50\) whose mixture includes them. Since that mixture adds languages by resource level, the 50 tier holds the lowest-resource languages. It has a quarter of the tasks of the 8 tier, but DA doesn't change detectably across tiers. Second, across 49 languages, a language’s DA doesn't detectably follow the number of benchmarks. Third, English, the best-covered language, has lower DA than the non-English tasks of the same benchmarks (−0.047 \[−0.101, −0.014\]). Our findings therefore appear robust to differences in benchmark coverage, with consistent results across both mixture schemes. For languages with few benchmarks, we recommend per-language BPB, which shows higher agreement with the reference than benchmark scores.
+First, if coverage drove reliability, languages with more benchmarks would agree more with the reference: across 49 languages, a language's DA doesn't detectably follow its number of benchmarks (Spearman 0.14 [−0.17, +0.44]). Second, we assign each language to the tier where it first enters our resource-ranked mixtures (8, 15, 30 or 50 languages), so the 50 tier holds only the 20 lowest-resource languages. That tier has about a quarter of the accuracy tasks of the 8 tier, yet accuracy DA doesn't detectably differ between tiers. The result holds when tiers instead follow our diversity-first mixtures, which move 23 of the 50 languages to another tier (+0.01 [−0.13, +0.15]). English, the best-covered language, even agrees slightly less than non-English tasks of the same benchmarks (DA 0.047 lower [0.014, 0.101]). For languages with few benchmarks, we recommend per-language BPB, which needs no benchmark and agrees with the reference better than benchmark scores in every tier.
 
 ## Changes
 
