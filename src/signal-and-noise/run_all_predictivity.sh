@@ -422,6 +422,8 @@ run $PY analysis/rq02_decision_accuracy/review_regret.py --finals "$REVIEW_FINAL
 run $PY analysis/rq02_decision_accuracy/review_cost.py --finals "$REVIEW_FINALS"
 run $PY analysis/rq02_decision_accuracy/review_coverage.py --finals "$REVIEW_FINALS" --cache "$REVIEW_DIR/coverage"
 run $PY analysis/rq02_decisive_pairs/review_reference_noise.py --finals "$REVIEW_FINALS"
+# the same question with the 1.7B noise read from its items (k-fold); reads the per-item store (nothing without it)
+run $PY analysis/rq02_decisive_pairs/review_reference_kfold.py --finals "$REVIEW_FINALS"
 run $PY analysis/rq04_surrogates/review_english_surrogates.py --finals "$REVIEW_FINALS"
 run $PY analysis/rq10_size_generalisation/review_scale_trend.py --finals "$REVIEW_FINALS"
 run $PY analysis/rq10_size_generalisation/review_external_scale.py
@@ -431,6 +433,8 @@ run $PY analysis/rq13_english_only/review_english_reading.py
 # the 36-model English-share replication: seeds 28/1797 (vLLM only), then all three seeds (the headline)
 run $PY analysis/rq02_decision_accuracy/review_english_share.py
 run $PY analysis/rq02_decision_accuracy/review_english_share.py --seeds 28 1797 1904
+# the same sweep against the ladder's findings (DA trend, gate, per-family DA); reads rq02's per-task DA and the gate mask
+run $PY analysis/rq02_decision_accuracy/review_english_share_replication.py
 run $PY analysis/rq00_task_reformulation/review_reformulation_consistency.py
 
 pass "rq11 — the evaluation recipe"

@@ -16,8 +16,12 @@ pairs) with a 95 % cluster bootstrap (`auto_surrogates.boot_rho`; a cluster is a
    one-language-group families (SINGLE stratum: English-only families such as BBH and
    ACP-Bench, and the non-English-only ones), where the every-benchmark English rho
    falls; and `all tasks (Figure 4)`, every task of the every-benchmark stratum with the
-   ENGLISH_TEXT families kept (Figure 4's own population), for the two strongest
-   statistics, pooled scorings, with the cluster interval Figure 4 does not draw. Strata: every benchmark, and the PRIMARY one, the parallel
+   ENGLISH_TEXT families kept (Figure 4's own population), for every statistic,
+   pooled scorings, with the cluster interval Figure 4 does not draw. The difference
+   rho_English - rho_non-English per statistic (2026-11-30; pooled, every proxy, ranks
+   within proxy) is bootstrapped by benchmark family, a family carrying its tasks of
+   both languages so the two rhos share each replicate (rq13 review_english_reading's
+   layer 2, there for the SNR alone); the three rhos carry the same family interval. Strata: every benchmark, and the PRIMARY one, the parallel
    benchmarks (families with both English and non-English tasks), which removes
    the English-only families (BBH, ACP-Bench, ...). Ranks within each proxy for
    `all proxies`; scorings pooled, within scoring, within benchmark family,
@@ -64,6 +68,7 @@ pairs) with a 95 % cluster bootstrap (`auto_surrogates.boot_rho`; a cluster is a
 Outputs (pretraining/predictivity/review/), STEM = review_english_surrogates_da_size:
     STEM_multi_axes.csv                 reading 1
     STEM_matched_multi_axes.csv         reading 1, the cluster-matched draws summarised
+    STEM_en_minus_non_en_multi_axes.csv reading 1, rho English - non-English per statistic, family bootstrap
     STEM_four_family_multi_axes.csv     reading 2
     STEM_datadecide_subsets_multi_axes.csv  reading 3, one row per (k, subset)
     STEM_literature_multi_axes.csv      readings 2-4 side by side
@@ -115,7 +120,7 @@ MANY_PAIRS = 190          # the languages >= 20 families train (es, de, ja, zh, 
 # English text tagged with the culture's language (configs/tasks.json prompts): in neither group
 ENGLISH_TEXT = ("include_v2_en", "cultural_bench_easy", "cultural_bench_hard", "blend_sample")
 ALL_B, PARALLEL = "every benchmark", "parallel benchmarks"
-SNR, EARLY = "SNR, relative std", "early-checkpoint agreement (10 %)"
+SNR = "SNR, relative std"
 ALL = "all proxies"
 N_BOOT, N_MATCH, N_SUBSETS = 500, 1000, 2000
 SCORINGS = ("pooled", "within scoring", "within benchmark", "accuracy", "bBPB")
@@ -187,7 +192,7 @@ def strata(d: pd.DataFrame):
 def split_rho(d: pd.DataFrame) -> pd.DataFrame:
     """Per stratum, group, proxy, scoring and statistic. Beside the matched strata: the English tasks of the
     one-language-group families (where the every-benchmark English rho falls), and Figure 4's whole population
-    (every task, the English-text families included) for its two strongest statistics, pooled."""
+    (every task, the English-text families included), pooled."""
     rows = []
     single = d[~d["parallel"] & (d["group"] != TEXT)]
     for stratum, ds in [*strata(d), (SINGLE, single)]:
@@ -198,7 +203,7 @@ def split_rho(d: pd.DataFrame) -> pd.DataFrame:
             for proxy in SMALL_SIZES + [ALL]:
                 for sc in (("pooled",) if grp == ALL_TASKS else SCORINGS):
                     gs = select(g, proxy, sc)
-                    for st in ((SNR, EARLY) if grp == ALL_TASKS else stats(d)):
+                    for st in stats(d):
                         x = gs[gs[st].notna() & np.isfinite(gs[st])]
                         if len(x) < MIN_TASKS:
                             continue
@@ -215,6 +220,29 @@ def rho_within(x: pd.Series, y: pd.Series, w: pd.Series | None) -> float:
     if w is None:
         return spearmanr(x, y).statistic
     return np.corrcoef(x.groupby(w.to_numpy()).rank(pct=True), y.groupby(w.to_numpy()).rank(pct=True))[0, 1]
+
+
+def differences(d: pd.DataFrame) -> pd.DataFrame:
+    """Per stratum and statistic (pooled, every proxy, ranks within proxy): rho of every task, of English, of
+    non-English and English - non-English, one family bootstrap (N_BOOT draws) shared by the four."""
+    rows = []
+    for stratum, ds in strata(d):
+        for st in stats(d):
+            x = ds[ds[st].notna() & np.isfinite(ds[st])].reset_index(drop=True)
+            def f(g):
+                r = {grp: rho_within(h[st], h["da"], h["proxy"]) for grp, h in
+                     ((ALL_TASKS, g), (EN, g[g["group"] == EN]), (NON_EN, g[g["group"] == NON_EN]))}
+                return r | {f"{EN} - {NON_EN}": r[EN] - r[NON_EN]}
+            rng, idx = np.random.default_rng(0), x.groupby("family").indices
+            reps = pd.DataFrame([f(x.iloc[np.concatenate([idx[k] for k in rng.choice(list(idx), len(idx))])])
+                                 for _ in range(N_BOOT)])
+            groups = {ALL_TASKS: x, EN: x[x["group"] == EN], NON_EN: x[x["group"] == NON_EN]}
+            for q, r in f(x).items():
+                g = groups.get(q, x[x["group"] != TEXT])
+                rows.append({"stratum": stratum, "statistic": st, "quantity": q, "rho": r,
+                             "lo": np.nanpercentile(reps[q], 2.5), "hi": np.nanpercentile(reps[q], 97.5), "n": len(g),
+                             "n_tasks": g["cluster"].nunique(), "n_families": g["family"].nunique()})
+    return pd.DataFrame(rows)
 
 
 def matched(d: pd.DataFrame, t: pd.DataFrame) -> pd.DataFrame:
@@ -433,6 +461,9 @@ def main(finals: Path) -> None:
     k.to_csv(OUT / f"{STEM}_four_family{AX}.csv", index=False)
     t = split_rho(d)
     t.to_csv(OUT / f"{STEM}{AX}.csv", index=False)
+    diff = differences(d)
+    diff.to_csv(OUT / f"{STEM}_en_minus_non_en{AX}.csv", index=False)
+    print(diff.round(3).to_string(index=False))
     m = matched(d, t)
     m.to_csv(OUT / f"{STEM}_matched{AX}.csv", index=False)
     lit = literature(t, k, dd)
