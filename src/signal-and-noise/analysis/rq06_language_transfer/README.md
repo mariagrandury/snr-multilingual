@@ -441,6 +441,463 @@ Per benchmark family, decision accuracy of a proxy size against the 1.7B MACRO r
 
 GitHub: [language_panel.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity/language_panel.png) · [language_panel.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity/language_panel.csv)
 
+## Which languages help or hurt which: score effects of the language mix
+
+The sections above read rankings. This one reads the scores themselves: how a language's accuracy and BPB move when
+the mixture adds languages (L1 → L2 → L8 → L15 → L30 → L50) or swaps one partner language for another, at a fixed
+size. It extends the paper's one example (HellaSwag, [cross-task transfer](#cross-task-transfer-of-the-ranking)) to
+a systematic view and a ranked list of examples. Snapshot: the ladder report of 2026-10-11 04:43 (local cache).
+
+**Setup.**
+- **Models.** Pool `predictivity_seeds`, final checkpoints, seed 1904 for every effect, sizes 90M–1.7B (rule 10).
+  Every effect is the difference between two cells of one size, architecture and seed, so each size is an
+  independent replicate of it. Deep for every reading; shallow as a replication where the design has it.
+- **Scores, three scorings side by side.** Accuracy (points) on the accuracy-scored parent tasks of `auto`
+  benchmarks, gated per size (rule 1); bBPB, the `bbpb_` twin of each task, as −100 ln bBPB (never gated; the twins
+  exist for trained tasks only, so partner effects on untrained targets have no bBPB); per-language BPB as
+  −100 ln BPB (a difference is the % gain). A language's value at a size
+  is the median over its tasks (a few CulturalBench country tasks move by tens of points between two cells).
+- **Adding languages.** Scheme A, T = 1, on the languages both cells train (rule 2 holds). A language's entry is the
+  first L that trains it; English's is L2, where its share is fixed at 50 %, and L1 → L2 (half the English data) is
+  its own step.
+- **The token-share confound.** A language's share falls as L grows. The own-share elasticity is read from A vs AT3
+  at L15/30/50, where the languages and partners are the same and only the shares move. The share-adjusted change
+  removes the part that elasticity predicts. The shares are rq15's reconstruction
+  ([`token_shares.csv`](../rq15_atlas_comparison/README.md#token-shares)), so this section runs after rq15.
+- **Partner swaps** (rq06's rule-2 exception: untrained targets). L2 ES vs A (Spanish vs Russian), ZH vs A, ES vs ZH,
+  and scheme B vs A at L8/15/30. A target is related to a side when a language only that side trains shares its
+  subfamily, else its top-level family, else its script (`configs/languages.json`). The effect is oriented toward the
+  related side and taken relative to the swap's unrelated targets.
+- **Script.** Every relation, group and sign-agreement table is also written for Latin and non-Latin targets apart
+  (Latin groups many unrelated languages). A row on fewer than five languages is flagged `readable = False` and is
+  not read below (Cyrillic has three trained languages).
+- **Count vs share.** Score per (language, size, cell) on ln L, on ln share, and on both, with a fixed effect per
+  (language, size), on scheme A at every L plus AT3 at L15/30/50 (the A vs AT3 pairs move the share at a fixed L,
+  the L-steps move both). ln L and ln share correlate at −0.61 raw and −0.36 within (language, size), so the joint
+  fit can separate them.
+- **Intervals (95 %).** One language or one (benchmark, language): t interval over the six sizes. A mean over
+  languages: bootstrap over languages (targets). Sign agreement: bootstrap over benchmark families (accuracy) or
+  languages (BPB). Seed noise: SD over the replicate seeds (deep A L1/L2/L50 at 175M/600M, L1/L2/L30 and B L30 at
+  1B), per benchmark family or per BPB language.
+
+<!-- BEGIN auto:review3-language-effects (review3_language_effects.py --finals FINALS) -->
+Pool `predictivity_seeds` finals with untrained languages (rq06's rule-2 exception for the swap targets only), seed 1904, sizes 90M-1.7B, accuracy-scored `auto` parent tasks gated per size, per-language BPB as -100 ln BPB. Regenerate with `python analysis/rq06_language_transfer/review3_language_effects.py --finals FINALS` (FINALS: `finals(ladder_frame('predictivity_seeds', untrained=True))`, built by the driver).
+
+**Own-share elasticity (A vs AT3, L15/30/50, deep; bootstrap over (language, L) rows).** accuracy (points): +0.39 [+0.27, +0.52] per unit ln share (49 languages), English at a fixed share -0.08; bBPB gain (%): +3.53 [+3.01, +4.08] per unit ln share (49 languages), English at a fixed share +0.34; BPB gain (%): +5.69 [+5.41, +6.02] per unit ln share (49 languages), English at a fixed share -0.10.
+
+**Adding languages, per step** (mean over languages of the per-language mean over sizes of the median over its tasks; 95 % bootstrap over languages; adjusted = minus the own-share part):
+
+| metric | ladder | step | languages | n | change | share-adjusted |
+|---|---|---|---|---|---|---|
+| acc | deep | L1->L2 | English | 1 | -1.35 [-1.79, -0.91] | -1.08 [-1.52, -0.64] |
+| bbpb | deep | L1->L2 | English | 1 | -3.50 [-5.28, -1.72] | -1.06 [-2.84, +0.72] |
+| bpb | deep | L1->L2 | English | 1 | -4.19 [-4.58, -3.79] | -0.25 [-0.64, +0.15] |
+| acc | deep | L2->L8 | English | 1 | -0.01 [-0.35, +0.33] | -0.01 [-0.35, +0.33] |
+| acc | deep | L2->L8 | non-English | 1 | -1.37 [-1.94, -0.79] | -0.90 [-1.48, -0.32] |
+| bbpb | deep | L2->L8 | English | 1 | -1.01 [-2.64, +0.61] | -1.01 [-2.64, +0.61] |
+| bbpb | deep | L2->L8 | non-English | 1 | -4.58 [-5.57, -3.59] | -0.33 [-1.32, +0.67] |
+| bpb | deep | L2->L8 | English | 1 | -0.04 [-0.24, +0.15] | -0.04 [-0.24, +0.15] |
+| bpb | deep | L2->L8 | non-English | 1 | -6.74 [-7.61, -5.87] | +0.12 [-0.76, +0.99] |
+| acc | deep | L8->L15 | English | 1 | -0.30 [-0.86, +0.26] | -0.30 [-0.86, +0.26] |
+| acc | deep | L8->L15 | non-English | 7 | -0.19 [-0.24, -0.14] | -0.12 [-0.18, -0.07] |
+| bbpb | deep | L8->L15 | English | 1 | -0.00 [-1.39, +1.38] | -0.00 [-1.39, +1.38] |
+| bbpb | deep | L8->L15 | non-English | 7 | -1.56 [-1.85, -1.29] | -0.93 [-1.22, -0.66] |
+| bpb | deep | L8->L15 | English | 1 | -0.12 [-0.31, +0.07] | -0.12 [-0.31, +0.07] |
+| bpb | deep | L8->L15 | non-English | 7 | -0.45 [-0.63, -0.25] | +0.56 [+0.38, +0.75] |
+| acc | deep | L15->L30 | English | 1 | -0.09 [-0.45, +0.27] | -0.09 [-0.45, +0.27] |
+| acc | deep | L15->L30 | non-English | 14 | -0.21 [-0.29, -0.13] | -0.13 [-0.21, -0.05] |
+| bbpb | deep | L15->L30 | English | 1 | +0.37 [-0.62, +1.35] | +0.37 [-0.62, +1.35] |
+| bbpb | deep | L15->L30 | non-English | 14 | -0.60 [-0.72, -0.47] | +0.14 [+0.02, +0.28] |
+| bpb | deep | L15->L30 | English | 1 | -0.15 [-0.34, +0.05] | -0.15 [-0.34, +0.05] |
+| bpb | deep | L15->L30 | non-English | 14 | -1.66 [-1.72, -1.59] | -0.46 [-0.52, -0.40] |
+| acc | deep | L30->L50 | English | 1 | -0.24 [-0.45, -0.03] | -0.24 [-0.45, -0.03] |
+| acc | deep | L30->L50 | non-English | 29 | -0.10 [-0.16, -0.04] | -0.08 [-0.14, -0.02] |
+| bbpb | deep | L30->L50 | English | 1 | -1.06 [-2.16, +0.03] | -1.06 [-2.16, +0.03] |
+| bbpb | deep | L30->L50 | non-English | 29 | -0.15 [-0.27, -0.02] | +0.05 [-0.07, +0.17] |
+| bpb | deep | L30->L50 | English | 1 | -0.14 [-0.30, +0.03] | -0.14 [-0.30, +0.03] |
+| bpb | deep | L30->L50 | non-English | 29 | +0.08 [-0.06, +0.23] | +0.39 [+0.26, +0.53] |
+| acc | shallow | L1->L2 | English | 1 | -1.09 [-1.54, -0.64] | -0.82 [-1.27, -0.37] |
+| bbpb | shallow | L1->L2 | English | 1 | -3.41 [-5.52, -1.31] | -0.97 [-3.07, +1.13] |
+| bpb | shallow | L1->L2 | English | 1 | -3.84 [-4.24, -3.43] | +0.10 [-0.30, +0.51] |
+| acc | shallow | L2->L8 | English | 1 | -0.15 [-0.43, +0.13] | -0.15 [-0.43, +0.13] |
+| acc | shallow | L2->L8 | non-English | 1 | -1.08 [-1.47, -0.68] | -0.61 [-1.01, -0.21] |
+| bbpb | shallow | L2->L8 | English | 1 | +0.52 [-1.11, +2.15] | +0.52 [-1.11, +2.15] |
+| bbpb | shallow | L2->L8 | non-English | 1 | -3.94 [-4.84, -3.04] | +0.31 [-0.59, +1.21] |
+| bpb | shallow | L2->L8 | English | 1 | -0.25 [-0.36, -0.14] | -0.25 [-0.36, -0.14] |
+| bpb | shallow | L2->L8 | non-English | 1 | -6.95 [-7.63, -6.27] | -0.10 [-0.77, +0.58] |
+| acc | shallow | L8->L15 | English | 1 | -0.24 [-0.80, +0.32] | -0.24 [-0.80, +0.32] |
+| acc | shallow | L8->L15 | non-English | 7 | -0.14 [-0.21, -0.08] | -0.07 [-0.14, -0.01] |
+| bbpb | shallow | L8->L15 | English | 1 | -0.80 [-2.62, +1.02] | -0.80 [-2.62, +1.02] |
+| bbpb | shallow | L8->L15 | non-English | 7 | -0.58 [-0.91, -0.20] | +0.05 [-0.27, +0.41] |
+| bpb | shallow | L8->L15 | English | 1 | -0.02 [-0.09, +0.05] | -0.02 [-0.09, +0.05] |
+| bpb | shallow | L8->L15 | non-English | 7 | -0.30 [-0.48, -0.12] | +0.71 [+0.54, +0.89] |
+| acc | shallow | L15->L30 | English | 1 | -0.16 [-0.39, +0.06] | -0.16 [-0.39, +0.06] |
+| acc | shallow | L15->L30 | non-English | 14 | -0.31 [-0.39, -0.22] | -0.23 [-0.31, -0.14] |
+| bbpb | shallow | L15->L30 | English | 1 | +0.33 [-0.79, +1.45] | +0.33 [-0.79, +1.45] |
+| bbpb | shallow | L15->L30 | non-English | 14 | -1.54 [-1.74, -1.33] | -0.80 [-1.00, -0.59] |
+| bpb | shallow | L15->L30 | English | 1 | -0.24 [-0.36, -0.13] | -0.24 [-0.36, -0.13] |
+| bpb | shallow | L15->L30 | non-English | 14 | -1.78 [-1.84, -1.72] | -0.59 [-0.65, -0.52] |
+| acc | shallow | L30->L50 | English | 1 | -0.02 [-0.22, +0.19] | -0.02 [-0.22, +0.19] |
+| acc | shallow | L30->L50 | non-English | 29 | -0.03 [-0.10, +0.03] | -0.01 [-0.09, +0.05] |
+| bbpb | shallow | L30->L50 | English | 1 | -0.71 [-2.36, +0.94] | -0.71 [-2.36, +0.94] |
+| bbpb | shallow | L30->L50 | non-English | 29 | -0.37 [-0.54, -0.23] | -0.18 [-0.34, -0.03] |
+| bpb | shallow | L30->L50 | English | 1 | -0.06 [-0.22, +0.10] | -0.06 [-0.22, +0.10] |
+| bpb | shallow | L30->L50 | non-English | 29 | +0.22 [+0.09, +0.37] | +0.54 [+0.41, +0.68] |
+
+**Entry to L50 by group (deep, non-English, bootstrap over languages).** acc L15 -0.23 [-0.37, -0.07] (n=7); acc L2 -2.00 [+nan, +nan] (n=1, too few to read); acc L30 -0.11 [-0.20, -0.02] (n=15); acc L8 -0.59 [-0.74, -0.43] (n=6); acc Cyrillic -0.84 [-2.00, -0.24] (n=3, too few to read); acc Latin -0.29 [-0.42, -0.16] (n=17); acc other -0.15 [-0.32, +0.03] (n=9); acc Indo-European -0.32 [-0.58, -0.12] (n=19); acc other -0.27 [-0.36, -0.19] (n=10); acc non-Latin -0.32 [-0.67, -0.06] (n=12); bbpb L15 -0.77 [-0.98, -0.59] (n=7); bbpb L2 -6.50 [+nan, +nan] (n=1, too few to read); bbpb L30 -0.09 [-0.29, +0.09] (n=15); bbpb L8 -2.54 [-2.87, -1.99] (n=6); bbpb Cyrillic -2.32 [-6.50, -0.05] (n=3, too few to read); bbpb Latin -0.85 [-1.34, -0.41] (n=17); bbpb other -0.78 [-1.61, -0.03] (n=9); bbpb Indo-European -1.12 [-1.92, -0.50] (n=19); bbpb other -0.72 [-1.49, -0.08] (n=10); bbpb non-Latin -1.16 [-2.46, -0.16] (n=12); bpb L15 -1.57 [-1.68, -1.44] (n=7); bpb L2 -8.72 [+nan, +nan] (n=1, too few to read); bpb L30 +0.03 [-0.20, +0.29] (n=15); bpb L8 -1.95 [-2.17, -1.71] (n=6); bpb Cyrillic -3.06 [-8.72, -0.17] (n=3, too few to read); bpb Latin -0.78 [-1.29, -0.23] (n=17); bpb other -0.93 [-1.46, -0.38] (n=9); bpb Indo-European -1.17 [-2.27, -0.41] (n=19); bpb other -0.87 [-1.45, -0.30] (n=10); bpb non-Latin -1.46 [-2.95, -0.45] (n=12).
+
+**Partner swaps, every swap pooled** (oriented toward the related side, minus the swap's unrelated targets of the same script group; one value per target language; 95 % bootstrap over targets; targets Latin, non-Latin or all; fewer than 5 targets is flagged):
+
+| population | metric | relation | targets | n | effect | share > 0 | note |
+|---|---|---|---|---|---|---|---|
+| trained by both | acc | same family | Latin | 6 | -0.09 [-0.16, +0.00] | 0.17 |  |
+| trained by both | acc | same family | all | 10 | -0.20 [-0.26, -0.12] | 0.10 |  |
+| trained by both | acc | same family | non-Latin | 4 | -0.14 [-0.21, -0.00] | 0.25 | too few to read |
+| trained by both | acc | same script only | Latin | 3 | +0.08 [+0.05, +0.10] | 1.00 | too few to read |
+| trained by both | acc | same script only | all | 3 | -0.07 [-0.09, -0.05] | 0.00 | too few to read |
+| trained by both | acc | same subfamily | Latin | 5 | -0.08 [-0.22, +0.02] | 0.40 |  |
+| trained by both | acc | same subfamily | all | 8 | -0.13 [-0.26, -0.01] | 0.12 |  |
+| trained by both | acc | same subfamily | non-Latin | 3 | +0.01 [-0.12, +0.18] | 0.33 | too few to read |
+| trained by both | bbpb | same family | Latin | 6 | +0.12 [-0.10, +0.34] | 0.67 |  |
+| trained by both | bbpb | same family | all | 10 | +0.42 [+0.28, +0.56] | 1.00 |  |
+| trained by both | bbpb | same family | non-Latin | 4 | +0.37 [+0.31, +0.44] | 1.00 | too few to read |
+| trained by both | bbpb | same script only | Latin | 3 | -0.14 [-0.47, +0.10] | 0.33 | too few to read |
+| trained by both | bbpb | same script only | all | 3 | +0.20 [-0.14, +0.43] | 0.67 | too few to read |
+| trained by both | bbpb | same subfamily | Latin | 5 | +0.06 [-0.39, +0.74] | 0.20 |  |
+| trained by both | bbpb | same subfamily | all | 8 | +0.22 [-0.18, +0.71] | 0.50 |  |
+| trained by both | bbpb | same subfamily | non-Latin | 3 | +0.03 [-0.32, +0.55] | 0.33 | too few to read |
+| trained by both | bpb | same family | Latin | 6 | -0.10 [-0.12, -0.08] | 0.00 |  |
+| trained by both | bpb | same family | all | 10 | +0.04 [+0.01, +0.08] | 0.70 |  |
+| trained by both | bpb | same family | non-Latin | 4 | +0.06 [-0.02, +0.14] | 0.50 | too few to read |
+| trained by both | bpb | same script only | Latin | 3 | -0.14 [-0.15, -0.10] | 0.00 | too few to read |
+| trained by both | bpb | same script only | all | 3 | -0.01 [-0.03, +0.03] | 0.33 | too few to read |
+| trained by both | bpb | same subfamily | Latin | 5 | +0.38 [-0.07, +1.07] | 0.40 |  |
+| trained by both | bpb | same subfamily | all | 8 | +0.31 [+0.03, +0.76] | 0.88 |  |
+| trained by both | bpb | same subfamily | non-Latin | 3 | +0.05 [-0.07, +0.19] | 0.67 | too few to read |
+| untrained | acc | same family | Latin | 29 | +0.42 [+0.15, +0.79] | 0.86 |  |
+| untrained | acc | same family | all | 52 | +0.44 [+0.25, +0.68] | 0.81 |  |
+| untrained | acc | same family | non-Latin | 23 | +0.44 [+0.21, +0.71] | 0.74 |  |
+| untrained | acc | same script only | Latin | 20 | +0.04 [-0.04, +0.13] | 0.60 |  |
+| untrained | acc | same script only | all | 26 | -0.04 [-0.34, +0.20] | 0.54 |  |
+| untrained | acc | same script only | non-Latin | 6 | -0.19 [-1.50, +0.81] | 0.67 |  |
+| untrained | acc | same subfamily | Latin | 13 | +1.27 [+0.62, +2.03] | 0.92 |  |
+| untrained | acc | same subfamily | all | 20 | +1.93 [+0.91, +3.53] | 0.95 |  |
+| untrained | acc | same subfamily | non-Latin | 7 | +3.17 [+0.78, +7.34] | 1.00 |  |
+| untrained | bpb | same family | Latin | 29 | +0.44 [-0.04, +0.95] | 0.62 |  |
+| untrained | bpb | same family | all | 55 | +0.82 [+0.02, +1.80] | 0.56 |  |
+| untrained | bpb | same family | non-Latin | 26 | +1.08 [-0.42, +3.24] | 0.46 |  |
+| untrained | bpb | same script only | Latin | 15 | -0.67 [-1.86, +0.75] | 0.13 |  |
+| untrained | bpb | same script only | all | 20 | +1.41 [-0.44, +3.59] | 0.65 |  |
+| untrained | bpb | same script only | non-Latin | 5 | +5.07 [-0.77, +11.32] | 0.60 |  |
+| untrained | bpb | same subfamily | Latin | 24 | +6.57 [+3.87, +9.69] | 0.96 |  |
+| untrained | bpb | same subfamily | all | 45 | +6.16 [+4.19, +8.59] | 0.80 |  |
+| untrained | bpb | same subfamily | non-Latin | 21 | +6.25 [+3.34, +9.58] | 0.86 |  |
+
+**Language count vs own token share** (deep, scheme A at every L plus AT3 at L15/30/50, trained languages; score per (language, size, cell) = median over the scope's tasks present in every cell; fixed effect per (language, size); coefficient per unit ln L or ln share, accuracy points or % BPB gain; 95 % bootstrap over languages; corr = correlation of ln L and ln share, raw and within (language, size)):
+
+| scope | population | model | term | coefficient | languages | corr raw | corr within | within R2 |
+|---|---|---|---|---|---|---|---|---|
+| every benchmark | all languages | count only | ln_L | -0.55 [-0.80, -0.37] | 50 | -0.61 | -0.36 | 0.09 |
+| every benchmark | all languages | share only | ln_share | +0.49 [+0.31, +0.68] | 50 | -0.61 | -0.36 | 0.08 |
+| every benchmark | all languages | joint | ln_L | -0.42 [-0.62, -0.28] | 50 | -0.61 | -0.36 | 0.12 |
+| every benchmark | all languages | joint | ln_share | +0.34 [+0.20, +0.48] | 50 | -0.61 | -0.36 | 0.12 |
+| every benchmark | all languages | count only | ln_L | -2.14 [-2.88, -1.48] | 50 | -0.61 | -0.36 | 0.14 |
+| every benchmark | all languages | share only | ln_share | +3.81 [+3.29, +4.34] | 50 | -0.61 | -0.36 | 0.49 |
+| every benchmark | all languages | joint | ln_L | -0.81 [-1.32, -0.49] | 50 | -0.61 | -0.36 | 0.50 |
+| every benchmark | all languages | joint | ln_share | +3.54 [+3.00, +4.12] | 50 | -0.61 | -0.36 | 0.50 |
+| every benchmark | non-English | count only | ln_L | -0.67 [-0.85, -0.48] | 49 | -0.61 | -0.39 | 0.12 |
+| every benchmark | non-English | share only | ln_share | +0.49 [+0.30, +0.69] | 49 | -0.61 | -0.39 | 0.09 |
+| every benchmark | non-English | joint | ln_L | -0.52 [-0.66, -0.34] | 49 | -0.61 | -0.39 | 0.15 |
+| every benchmark | non-English | joint | ln_share | +0.32 [+0.20, +0.46] | 49 | -0.61 | -0.39 | 0.15 |
+| every benchmark | non-English | count only | ln_L | -2.66 [-2.96, -2.26] | 49 | -0.61 | -0.39 | 0.16 |
+| every benchmark | non-English | share only | ln_share | +3.81 [+3.26, +4.35] | 49 | -0.61 | -0.39 | 0.50 |
+| every benchmark | non-English | joint | ln_L | -0.98 [-1.42, -0.56] | 49 | -0.61 | -0.39 | 0.52 |
+| every benchmark | non-English | joint | ln_share | +3.50 [+2.95, +4.06] | 49 | -0.61 | -0.39 | 0.52 |
+| every benchmark | tier L8 | count only | ln_L | -0.54 [-0.88, -0.31] | 8 | -0.49 | -0.67 | 0.18 |
+| every benchmark | tier L8 | share only | ln_share | +1.03 [+0.63, +1.25] | 8 | -0.49 | -0.67 | 0.19 |
+| every benchmark | tier L8 | joint | ln_L | -0.31 [-0.58, -0.23] | 8 | -0.49 | -0.67 | 0.22 |
+| every benchmark | tier L8 | joint | ln_share | +0.64 [+0.09, +0.86] | 8 | -0.49 | -0.67 | 0.22 |
+| every benchmark | tier L8 | count only | ln_L | -2.06 [-3.12, -1.27] | 8 | -0.49 | -0.67 | 0.30 |
+| every benchmark | tier L8 | share only | ln_share | +5.09 [+4.26, +6.68] | 8 | -0.49 | -0.67 | 0.54 |
+| every benchmark | tier L8 | joint | ln_L | -0.39 [-0.94, -0.12] | 8 | -0.49 | -0.67 | 0.54 |
+| every benchmark | tier L8 | joint | ln_share | +4.60 [+3.42, +6.16] | 8 | -0.49 | -0.67 | 0.54 |
+| every benchmark | tier L15 | count only | ln_L | -0.61 [-0.82, -0.37] | 7 | -0.47 | -0.54 | 0.09 |
+| every benchmark | tier L15 | share only | ln_share | +0.83 [+0.28, +1.26] | 7 | -0.47 | -0.54 | 0.12 |
+| every benchmark | tier L15 | joint | ln_L | -0.33 [-0.52, -0.20] | 7 | -0.47 | -0.54 | 0.14 |
+| every benchmark | tier L15 | joint | ln_share | +0.61 [+0.03, +1.05] | 7 | -0.47 | -0.54 | 0.14 |
+| every benchmark | tier L15 | count only | ln_L | -2.63 [-3.07, -2.17] | 7 | -0.47 | -0.54 | 0.25 |
+| every benchmark | tier L15 | share only | ln_share | +4.32 [+3.84, +5.12] | 7 | -0.47 | -0.54 | 0.46 |
+| every benchmark | tier L15 | joint | ln_L | -0.98 [-1.39, -0.56] | 7 | -0.47 | -0.54 | 0.48 |
+| every benchmark | tier L15 | joint | ln_share | +3.67 [+3.37, +4.17] | 7 | -0.47 | -0.54 | 0.48 |
+| every benchmark | tier L30 | count only | ln_L | -0.46 [-0.80, -0.13] | 15 | -0.16 | -0.20 | 0.01 |
+| every benchmark | tier L30 | share only | ln_share | +0.39 [+0.20, +0.67] | 15 | -0.16 | -0.20 | 0.03 |
+| every benchmark | tier L30 | joint | ln_L | -0.34 [-0.71, +0.03] | 15 | -0.16 | -0.20 | 0.04 |
+| every benchmark | tier L30 | joint | ln_share | +0.34 [+0.14, +0.64] | 15 | -0.16 | -0.20 | 0.04 |
+| every benchmark | tier L30 | count only | ln_L | -1.66 [-2.62, -0.81] | 15 | -0.16 | -0.20 | 0.03 |
+| every benchmark | tier L30 | share only | ln_share | +3.73 [+3.03, +4.71] | 15 | -0.16 | -0.20 | 0.38 |
+| every benchmark | tier L30 | joint | ln_L | -0.46 [-1.42, +0.41] | 15 | -0.16 | -0.20 | 0.38 |
+| every benchmark | tier L30 | joint | ln_share | +3.67 [+2.94, +4.62] | 15 | -0.16 | -0.20 | 0.38 |
+| every benchmark | tier L50 | share only | ln_share | +0.23 [+0.11, +0.39] | 20 | -0.00 |  | 0.09 |
+| every benchmark | tier L50 | share only | ln_share | +3.24 [+2.49, +4.05] | 20 |  |  | 0.58 |
+| common benchmarks | all languages | count only | ln_L | -0.59 [-0.72, -0.41] | 49 | -0.61 | -0.36 | 0.18 |
+| common benchmarks | all languages | share only | ln_share | +0.50 [+0.31, +0.71] | 49 | -0.61 | -0.36 | 0.14 |
+| common benchmarks | all languages | joint | ln_L | -0.46 [-0.56, -0.28] | 49 | -0.61 | -0.36 | 0.24 |
+| common benchmarks | all languages | joint | ln_share | +0.34 [+0.23, +0.46] | 49 | -0.61 | -0.36 | 0.24 |
+| common benchmarks | all languages | count only | ln_L | -3.09 [-4.23, -2.38] | 49 | -0.61 | -0.36 | 0.16 |
+| common benchmarks | all languages | share only | ln_share | +3.17 [+1.69, +4.40] | 49 | -0.61 | -0.36 | 0.18 |
+| common benchmarks | all languages | joint | ln_L | -2.19 [-3.37, -1.38] | 49 | -0.61 | -0.36 | 0.25 |
+| common benchmarks | all languages | joint | ln_share | +2.40 [+0.69, +3.67] | 49 | -0.61 | -0.36 | 0.25 |
+| common benchmarks | non-English | count only | ln_L | -0.58 [-0.74, -0.36] | 48 | -0.60 | -0.39 | 0.14 |
+| common benchmarks | non-English | share only | ln_share | +0.47 [+0.30, +0.67] | 48 | -0.60 | -0.39 | 0.14 |
+| common benchmarks | non-English | joint | ln_L | -0.41 [-0.55, -0.23] | 48 | -0.60 | -0.39 | 0.21 |
+| common benchmarks | non-English | joint | ln_share | +0.34 [+0.23, +0.47] | 48 | -0.60 | -0.39 | 0.21 |
+| common benchmarks | non-English | count only | ln_L | -3.62 [-4.41, -2.86] | 48 | -0.60 | -0.39 | 0.16 |
+| common benchmarks | non-English | share only | ln_share | +3.12 [+1.65, +4.32] | 48 | -0.60 | -0.39 | 0.18 |
+| common benchmarks | non-English | joint | ln_L | -2.52 [-3.65, -1.32] | 48 | -0.60 | -0.39 | 0.25 |
+| common benchmarks | non-English | joint | ln_share | +2.31 [+0.71, +3.52] | 48 | -0.60 | -0.39 | 0.25 |
+| common benchmarks | tier L8 | count only | ln_L | -0.65 [-0.81, -0.46] | 8 | -0.49 | -0.67 | 0.33 |
+| common benchmarks | tier L8 | share only | ln_share | +1.20 [+0.77, +1.77] | 8 | -0.49 | -0.67 | 0.33 |
+| common benchmarks | tier L8 | joint | ln_L | -0.39 [-0.48, -0.12] | 8 | -0.49 | -0.67 | 0.40 |
+| common benchmarks | tier L8 | joint | ln_share | +0.71 [+0.36, +1.07] | 8 | -0.49 | -0.67 | 0.40 |
+| common benchmarks | tier L8 | count only | ln_L | -3.12 [-4.95, -2.28] | 8 | -0.49 | -0.67 | 0.31 |
+| common benchmarks | tier L8 | share only | ln_share | +6.23 [+4.17, +10.02] | 8 | -0.49 | -0.67 | 0.36 |
+| common benchmarks | tier L8 | joint | ln_L | -1.57 [-2.97, -0.98] | 8 | -0.49 | -0.67 | 0.41 |
+| common benchmarks | tier L8 | joint | ln_share | +4.26 [+2.07, +7.85] | 8 | -0.49 | -0.67 | 0.41 |
+| common benchmarks | tier L15 | count only | ln_L | -0.49 [-0.75, -0.18] | 7 | -0.47 | -0.54 | 0.14 |
+| common benchmarks | tier L15 | share only | ln_share | +0.62 [+0.19, +1.14] | 7 | -0.47 | -0.54 | 0.15 |
+| common benchmarks | tier L15 | joint | ln_L | -0.31 [-0.50, -0.07] | 7 | -0.47 | -0.54 | 0.19 |
+| common benchmarks | tier L15 | joint | ln_share | +0.42 [+0.05, +0.86] | 7 | -0.47 | -0.54 | 0.19 |
+| common benchmarks | tier L15 | count only | ln_L | -3.73 [-4.81, -2.57] | 7 | -0.47 | -0.54 | 0.22 |
+| common benchmarks | tier L15 | share only | ln_share | +4.11 [+3.40, +5.36] | 7 | -0.47 | -0.54 | 0.18 |
+| common benchmarks | tier L15 | joint | ln_L | -2.66 [-4.00, -1.33] | 7 | -0.47 | -0.54 | 0.26 |
+| common benchmarks | tier L15 | joint | ln_share | +2.36 [+1.50, +2.92] | 7 | -0.47 | -0.54 | 0.26 |
+| common benchmarks | tier L30 | count only | ln_L | -0.23 [-0.49, +0.08] | 15 | -0.16 | -0.20 | 0.01 |
+| common benchmarks | tier L30 | share only | ln_share | +0.50 [+0.28, +0.83] | 15 | -0.16 | -0.20 | 0.11 |
+| common benchmarks | tier L30 | joint | ln_L | -0.06 [-0.36, +0.27] | 15 | -0.16 | -0.20 | 0.11 |
+| common benchmarks | tier L30 | joint | ln_share | +0.50 [+0.27, +0.82] | 15 | -0.16 | -0.20 | 0.11 |
+| common benchmarks | tier L30 | count only | ln_L | -1.13 [-1.98, -0.28] | 15 | -0.16 | -0.20 | 0.01 |
+| common benchmarks | tier L30 | share only | ln_share | +2.33 [+1.03, +3.69] | 15 | -0.16 | -0.20 | 0.13 |
+| common benchmarks | tier L30 | joint | ln_L | -0.38 [-1.37, +0.47] | 15 | -0.16 | -0.20 | 0.13 |
+| common benchmarks | tier L30 | joint | ln_share | +2.28 [+0.98, +3.71] | 15 | -0.16 | -0.20 | 0.13 |
+| common benchmarks | tier L50 | share only | ln_share | +0.19 [+0.13, +0.30] | 19 | 0.00 |  | 0.09 |
+| common benchmarks | tier L50 | share only | ln_share | +2.03 [-0.41, +3.93] | 19 | 0.00 |  | 0.14 |
+| BPB | all languages | count only | ln_L | -2.02 [-2.81, -1.38] | 50 | -0.61 | -0.36 | 0.11 |
+| BPB | all languages | share only | ln_share | +5.74 [+5.48, +6.06] | 50 | -0.61 | -0.36 | 0.95 |
+| BPB | all languages | joint | ln_L | +0.17 [-0.02, +0.47] | 50 | -0.61 | -0.36 | 0.95 |
+| BPB | all languages | joint | ln_share | +5.80 [+5.51, +6.13] | 50 | -0.61 | -0.36 | 0.95 |
+| BPB | non-English | count only | ln_L | -2.48 [-2.94, -2.04] | 49 | -0.61 | -0.39 | 0.12 |
+| BPB | non-English | share only | ln_share | +5.73 [+5.46, +6.06] | 49 | -0.61 | -0.39 | 0.95 |
+| BPB | non-English | joint | ln_L | +0.32 [+0.13, +0.52] | 49 | -0.61 | -0.39 | 0.95 |
+| BPB | non-English | joint | ln_share | +5.84 [+5.52, +6.17] | 49 | -0.61 | -0.39 | 0.95 |
+| BPB | tier L8 | count only | ln_L | -1.94 [-3.07, -1.14] | 8 | -0.49 | -0.67 | 0.49 |
+| BPB | tier L8 | share only | ln_share | +5.06 [+4.76, +5.33] | 8 | -0.49 | -0.67 | 0.96 |
+| BPB | tier L8 | joint | ln_L | -0.19 [-0.25, -0.01] | 8 | -0.49 | -0.67 | 0.96 |
+| BPB | tier L8 | joint | ln_share | +4.82 [+4.53, +5.09] | 8 | -0.49 | -0.67 | 0.96 |
+| BPB | tier L15 | count only | ln_L | -2.61 [-2.70, -2.51] | 7 | -0.47 | -0.54 | 0.32 |
+| BPB | tier L15 | share only | ln_share | +5.50 [+5.26, +5.68] | 7 | -0.47 | -0.54 | 0.97 |
+| BPB | tier L15 | joint | ln_L | -0.19 [-0.37, -0.06] | 7 | -0.47 | -0.54 | 0.98 |
+| BPB | tier L15 | joint | ln_share | +5.37 [+5.01, +5.63] | 7 | -0.47 | -0.54 | 0.98 |
+| BPB | tier L30 | count only | ln_L | -1.24 [-1.60, -0.86] | 15 | -0.16 | -0.20 | 0.01 |
+| BPB | tier L30 | share only | ln_share | +6.10 [+5.57, +6.56] | 15 | -0.16 | -0.20 | 0.95 |
+| BPB | tier L30 | joint | ln_L | +0.80 [+0.36, +1.24] | 15 | -0.16 | -0.20 | 0.95 |
+| BPB | tier L30 | joint | ln_share | +6.20 [+5.66, +6.66] | 15 | -0.16 | -0.20 | 0.95 |
+| BPB | tier L50 | share only | ln_share | +5.93 [+5.49, +6.45] | 20 |  |  | 0.95 |
+
+**How much of the entry to L50 change each term explains** (joint fit, every benchmark / BPB, applied to each non-English language's ln L and ln share change; mean over languages): acc: observed -0.30, count part -0.44, share part -0.08 (29 languages); bbpb: observed -0.98, count part -0.84, share part -0.85 (29 languages); bpb: observed -1.06, count part +0.18, share part -1.40 (29 languages).
+
+**Clearest single partner examples** (accuracy points, X minus Y, mean over the six sizes with its 95 % t interval, every size the same sign, ranked by z against seed noise; one row per task):
+
+| swap | benchmark | target | relation to X or Y | X - Y | at 1.7B | z |
+|---|---|---|---|---|---|---|
+| L2 ZH vs A | MultiBLiMP | uk | same subfamily | -18.84 [-26.55, -11.13] | -25.66 | -24.8 |
+| L2 ES vs ZH | HellaSwag (Okapi) | pt | same subfamily | +5.47 [+1.25, +9.70] | 11.08 | 23.0 |
+| L2 ZH vs A | MultiBLiMP | be | same subfamily | -15.32 [-20.61, -10.02] | -21.67 | -20.2 |
+| L2 ES vs ZH | MultiBLiMP | gl | same subfamily | +11.07 [+9.53, +12.61] | 11.42 | 14.6 |
+| L2 ES vs ZH | HellaSwag (Okapi) | fr | same subfamily | +3.06 [+0.53, +5.58] | 6.21 | 12.8 |
+| L2 ES vs ZH | Global-MMLU | pt | same subfamily | +1.75 [+0.42, +3.07] | 3.93 | 12.1 |
+| L2 ZH vs A | MultiBLiMP | bg | same subfamily | -8.94 [-12.79, -5.09] | -13.79 | -11.8 |
+| L2 ES vs ZH | MultiBLiMP | ca | same subfamily | +8.87 [+3.45, +14.29] | 16.73 | 11.7 |
+| L2 ES vs ZH | MultiBLiMP | pt | same subfamily | +8.33 [+7.09, +9.58] | 9.71 | 11.0 |
+| L2 ES vs ZH | LAMBADA | it | same subfamily | +4.31 [+3.49, +5.13] | 3.90 | 10.8 |
+
+**Clearest single adding-languages examples, non-English** (same reading):
+
+| step | benchmark | language | change | at 1.7B | z |
+|---|---|---|---|---|---|
+| L2->L50 (entry) | HellaSwag (Okapi) | ru | -7.68 [-10.28, -5.07] | -3.61 | -24.8 |
+| L2->L50 (entry) | XStoryCloze | ru | -8.31 [-10.47, -6.15] | -5.34 | -22.9 |
+| L2->L50 (entry) | HellaSwag (Okapi) | ru | -3.88 [-4.95, -2.81] | -2.89 | -16.3 |
+| L8->L50 (entry) | HellaSwag (Okapi) | de | -4.84 [-6.61, -3.08] | -2.22 | -15.7 |
+| L8->L50 (entry) | HellaSwag (Okapi) | fr | -4.63 [-6.29, -2.98] | -1.81 | -15.0 |
+| L8->L50 (entry) | HellaSwag (Okapi) | it | -3.32 [-4.80, -1.84] | -0.94 | -10.7 |
+| L8->L50 (entry) | HellaSwag (Okapi) | es | -3.19 [-4.70, -1.68] | -0.95 | -10.3 |
+| L2->L50 (entry) | Global PIQA (parallel) | ru | -8.24 [-12.93, -3.54] | -9.15 | -9.7 |
+
+**Small vs large (sign agreement with 1.7B, every effect).** adding languages acc 90M 0.50 [0.45, 0.55]; adding languages bbpb 90M 0.49 [0.46, 0.53]; adding languages bpb 90M 0.71 [0.61, 0.82]; partner swap acc 90M 0.52 [0.50, 0.54]; partner swap bbpb 90M 0.51 [0.43, 0.56]; partner swap bpb 90M 0.69 [0.65, 0.74]; adding languages acc 175M 0.48 [0.45, 0.52]; adding languages bbpb 175M 0.51 [0.46, 0.56]; adding languages bpb 175M 0.70 [0.59, 0.80]; partner swap acc 175M 0.52 [0.48, 0.58]; partner swap bbpb 175M 0.41 [0.35, 0.47]; partner swap bpb 175M 0.76 [0.72, 0.79]; adding languages acc 350M 0.49 [0.45, 0.56]; adding languages bbpb 350M 0.54 [0.50, 0.59]; adding languages bpb 350M 0.70 [0.59, 0.82]; partner swap acc 350M 0.52 [0.50, 0.55]; partner swap bbpb 350M 0.40 [0.35, 0.45]; partner swap bpb 350M 0.74 [0.69, 0.78]; adding languages acc 600M 0.49 [0.45, 0.53]; adding languages bbpb 600M 0.54 [0.51, 0.58]; adding languages bpb 600M 0.75 [0.63, 0.86]; partner swap acc 600M 0.53 [0.50, 0.57]; partner swap bbpb 600M 0.48 [0.44, 0.51]; partner swap bpb 600M 0.78 [0.75, 0.82]; adding languages acc 1B 0.48 [0.45, 0.51]; adding languages bbpb 1B 0.49 [0.44, 0.53]; adding languages bpb 1B 0.64 [0.54, 0.76]; partner swap acc 1B 0.55 [0.52, 0.59]; partner swap bbpb 1B 0.54 [0.48, 0.59]; partner swap bpb 1B 0.77 [0.73, 0.81].
+
+**Small vs large, 1.7B effect beyond seed noise.** adding languages acc 90M 0.64 [0.45, 0.84] (n=36); adding languages bbpb 90M 0.57 [0.43, 0.69] (n=115); adding languages bpb 90M 1.00 [1.00, 1.00] (n=12); partner swap acc 90M 0.58 [0.53, 0.65] (n=206); partner swap bbpb 90M 0.49 [0.37, 0.64] (n=59); partner swap bpb 90M 0.90 [0.86, 0.95] (n=208); adding languages acc 175M 0.65 [0.51, 0.78] (n=51); adding languages bbpb 175M 0.67 [0.57, 0.79] (n=115); adding languages bpb 175M 1.00 [1.00, 1.00] (n=12); partner swap acc 175M 0.76 [0.72, 0.82] (n=228); partner swap bbpb 175M 0.32 [0.17, 0.58] (n=59); partner swap bpb 175M 0.93 [0.89, 0.97] (n=208); adding languages acc 350M 0.63 [0.50, 0.73] (n=54); adding languages bbpb 350M 0.63 [0.54, 0.74] (n=115); adding languages bpb 350M 1.00 [1.00, 1.00] (n=12); partner swap acc 350M 0.68 [0.63, 0.74] (n=240); partner swap bbpb 350M 0.29 [0.16, 0.58] (n=59); partner swap bpb 350M 0.96 [0.92, 0.98] (n=208); adding languages acc 600M 0.58 [0.49, 0.72] (n=60); adding languages bbpb 600M 0.56 [0.46, 0.67] (n=115); adding languages bpb 600M 1.00 [1.00, 1.00] (n=12); partner swap acc 600M 0.71 [0.59, 0.79] (n=260); partner swap bbpb 600M 0.49 [0.37, 0.71] (n=59); partner swap bpb 600M 0.97 [0.94, 0.99] (n=208); adding languages acc 1B 0.51 [0.35, 0.65] (n=67); adding languages bbpb 1B 0.50 [0.42, 0.60] (n=115); adding languages bpb 1B 1.00 [1.00, 1.00] (n=12); partner swap acc 1B 0.83 [0.76, 0.87] (n=275); partner swap bbpb 1B 0.42 [0.32, 0.60] (n=59); partner swap bpb 1B 0.99 [0.98, 1.00] (n=208).
+
+**Small vs large by target script (partner swaps, beyond seed noise).** Latin acc 90M 0.59 [0.51, 0.67] (n=142, 25 languages); Latin bbpb 90M 0.52 [0.33, 0.83] (n=29, 14 languages); Latin bpb 90M 0.91 [0.86, 0.96] (n=116, 39 languages); non-Latin acc 90M 0.56 [0.42, 0.76] (n=64, 24 languages); non-Latin bbpb 90M 0.47 [0.28, 0.61] (n=30, 10 languages); non-Latin bpb 90M 0.89 [0.82, 0.96] (n=92, 29 languages); Latin acc 175M 0.80 [0.73, 0.86] (n=161, 25 languages); Latin bbpb 175M 0.28 [0.11, 0.62] (n=29, 14 languages); Latin bpb 175M 0.91 [0.85, 0.97] (n=116, 39 languages); non-Latin acc 175M 0.67 [0.63, 0.75] (n=67, 23 languages); non-Latin bbpb 175M 0.37 [0.19, 0.60] (n=30, 10 languages); non-Latin bpb 175M 0.95 [0.89, 0.99] (n=92, 29 languages); Latin acc 350M 0.69 [0.64, 0.76] (n=165, 26 languages); Latin bbpb 350M 0.24 [0.11, 0.56] (n=29, 14 languages); Latin bpb 350M 0.97 [0.94, 1.00] (n=116, 39 languages); non-Latin acc 350M 0.65 [0.48, 0.75] (n=75, 23 languages); non-Latin bbpb 350M 0.33 [0.15, 0.61] (n=30, 10 languages); non-Latin bpb 350M 0.93 [0.87, 0.99] (n=92, 29 languages); Latin acc 600M 0.74 [0.58, 0.84] (n=174, 28 languages); Latin bbpb 600M 0.45 [0.27, 0.80] (n=29, 14 languages); Latin bpb 600M 0.97 [0.93, 0.99] (n=116, 39 languages); non-Latin acc 600M 0.66 [0.55, 0.77] (n=86, 25 languages); non-Latin bbpb 600M 0.53 [0.41, 0.71] (n=30, 10 languages); non-Latin bpb 600M 0.98 [0.93, 1.00] (n=92, 29 languages); Latin acc 1B 0.87 [0.79, 0.93] (n=187, 29 languages); Latin bbpb 1B 0.48 [0.29, 0.76] (n=29, 14 languages); Latin bpb 1B 1.00 [1.00, 1.00] (n=116, 39 languages); non-Latin acc 1B 0.73 [0.59, 0.82] (n=88, 26 languages); non-Latin bbpb 1B 0.37 [0.21, 0.57] (n=30, 10 languages); non-Latin bpb 1B 0.98 [0.94, 1.00] (n=92, 29 languages).
+
+Figures: [by language](pretraining/predictivity_seeds/review3/review3_add_languages_by_language.png) · [partner effects](pretraining/predictivity_seeds/review3/review3_partner_effects.png) · [small vs large](pretraining/predictivity_seeds/review3/review3_small_vs_large.png); per benchmark: `review3_by_benchmark.csv` (175 rows), every example: `review3_examples.csv`.
+<!-- END auto:review3-language-effects -->
+
+![Partner effects by relation](pretraining/predictivity_seeds/review3/review3_partner_effects.png)
+
+Population: deep, seed 1904, untrained targets (rule-2 exception), mean over 90M–1.7B, one value per target language;
+accuracy tasks gated per size. The L15 and L30 B vs A swaps have no accuracy marker because their untrained
+evaluations cover fewer than four sizes.
+
+GitHub: [review3_partner_effects.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_partner_effects.png) · [review3_partner_effects.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_partner_effects.csv) · [review3_partner_by_target.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_partner_by_target.csv) · [review3_examples.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_examples.csv) · [review3_by_benchmark.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_by_benchmark.csv)
+
+**Key findings (partners).**
+- **A partner language helps untrained languages of its own subfamily, and little else.** Pooled over the six swaps,
+  a same-subfamily partner lifts accuracy by +1.9 points [+0.9, +3.5] (20 targets, 95 % positive) and BPB by +6.2 %
+  [+4.2, +8.6] (45 targets). The same top-level family alone gives +0.4 points [+0.2, +0.7] and +0.8 % [+0.0, +1.8].
+  A shared script alone gives nothing on accuracy (−0.04 [−0.34, +0.20]) and an interval through 0 on BPB.
+- **Spanish lifts Romance.** L2 ES vs A on Portuguese HellaSwag: +4.8 points [+1.8, +7.8], every size positive and
+  +8.3 at 1.7B. French HellaSwag +2.2 [+0.6, +3.8], Italian +2.0 [+0.5, +3.5]. Portuguese BPB +17.8 % [+16.5, +19.1].
+  The list swap at L8 says the same: scheme A (Spanish, French, Italian) beats B (Greek, Persian, Thai) on Portuguese
+  HellaSwag by 2.5 points [0.8, 4.2] and on Catalan by 1.6 [0.2, 3.1].
+- **Russian lifts East Slavic, the largest effects in the grid.** Swapping Russian for Chinese costs Ukrainian
+  MultiBLiMP 18.8 points [11.1, 26.6] (25.7 at 1.7B) and Belarusian 15.3 [10.0, 20.6]; Ukrainian BPB moves by 51 %.
+- **Script without family can matter (Cyrillic, through Russian).** Russian (vs Chinese) lifts Kazakh, a Turkic
+  language in Cyrillic script, by 1.3 accuracy points [0.7, 1.9] over eight tasks and 26 % BPB [23, 29], and Kyrgyz
+  BPB by 20 % [18, 23]. Pooled over every script-only target the accuracy effect is zero, so this is a Cyrillic
+  (and possibly loanword) effect, not a general script effect.
+- **Partners do not help languages the model already trains.** For targets trained by both lists (B vs A at
+  L15/L30, own-share adjusted), a related partner moves accuracy by −0.13 [−0.26, −0.01] and BPB by +0.3 %
+  [+0.0, +0.8] (8 targets): transfer shows up where a language has no data of its own.
+- **Per benchmark** (`review3_by_benchmark.csv`, same-subfamily partner on untrained targets, bootstrap over
+  languages): MultiBLiMP +2.1 [+0.5, +3.8], XNLI +1.8 [+0.1, +3.7], ARC (Okapi) +1.1 [+0.4, +1.9], HellaSwag
+  +1.0 [+0.4, +1.7], INCLUDE +1.0 [+0.1, +1.8], Belebele +0.7 [+0.2, +1.2], Global-MMLU +0.6 [+0.4, +0.8]. Knowledge
+  benchmarks move least, grammar and commonsense completion most.
+
+**Key findings (adding languages).**
+- **The BPB curse is the token share.** Per unit ln share, BPB moves by 5.7 % [5.4, 6.0] and accuracy by 0.39
+  points [0.27, 0.52] (A vs AT3, 49 languages; English, whose share AT3 does not change, moves by −0.1). That one
+  elasticity, estimated on non-English languages, predicts English's L1 → L2 BPB loss out of sample: −4.2 % observed,
+  −0.25 % [−0.64, +0.15] left after the adjustment. Likewise for Russian at L2 → L8 (−6.7 % observed, +0.1 % left).
+  After the adjustment, adding languages slightly helps non-English BPB (+0.6 % at L8 → L15, +0.4 % at L30 → L50) and
+  slightly hurts it at L15 → L30 (−0.5 %).
+- **The accuracy curse is small and only partly share.** Non-English accuracy falls by 0.1–0.2 points per step
+  (L8 → L15 −0.19 [−0.24, −0.14], L30 → L50 −0.10 [−0.16, −0.04]), and about 0.1 point per step remains after the
+  share adjustment. From entry to L50, the L8 languages lose 0.6 points [0.4, 0.7], the L15 ones 0.2 [0.1, 0.4], the
+  L30 ones 0.1 [0.0, 0.2]: the languages that lose most share lose most. Russian, from 50 % at L2 to 10 % at L50,
+  loses 2.0 points (HellaSwag 3.9 [2.8, 4.9], INCLUDE 4.1 [2.6, 5.6]).
+- **English at a fixed 50 % share pays a small curse.** From L2 to L50 English loses 0.6 accuracy points
+  [0.5, 0.8] and 0.45 % BPB [0.1, 0.8] (deep; shallow 0.4 points and 0.6 %), in line with rq15's under-1 % BPB bound.
+  Halving its data (L1 → L2) costs 1.35 points [0.9, 1.8], HellaSwag 4.5.
+- **Tier, not script or family, orders the loss.** By script, Cyrillic languages lose most (−0.8 points, 3
+  languages, interval [−2.0, −0.2] driven by Russian), Latin −0.3, other scripts −0.15; Indo-European −0.3 against
+  −0.3 for other families. With three Cyrillic languages and one of them Russian, the script split is not a finding.
+
+**Key findings (small vs large).**
+- **BPB effects keep their sign; single-task accuracy effects mostly do not.** For partner swaps, the sign at a proxy
+  matches 1.7B on 69–78 % of (contrast, task) BPB effects and on 90–99 % of those whose 1.7B effect clears seed noise.
+  For accuracy it is 52–55 % on every effect and 58–83 % on the ones that clear seed noise (0.83 [0.76, 0.87] at 1B,
+  0.58 [0.53, 0.65] at 90M). The adding-languages accuracy effects are a coin flip per task at every size (0.48–0.50):
+  the curse is a small average over tasks, not a reproducible per-task effect.
+- **So read the direction from BPB at a proxy, and from the language mean, not the single task, on accuracy.** The
+  Romance and Slavic examples above have the same sign at every size, which is what the size interval encodes.
+
+**Key findings (script without Latin).**
+- **The subfamily effect holds on both sides of the Latin split.** Same-subfamily partner on untrained targets:
+  Latin +1.3 accuracy points [+0.6, +2.0] (13 targets) and +6.6 % BPB [+3.9, +9.7] (24); non-Latin +3.2
+  [+0.8, +7.3] (7) and +6.3 % [+3.3, +9.6] (21). The family-only effect is +0.4 on both sides (Latin [+0.2, +0.8],
+  non-Latin [+0.2, +0.7]).
+- **A shared Latin script alone does nothing; a shared non-Latin script alone is Cyrillic and reaches BPB only.**
+  Latin script-only: +0.04 points [−0.04, +0.13] (20 targets), −0.7 % BPB [−1.9, +0.8] (15). Non-Latin script-only:
+  −0.2 points [−1.5, +0.8] (6 targets) and +5.1 % BPB [−0.8, +11.3] (5, at the readability floor). In the two L2
+  swaps that drop Russian it is +15 % and +14 % BPB (Kazakh, Kyrgyz, Mongolian): Russian lifts Cyrillic Turkic and
+  Mongolic BPB but not their accuracy.
+- **Adding languages, by script.** Entry to L50 on non-Latin languages −0.3 points [−0.7, −0.1] (12), Latin −0.3
+  [−0.4, −0.2] (17): no script difference. Cyrillic alone (3 languages) is too few to read.
+- **Small vs large does not depend on the script either.** Partner swaps, effects beyond seed noise at 1.7B: BPB sign
+  agreement 0.91–1.00 (Latin) and 0.89–0.98 (non-Latin); accuracy 0.59–0.87 and 0.56–0.73.
+
+**Key findings (language count vs own token share).**
+- **BPB follows the share alone.** Jointly, BPB moves +5.8 % [+5.5, +6.1] per unit ln share and +0.2 % [−0.0, +0.5]
+  per unit ln L (all languages; within R² 0.95). Alone, ln L reads −2.0 % [−2.8, −1.4], which is the share it
+  stands in for. Per language (15 languages with AT3 and three L, bootstrap over sizes): the share coefficient
+  is positive beyond its interval in all 15; the count coefficient is small (median −0.12), negative beyond its
+  interval in 6 and positive in none. In accuracy, 4 of 15 languages have a count coefficient below 0 and 4 a share
+  coefficient above 0 beyond their intervals (medians −0.33 and +0.45).
+- **Accuracy and bBPB carry a count effect at a fixed share.** Jointly, accuracy moves −0.42 points [−0.62, −0.28]
+  per unit ln L and +0.34 [+0.20, +0.48] per unit ln share; bBPB −0.8 % [−1.3, −0.5] and +3.5 % [+3.0, +4.1]. On the
+  common benchmarks the count term is larger for bBPB (−2.2 % [−3.4, −1.4]) and the same for accuracy (−0.46
+  [−0.56, −0.28]). Per doubling of L at a fixed share: −0.29 accuracy points, −0.6 % bBPB, +0.1 % BPB.
+- **How much of the entry to L50 change each explains** (joint fit applied to each non-English language's own ln L
+  and ln share change, mean over 29 languages): accuracy −0.30 observed, −0.44 count, −0.08 share; bBPB −0.98,
+  −0.84, −0.85; BPB −1.06, +0.18, −1.40. The accuracy "curse" is the count, the BPB one is the share, bBPB is half
+  each.
+- **By tier**, accuracy: L8 languages count −0.31 [−0.58, −0.23] and share +0.64 [+0.09, +0.86]; L15 −0.33
+  [−0.52, −0.20] and +0.61 [+0.03, +1.05]; L30 −0.34 [−0.71, +0.03] and +0.34 [+0.14, +0.64]. L50 languages have
+  one L, so share only (+0.23 [+0.11, +0.39]).
+
+**Key findings (task level and three scorings).**
+- **Task-level distribution** (`review3_task_level_summary.csv`, one benchmark in one language per row). Same-subfamily
+  partner, accuracy: median +0.6 points (IQR +0.0 to +1.7) over 346 tasks of 25 languages, 25 % with a size interval
+  above 0 and 2 % below. Unrelated targets: median 0.0, 5 % above and 3 % below (the false-positive floor). Adding
+  languages, entry to L50, accuracy: median −0.3 (IQR −0.9 to +0.0), 16 % below 0 and none above; bBPB median −1.1 %,
+  19 % below.
+- **The three scorings agree on the examples.** On the clearest accuracy examples the language's BPB moves the same
+  way and more (Portuguese +21.9 % with Spanish instead of Chinese, Ukrainian −50.7 % with Chinese instead of
+  Russian); where a bBPB twin exists (English L1 → L2) it moves the same way (HellaSwag −3.8 %, ARC −11.9 %, Global-MMLU −6.1 %).
+- **bBPB small vs large is at or below chance for partner swaps** (0.29–0.49 on effects beyond seed noise): its swap rows are
+  trained-by-both targets only, where the partner effect itself is near zero.
+
+![Partner effects as a heatmap](pretraining/predictivity_seeds/review3/review3_partner_effects_heatmap.png)
+
+GitHub: [review3_partner_effects_heatmap.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_partner_effects_heatmap.png) · [CSV](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_partner_effects_heatmap.csv) · paper version `review3_partner_effects_heatmap_paper.png`
+
+![The clearest examples, per size and in three scorings](pretraining/predictivity_seeds/review3/review3_examples_heatmap.png)
+
+GitHub: [review3_examples_heatmap.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_examples_heatmap.png) · [CSV](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_examples_heatmap.csv) · paper version `review3_examples_heatmap_paper.png`
+
+![Count vs share](pretraining/predictivity_seeds/review3/review3_count_vs_share_heatmap.png)
+
+GitHub: [review3_count_vs_share_heatmap.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_count_vs_share_heatmap.png) · [CSV](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_count_vs_share_heatmap.csv) · [review3_count_vs_share.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_count_vs_share.csv) · [by language](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_count_vs_share_by_language.csv) · paper version `review3_count_vs_share_heatmap_paper.png`
+
+![Per benchmark](pretraining/predictivity_seeds/review3/review3_by_benchmark_heatmap.png)
+
+GitHub: [review3_by_benchmark_heatmap.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_by_benchmark_heatmap.png) · [CSV](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_by_benchmark_heatmap.csv) · [review3_task_level_summary.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_task_level_summary.csv)
+
+Population for the four heatmaps: deep, seed 1904, 90M–1.7B; * marks a 95 % interval excluding 0 (bootstrap over
+target languages for the partner and benchmark maps, over languages for count vs share, t over sizes for the
+examples); colour scaled per panel, per scoring, per column or per row as each caption says; white = no value.
+
+**Limitations.**
+- **Language count is confounded with token share.** The adjustment rests on one elasticity estimated across
+  languages from the temperature contrast, which also moves the partners' shares; it is a linear approximation in ln
+  share. English is the only language whose share does not move with L. The joint fit separates the two only as
+  far as the AT3 contrast moves the share at a fixed L (within correlation −0.36), and it is linear in ln L and
+  ln share.
+- **One seed per effect.** Every effect is read on seed 1904; replicate seeds give the noise yardstick only (three
+  seeds at 175M/600M/1B, a handful of cells), and their RMS is pooled per benchmark family.
+- **The swaps are few and confounded with data.** Three L2 partners and three B vs A list swaps. ES repeats Spanish
+  3.5 times at 1.7B (RULES.md, "Second-language repetition"), which the unrelated-target baseline absorbs only if it
+  is a uniform shift. Untrained-language evaluations cover the deep L1/L2/L8 cells fully and L15/L30 B partly.
+- **Relatedness labels are coarse.** `languages.json` gives Chinese no subfamily and labels Japanese's script
+  "Kanji and Kana", not Han, so the Chinese partner's +7.4 % BPB [5.9, 8.9] on Japanese counts as unrelated. Close
+  varieties (Nynorsk with Norwegian, Galician with Spanish) inflate the subfamily effect.
+- **Per-benchmark and per-language intervals are over six sizes** (five degrees of freedom), and the population of
+  gated tasks changes across sizes (rule 13); the tables carry the task counts.
+
+**Follow-ups.**
+- The share-adjustment with the elasticity estimated per resource tier, to test whether the BPB residual (help at
+  L8 → L15 and L30 → L50, hurt at L15 → L30) survives a non-linear share response.
+- The Japanese–Chinese and Cyrillic-Turkic cases with a script label on characters rather than on writing systems.
+- Re-read the L15/L30 B vs A accuracy swaps once their untrained evaluations reach four sizes.
+
+![Each language from its first L to L50](pretraining/predictivity_seeds/review3/review3_add_languages_by_language.png)
+
+GitHub: [review3_add_languages_by_language.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_add_languages_by_language.png) · [review3_add_languages_by_language.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_add_languages_by_language.csv) · [review3_add_languages_by_step.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_add_languages_by_step.csv) · [review3_own_share_elasticity.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_own_share_elasticity.csv)
+
+![Small vs large](pretraining/predictivity_seeds/review3/review3_small_vs_large.png)
+
+GitHub: [review3_small_vs_large.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_small_vs_large.png) · [review3_small_vs_large.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/review3/review3_small_vs_large.csv)
+
 ## Extensions from other sweeps
 
 None. The language-transfer analysis exists on the ladder only (`predictivity_seeds`, `predictivity`).
@@ -457,3 +914,6 @@ ladder's in any case (a different harness, task set and reference size).
 - `…/facts.json`: the numbers the paper quotes.
 - `pretraining/predictivity/language_panel.{png,csv}`: the minimal language
   panel (`language_panel.py`).
+- `pretraining/predictivity_seeds/review3/review3_*`: the score effects of the
+  language mix (`review3_language_effects.py`): adding languages, partner swaps,
+  per benchmark, examples, small vs large.

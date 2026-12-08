@@ -335,6 +335,14 @@ pass "rq15 — the ATLAS comparison"
 lane rq15 rq02
 run $PY analysis/rq15_atlas_comparison/atlas.py --pool predictivity_seeds
 
+pass "rq06 review3 — which languages help or hurt which (score effects of the language mix)"
+# reads the finals WITH untrained languages (rule 2 exception for the partner-swap targets), the gate mask and
+# rq15's reconstructed token shares (own-share adjustment), so it follows rq15
+lane rq06r3 rq15 gate
+LT_FINALS=${REVIEW_DIR:-${TMPDIR:-/tmp}/snr-review}/finals_seeds_untrained.pkl; mkdir -p "$(dirname "$LT_FINALS")"
+fresh "$LT_FINALS" || run $PY -c "import sys; from analysis.utils import finals, ladder_frame; finals(ladder_frame('predictivity_seeds', untrained=True)).to_pickle(sys.argv[1])" "$LT_FINALS"
+run $PY analysis/rq06_language_transfer/review3_language_effects.py --finals "$LT_FINALS"
+
 pass "rq07 — external frameworks"
 # rq07 needs the AllenAI-side SNR table (built from the DataDecide
 # `datadecide_intermediate` split on HF, on our noise window, noise and metric:
@@ -452,7 +460,7 @@ lane rq11 rq02
 run $PY analysis/rq11_evaluation_recipe/recipe.py --pool predictivity
 
 pass "report figures and the rules check"
-lane final bpb gate rq00 rq01 da rq02 rq04snr rq04 rq05 rq03 rq06 rq07 rq13 rq08 rq12 rq09 rq09da rq10 review rq11
+lane final bpb gate rq00 rq01 da rq02 rq04snr rq04 rq05 rq03 rq06 rq15 rq06r3 rq07 rq13 rq08 rq12 rq09 rq09da rq10 review rq11
 run $PY analysis/report_figures/make_figures.py
 # every table on disk against analysis/RULES.md (rule 14)
 run $PY analysis/check_rules.py --quiet
