@@ -114,7 +114,7 @@ By default, we evaluate each model only on the languages included in its trainin
 \paragraph{Benchmark bits-per-byte (bBPB)}
 %We score the log-likelihood of a benchmark's own answer text (benchmark BPB). 
 For every benchmark with a gold answer, we also score the gold answer by its log-likelihood, normalized by its length in UTF-8 bytes. %The bBPB of a task is the mean over its items of $-\log p(a^{*} \mid x) / (\ln 2 \cdot |a^{*}|)$, where $a^{*}$ is the gold answer of item $x$ and $|a^{*}|$ its length in UTF-8 bytes.
-Lower bBPB is better, and it has no chance level. We propose it as measurement where benchmark accuracy is not above chance.
+Lower bBPB is better, and it has no chance level. Following \citet{heineman_signal_2025}, we use it where benchmark accuracy is not above chance.
 For an item $x$ with gold answer $a^{*}$, the Harness gives the log-likelihood $\log p(a^{*} \mid x)$ of the gold continuation in nats. Over the $n$ items of a task, with $|a^{*}|$ being the length of the gold continuation in UTF-8 bytes,
 \[
 \mathrm{bBPB}_{b_\ell} = \frac{1}{n} \sum_{x} \frac{-\log p(a^{*} \mid x)}{\ln 2 \cdot |a^{*}|}.

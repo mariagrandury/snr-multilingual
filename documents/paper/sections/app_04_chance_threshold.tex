@@ -70,7 +70,76 @@ Each reformulated task goes through the same threshold as its original, on the s
 
 \paragraph{Dropping the letters moves whole benchmarks above chance.} At 1.7B, RF passes in 86 of 105 Belebele, 35 of 37 Global-MMLU and 31 of 43 INCLUDE tasks (one per language and script, including the untrained languages read on the build-A runs that are evaluated on every language), against 5, 1 and 3 for the originals (McNemar $p \le 5.8 \times 10^{-8}$). The difference is significant at every size for Belebele and Global-MMLU and from 175M for INCLUDE. 
 
-\paragraph{The LLM rewrite further improves results.} LLM-RF Belebele passes in every trained language at every size, and LLM-RF INCLUDE in 32 of 43 languages at 1.7B. The rewrite introduces no length cue: the correct option is the single longest in 22.2\% of the original items and 21.9\% of the rewritten ones, against 25\% by chance. Figure~\ref{fig:app_rq00_task_reformulation} gives the results per benchmark and size.
+\paragraph{The LLM rewrite raises Belebele further, partly without the language.} LLM-RF Belebele passes in every trained language at every size. English-only runs, however, also pass it on nearly every non-English language, 7--9 pp above chance on average against 3--4 pp for RF, so much of this pass and of its gain over RF does not require the language. LLM-RF INCLUDE passes in 32 of 43 languages at 1.7B, and on English-only runs its rewrite brings no detectable gain over RF ($-$0.1 pp [$-$0.6, +0.4] at 1.7B, languages resampled). The rewrite introduces no length cue: the correct option is the single longest in 22.2\% of the original items and 21.9\% of the rewritten ones, against 25\% by chance. Figure~\ref{fig:app_rq00_task_reformulation} gives the results per benchmark and size.
+
+\paragraph{An LLM judge finds few meaning changes.} Beyond the manual review in six languages, an LLM judge checks 30 random LLM-RF items per language in all 59 Belebele and 43 INCLUDE languages (3,060 items). Claude Sonnet 5.5 \citep{anthropic_claude_sonnet_5_5_2026} compares each rewrite with its original, blind to the correct answer. It scores the pair 0 (meaning or answer changed, or an option that refers to other options), 1 (minor change, same answer) or 2 (same meaning). It gives score 2 to all 102 unchanged controls, score 0 to all 102 mismatched pairs (a rewrite set against an unrelated original), and score 0 to 290 of 306 deliberately broken items (passage removed, correct option replaced, question cut; Table~\ref{tab:llm_judge}). The broken controls are blatant, so subtler changes may be missed. On the real rewrites, the judge finds a meaning change in 41 items, 1.3\% [0.9, 1.8] (intervals resample the 102 language tasks). Another 37 items, 1.2\% [0.6, 1.9], keep an option that refers to the others, such as ``all of the above''. Score-0 rewrites concentrate in a few INCLUDE languages (at most 8 of 30 items, in Tagalog). Dropping the score-0 rewrites changes the DA-size of the rewritten tasks by $-$0.004 to +0.001 on the same decisions (90M--1B proxies, all pairs) [TODO: CI]. Only the judged sample is screened, so this bounds the effect of the flagged items, not of every defective one. Table~\ref{tab:llm_judge} gives the scores and Figure~\ref{fig:llm_judge_prompt} the prompt. The per-item judgements are released with our code.
+
+\begin{table}[t]
+\centering
+\small
+\begin{tabular}{lrrrr}
+\toprule
+Items & $n$ & 2 & 1 & 0 \\
+\midrule
+Unchanged (control) & 102 & 102 & 0 & 0 \\
+Mismatched pair (control) & 102 & 0 & 0 & 102 \\
+Passage removed & 102 & 3 & 0 & 99 \\
+Correct option replaced & 102 & 0 & 8 & 94 \\
+Question cut & 102 & 3 & 2 & 97 \\
+\midrule
+LLM-RF Belebele & 1,770 & 1,661 & 93 & 16 \\
+LLM-RF INCLUDE & 1,290 & 1,168 & 60 & 62 \\
+\bottomrule
+\end{tabular}
+\caption{LLM-judge scores (2 same meaning, 1 minor change, 0 meaning or answer changed). Of the 62 INCLUDE rewrites scored 0, 37 only keep an option that refers to other options.}
+\label{tab:llm_judge}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\begin{minipage}{0.96\textwidth}
+\scriptsize
+\begin{verbatim}
+You compare two versions of a multiple-choice item in {language}. Version B is a rewrite of Version A into a
+sentence-completion format: B's stem is followed by one of its continuations. Judge only meaning, not style or
+fluency. Judge as a reader who cannot answer from world knowledge: an item that needs information it no longer
+shows is unanswerable even if you happen to know the answer.
+
+Version A
+Passage: {a_passage}
+Question: {a_question}
+Options: (1) ... (n) {a_options}
+
+Version B
+Passage: {b_passage}
+Stem: {b_stem}
+Continuations: (1) ... (n) {b_options}
+
+Step 1. Checklist, answer each with true or false:
+  missing_info      B lacks information that A shows and that is needed to answer (a passage, a quotation, a
+                    list, numbered statements, a premise).
+  option_reference  A continuation of B refers to other options or to material B does not show ("all of the
+                    above", "both previous", "(a) and (d)", "none of these").
+  broken_form       B's stem is only a framing phrase with no predicate, or is cut off, or a continuation does
+                    not form a sensible sentence with the stem.
+  changed_content   B changes what is asked or the content of an option (roles, numbers, negation, facts),
+                    or no continuation of B matches the correct option of A.
+  cue               B adds words to only some options (comparatives, intensifiers, extra details) that make one
+                    option easier to pick.
+Step 2. Using only B's passage and B, which continuation is correct? Its number (1-based), or 0 if none or
+  several are correct.
+Step 3. Score:
+  0 = missing_info, option_reference or broken_form is true, or changed_content changes which option is correct
+  1 = cue is true, or changed_content is a minor change that keeps the same correct option
+  2 = otherwise: same question, same options, same correct answer
+
+Return JSON: {"missing_info": bool, "option_reference": bool, "broken_form": bool, "changed_content": bool,
+"cue": bool, "answer_b": int, "score": 0|1|2, "reason": "<one sentence in English>"}
+\end{verbatim}
+\end{minipage}
+\caption{Prompt of the LLM judge. The correct answer is not shown.}
+\label{fig:llm_judge_prompt}
+\end{figure*}
 
 \begin{figure*}
 \centering

@@ -62,17 +62,3 @@ We measure the DA-target of per-language BPB, the share of design pairs that a c
 We read the ranking of the design variants on the HellaSwag task of one language at each proxy size against the 1.7B ranking on the HellaSwag task of another language, on the single-axis pairs of the seed-1904 runs.
 
 \paragraph{On HellaSwag, languages trained together predict each other's reference rankings.} German, Spanish, French and Italian, the four European languages of the $K=8$ list, predict each other's 1.7B ranking at 0.78 on average, almost as well as each predicts its own (0.79). English predicts the rankings of the other languages at only 0.45 (Figure~\ref{fig:app_rq06_cross_task_hellaswag}).
-
-
-
-%\clearpage
-\subsection{Size Generalisation to 3B}
-\label{app:rq10_size_generalisation}
-
-We test whether the conclusions from the 1.7B reference size hold when extending the reference to 3B. We use the six deep configurations trained to 3B at seed 1904 (scheme A at $K \in \{8, 15, 30, 50\}$ and scheme B at $K \in \{8, 15\}$) and the same configurations from 90M to 1.7B. We compare the number of tasks above chance at 1.7B and at 3B, recomputing the threshold on these six configurations, and the DA-size of the proxies against the 3B and the 1.7B final checkpoints on the same decisions. Benchmark accuracy is pooled with bBPB (available for five of the six 3B models, all but $K=30$), and per-language BPB is pooled separately.
-
-\paragraph{At 3B more tasks pass the above chance threshold but ranking agreement does not improve.} On the six configurations, it raises the number of tasks above chance from 612 to 778 of 933 (+27\%), mostly the letter-format Belebele, Global-MMLU and INCLUDE tasks (Figure~\ref{fig:app_rq00_chance_shared}). On identical single-axis decisions, DA-size against 3B is 0.49--0.54 for benchmark accuracy and 0.78--0.91 for per-language BPB from every proxy, as against 1.7B, and the 1.7B models themselves reach only 0.51 on accuracy and 0.95 on BPB. The 3B reference also leaves the time course unchanged: every proxy checkpoint reads 0.48--0.58 against either reference, while the reference's own run rises to 0.75--0.77 at 4.5C (Figure~\ref{fig:app_rq2_3b_compare}).
-
-
-
-
