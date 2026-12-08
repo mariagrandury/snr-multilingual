@@ -441,6 +441,8 @@ run $PY analysis/rq02_decisive_pairs/review_reference_noise.py --finals "$REVIEW
 # the same question with the 1.7B noise read from its items (k-fold); reads the per-item store (nothing without it)
 run $PY analysis/rq02_decisive_pairs/review_reference_kfold.py --finals "$REVIEW_FINALS"
 run $PY analysis/rq04_surrogates/review_english_surrogates.py --finals "$REVIEW_FINALS"
+# within- and cross-benchmark agreement (one benchmark's languages, X at a proxy -> Y at 1.7B); reads rq09's FAMILY_META
+run $PY analysis/rq09_benchmark_design/review3_benchmark_agreement.py --finals "$REVIEW_FINALS"
 run $PY analysis/rq10_size_generalisation/review_scale_trend.py --finals "$REVIEW_FINALS"
 run $PY analysis/rq10_size_generalisation/review_external_scale.py
 # the public base models beyond the ladder: honest nulls, size tiers, late checkpoints, the size gap (reference_hf parquet)
