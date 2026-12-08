@@ -50,9 +50,9 @@ observed ranking agreement.
 
 ## 2.1 Within-Model Training Agreement
 
-<div class="viz" data-viz="paperRq2" data-panel="ckpt" id="figure-13" data-caption="Figure 13: Within-model training agreement." data-paper="Figure 3b"></div>
+<div class="viz" data-viz="paperRq2" data-panel="ckpt" id="figure-14" data-caption="Figure 14: Within-model training agreement." data-paper="Figure 3b"></div>
 
-Figure 13 shows the mean DA across benchmark–language tasks and model-variant
+Figure 14 shows the mean DA across benchmark–language tasks and model-variant
 comparisons at each training checkpoint, using the final checkpoint at the
 same model size as the reference. Ranking agreement generally increases with
 training progress across all model sizes, rising from approximately 62–68%
@@ -65,9 +65,9 @@ and ranking agreement.
 
 ## 2.2 Scale Agreement
 
-<div class="viz" data-viz="paperRq2" data-panel="size" id="figure-14" data-caption="Figure 14: Scale agreement." data-paper="Figure 3a"></div>
+<div class="viz" data-viz="paperRq2" data-panel="size" id="figure-15" data-caption="Figure 15: Scale agreement." data-paper="Figure 3a"></div>
 
-Figure 14 shows the mean DA between fully trained models at different scales
+Figure 15 shows the mean DA between fully trained models at different scales
 and the fully trained 1.7B reference, across model-variant comparisons
 grouped by intervention type. Overall, agreement remains modest (59–61%
 across all pairs) and shows no consistent improvement with increasing model
@@ -79,15 +79,15 @@ the size of the proxy model alone.
 
 ## 2.3 Target Agreement
 
-<div class="viz" data-viz="paperRq2" data-panel="target" id="figure-15" data-caption="Figure 15: Target agreement," data-text="how early partially trained and smaller models recover the decision at the reference size." data-paper="Figure 3c"></div>
+<div class="viz" data-viz="paperRq2" data-panel="target" id="figure-16" data-caption="Figure 16: Target agreement," data-text="how early partially trained and smaller models recover the decision at the reference size." data-paper="Figure 3c"></div>
 
-Figure 15 shows the mean DA between intermediate checkpoints across model
+Figure 16 shows the mean DA between intermediate checkpoints across model
 sizes and the target (the fully trained 1.7B reference model), measuring the
 combined effects of model scale and training progress. For smaller models,
 agreement remains modest (approximately 58–64%) and shows little systematic
 improvement with additional training. In contrast, agreement at 1.7B
 increases steadily throughout training, consistent with the within-model
-training agreement observed in Figure 13. This contrast indicates that
+training agreement observed in Figure 14. This contrast indicates that
 improvements in ranking agreement during training do not necessarily
 transfer across model scales, limiting the ability of smaller, partially
 trained models to predict decisions at the reference size. To test whether
@@ -126,9 +126,9 @@ newly reclassified as correct; pairs whose rankings already agree remain
 unchanged. This table corresponds to Table 9 from the paper.*
 { #table-4 }
 
-<div class="viz" data-viz="daChannels" id="figure-16" data-caption="Figure 16: Where accuracy is at chance at the proxy, bBPB still ranks the design variants like the 1.7B bBPB, though far below per-language BPB." data-text="Blue: accuracy against the 1.7B accuracy. Orange: the proxy&#x27;s bBPB against the 1.7B accuracy. Green: bBPB against the 1.7B bBPB." data-paper="Figure 16"></div>
+<div class="viz" data-viz="daChannels" id="figure-17" data-caption="Figure 17: Where accuracy is at chance at the proxy, bBPB still ranks the design variants like the 1.7B bBPB, though far below per-language BPB." data-text="Blue: accuracy against the 1.7B accuracy. Orange: the proxy&#x27;s bBPB against the 1.7B accuracy. Green: bBPB against the 1.7B bBPB." data-paper="Figure 16"></div>
 
-<div class="viz" data-viz="ltCross" id="figure-17" data-caption="Figure 17: On HellaSwag, the languages that the K = 8 list trains together predict each other&#x27;s 1.7B ranking, while English does not." data-paper="Figure 15"></div>
+<div class="viz" data-viz="ltCross" data-open="family" id="figure-18" data-caption="Figure 18: On HellaSwag, the languages that the K = 8 list trains together predict each other&#x27;s 1.7B ranking, while English does not." data-paper="Figure 15"></div>
 
 !!! success "Summary"
     On accuracy-scored benchmarks, the share of variant pairs that a proxy

@@ -52,6 +52,13 @@ own number.
 - 2026-11-03: the Findings text is the paper's main text again, word for
   word; a collapsed box gives the formal definition of the above-chance
   threshold (App. D.1); site Figures 9 and 10 open on every task with bBPB.
+- 2026-12-08: the slides' views reach the site (`mkdocs.yml` loads
+  `views/slides.js`). The Model ladder page draws `ladderAxes` in its `sizes`
+  layout as Figure 2 and adds `evalFormats` as Figure 3, so every later site
+  figure moves up by one (the numbers above are the old ones). Figure 1
+  opens on bars, with a treemap switch; Figure 6 (`firstSize`) opens on
+  languages on x, original versions only; Figure 13 (`englishRegimes`) shows
+  only the R² scatter; Figure 18 (`ltCross`) opens on the family view.
 
 ## Proposal: site Figure 11 (accuracy curves, `scalingCurves`)
 

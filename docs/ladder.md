@@ -57,10 +57,9 @@ its details.
 ## Model ladder
 
 The grid consists of **218 models**.
-Each square in Figure 2 is one model: model size $N$ on the horizontal axis, number of training languages $K$ on the vertical one. Click a square
-to see its data, its training budget and its per-language results.
+In Figure 2, each column is a number of training languages $K$ and each row a group of model sizes $N$ (90M to 1.7B, and 3B). Each square is one configuration, with its number of runs next to it. Use the buttons to add or remove the levels of each design axis, and hover a square to see its configuration and number of runs.
 
-<div class="viz" data-viz="ladder" id="figure-2" data-caption="Figure 2: The model ladder." data-text="Click a square to see its data, its training budget and its per-language results." data-paper="Tables 2, 3 and 4"></div>
+<div class="viz" data-viz="ladderAxes" data-panel="sizes" id="figure-2" data-caption="Figure 2: The model ladder." data-text="Columns: number of training languages K. Rows: the model sizes from 90M to 1.7B, and 3B. Each square is one configuration, with its number of runs; the buttons add or remove the levels of each design axis. Hover a square for its configuration and number of runs." data-paper="Tables 2, 3 and 4"></div>
 
 <!--
 ### Per-language bits per byte
@@ -73,10 +72,12 @@ Bits per byte (BPB) on a fixed validation set in 100 languages is the ladder's m
 Every run is scored on the benchmarks of the languages it trained on, at ten
 checkpoints spread evenly over the run, plus the ones at 85% and 95% of training. 
 
+<div class="viz" data-viz="evalFormats" id="figure-3" data-caption="Figure 3: Answer formats and scoring settings."></div>
+
 Pick a language, a benchmark and the x axis. Each line is one model size. The card under the chart describes the selected benchmark.
 <!-- its number of answer options, the languages it covers, where its data comes from, and one item in the selected language and in English, exactly as the model reads it (long passages are cut at the start). -->
 
-<div class="viz" data-viz="scoreCurves" id="figure-3" data-caption="Figure 3: Benchmark scores across training," data-text="with the card of the selected benchmark." data-paper="Figures 9 and 10"></div>
+<div class="viz" data-viz="scoreCurves" id="figure-4" data-caption="Figure 4: Benchmark scores across training," data-text="with the card of the selected benchmark." data-paper="Figures 9 and 10"></div>
 
 
 ??? note "How the benchmark counts relate to the paper"

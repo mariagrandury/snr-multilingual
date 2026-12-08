@@ -15,6 +15,9 @@
 .lt-sub > span { color: var(--viz-muted); min-width: 6.5em; flex: none; }
 .lt-chips { display: flex; flex-wrap: wrap; gap: .25em; }
 .lt-chip { display: inline-flex; align-items: center; gap: .3em; padding: .1em .45em .1em .3em; border-radius: 4px; border: 1px solid transparent; white-space: nowrap; cursor: default; }
+/* on the site (not the slides' embed), a chip wider than its box (Modern Std. Arabic) wraps inside it instead of running out */
+.md-typeset .lt-chips { min-width: 0; }
+.md-typeset .lt-fam .lt-chip { white-space: normal; text-align: left; max-width: 100%; box-sizing: border-box; }
 .lt-chip i { width: 11px; height: 11px; border-radius: 3px; flex: none; }
 .lt-chip.none { color: var(--viz-muted); opacity: .6; }
 .lt-chip.none i { border: 1px dashed var(--viz-muted); }
@@ -140,7 +143,8 @@ button.lt-chip:hover { background: var(--viz-neutral); }
     const all = uniq(Object.values(d.cross).flatMap((m) => Object.keys(m))).sort((a, b) => S.langName(a).localeCompare(S.langName(b)));
     let ui;
     ui = mount(el, [
-      { key: "view", label: "View", type: "seg", value: el.dataset.panel === "family" ? "tree" : "map",
+      // data-open="family" opens on the family view and keeps the switch (the site)
+      { key: "view", label: "View", type: "seg", value: (el.dataset.panel ?? el.dataset.open) === "family" ? "tree" : "map",
         options: [{ value: "map", label: "language × language map (paper)" }, { value: "tree", label: "one language, by family" }] },
       { key: "set", label: "Tasks", type: "seg", options: SETS },
       { key: "dir", label: "The picked language is", type: "seg", options: [{ value: "src", label: "the proxy" }, { value: "tgt", label: "the target" }] },

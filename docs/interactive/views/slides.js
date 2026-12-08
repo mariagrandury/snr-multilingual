@@ -78,8 +78,9 @@
           grid.append(h("div", { style: "background:var(--md-default-fg-color--lightest);border-radius:4px;padding:4px;min-height:2.2em" },
             rows.map((r) => {
               const n = cells.filter((c) => gridRow(c) === r).length;
-              return h("div", { style: "display:flex;align-items:center;gap:5px;line-height:1.5;margin-bottom:3px" }, square(r, `${gridLabel(r)}: ${n} runs`),
-                h("span", { style: "white-space:nowrap" }, gridLabel(r)), h("span", { style: "color:var(--md-default-fg-color--light);margin-left:auto" }, `${n}`));
+              // the label wraps when the column is narrow (the site), so it never runs into the count
+              return h("div", { style: "display:flex;align-items:flex-start;gap:5px;line-height:1.25;margin-bottom:4px" }, square(r, `${gridLabel(r)}: ${n} runs`),
+                h("span", { style: "min-width:0;overflow-wrap:anywhere" }, gridLabel(r)), h("span", { style: "color:var(--md-default-fg-color--light);margin-left:auto" }, `${n}`));
             })));
         }
       }

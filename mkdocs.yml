@@ -147,6 +147,7 @@ extra_javascript:
   - interactive/views/subsets.js
   - interactive/views/surrogates.js
   - interactive/views/paper.js
+  - interactive/views/slides.js
 
 extra_css:
   - interactive/app.css

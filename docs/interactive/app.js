@@ -585,9 +585,13 @@
       { key: "scheme", label: "Scheme", string: true, value: "A", options: schemes.map((s) => ({ value: s, label: SCHEME_LABEL[s] ?? s })) },
       { key: "L", label: "Languages (K)", value: 50, options: uniq(mx.mixtures.map((m) => m.L)).sort((a, b) => a - b).map((L) => ({ value: L, label: `K = ${L}` })) },
       { key: "T", label: "Temperature", value: 3, options: uniq(mx.mixtures.map((m) => m.T)).sort().map((T) => ({ value: T, label: `T = ${T}` })) },
+      // data-panel="bars" (the slides): the bar plot only, without this switch
+      ...el.dataset.panel === "bars" ? [] : [{ key: "view", label: "Visualization", type: "seg", value: "bars", options: ["treemap", "bars"] }],
       { key: "scale", label: "Bar scale", type: "seg", options: ["linear", "log"] },
       { key: "english", label: "Show English", type: "check", value: false, inline: true },
     ], (s) => {
+      // the bar scale only acts on the bars: hidden while the treemap is shown
+      el.querySelectorAll(":scope > .viz-controls label").forEach((l) => { if (l.firstChild?.textContent === "Bar scale") l.style.display = s.view === "treemap" ? "none" : ""; });
       const mix = mx.mixtures.find((m) => buildOf(m.scheme) === s.scheme && m.L === s.L && m.T === s.T);
       if (!mix) {
         const have = mx.mixtures.filter((m) => buildOf(m.scheme) === s.scheme).map((m) => `K = ${m.L}, T = ${m.T}`);
@@ -604,8 +608,7 @@
       return [
         tiles([[Object.keys(mix.shares).length, "languages"], [human(mix.ref_tokens), `training tokens of the ${mix.ref_size} reference run`],
           [`${fmt(100 * (mix.shares.eng_Latn ?? 0), 0)} %`, "English"], [`T = ${mix.T}`, "sampling temperature"]]),
-        el.dataset.panel === "bars" ? null : h("div", { style: "margin-top:1em" }, treemap(rows)),   // data-panel="bars": the bar plot only
-        bars(barRows, s.scale === "log"),
+        s.view === "treemap" ? h("div", { style: "margin-top:1em" }, treemap(rows)) : bars(barRows, s.scale === "log"),
         legend(rows),
         note(`Area and bar height: each language's training tokens in a run of the ${mix.ref_size} reference model (${human(mix.ref_tokens)} tokens; every size uses the same shares, scaled to its own budget). English is fixed at ${fmt(100 * (mix.shares.eng_Latn ?? 0), 0)} %; the rest is split over the other languages as the data builder's plan splits it. ${s.english ? "" : "English is hidden, so the plots show the non-English half at its own scale. "}Hover a language for its details.`),
         tip,

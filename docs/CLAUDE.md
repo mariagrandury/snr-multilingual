@@ -91,12 +91,16 @@ main text, word for word; the formal definition of the above-chance threshold
 (App. D.1) sits in a collapsed box on the Measurability page.
 Every figure opens on the paper's view (its task filter, formats and panels)
 and offers the other settings as buttons, except the two panels of paper
-Figure 2 (site Figures 9 and 10), which open on every task with bBPB, one dot
-per task, every benchmark, the paper's view one click away. Headings keep the paper's subsection
+Figure 2 (site Figures 10 and 11), which open on every task with bBPB, one dot
+per task, every benchmark, the paper's view one click away, and three that
+open on the slides' version: Figure 6 (`firstSize`, `data-panel="languages-x"`:
+languages on x, original versions only), Figure 13 (`englishRegimes`,
+`data-panel="r2"`: the paper's scatter, no Show switch) and Figure 18
+(`ltCross`, `data-open="family"`: the family view, its switch kept). Headings keep the paper's subsection
 titles, numbered 1.x–3.x for its Sections 4–6 (the Findings landing page says
 so). Figures and tables are numbered in site order (Home, Model ladder,
 Findings 1–3, Recommender, Benchmarks: Table 1 notation … Table 7 catalogue,
-Figure 1 mixtures … Figure 21 surrogates by scoring). A chart's caption is
+Figure 1 mixtures … Figure 22 surrogates by scoring). A chart's caption is
 not page text: it lives on its box, `<div class="viz" data-viz=… id="figure-N"
 data-caption="Figure N: Title." data-text="…" data-paper="Figure 3a">`, and
 `caption()` in `app.js` draws it inside the box as the title, the text, the
@@ -112,8 +116,9 @@ holds the drafts made for the slides (`ladderAxes`, `benchmarksConsidered`
 from `scripts/site_data/benchmarks_considered.py`, `evalFormats`, whose
 `data-panel="detailed"` version reads the option scores that
 `scripts/eval_formats_example.py` computes with a small public model and
-needs torch, so the site build does not run it); no page uses them yet, and
-`mkdocs.yml` does not load the file. What is still open is in
+needs torch, so the site build does not run it). `mkdocs.yml` loads the file:
+the Model ladder page draws `ladderAxes` (Figure 2, its `data-panel="sizes"`
+layout) and `evalFormats` (Figure 3); `benchmarksConsidered` is on no page. What is still open is in
 `plan/website.md`. The rest of this section describes the archived pages in
 `findings_all/`: a page there reads its RQ's main JSON plus the JSON of its additional
 views (`scripts/site_data/<page>.py`, often several files, e.g.
