@@ -26,6 +26,7 @@
 #         analysis that reads rq00, rq01, rq02 and rq03 at once
 #   rq05  design decisions on every seed and data build; then rq03's effect-vs-noise
 #   rq06  language transfer (reads rq05)
+#   rq15  the ATLAS comparison (reads rq02's token shares)
 #   rq07  DataDecide agreement (reads rq03 and rq04)
 #         English only: the L1 cells against the multilingual ones (reads the gate and the
 #         external frameworks comparison's AllenAI table)
@@ -326,6 +327,13 @@ run $PY analysis/rq06_language_transfer/language_panel.py --pool predictivity
 run $PY analysis/rq06_language_transfer/cross_task_transfer.py --pool predictivity
 # above chance on untrained languages by language family (reads the gate's run-level verdicts)
 run $PY analysis/rq06_language_transfer/family_transfer.py --pool predictivity
+
+pass "rq15 — the ATLAS comparison"
+# per-language BPB against ATLAS's multilingual scaling findings (curse, Eq. 7, exponents, transfer);
+# reads the finals and rq02's scheme-A L50 token shares (language_tier.py); rule 2 exception for A4,
+# the 3B rung as a flagged second version (rule 10); ~30-50 min on a laptop, most of it Eq. 7 on six populations
+lane rq15 rq02
+run $PY analysis/rq15_atlas_comparison/atlas.py --pool predictivity_seeds
 
 pass "rq07 — external frameworks"
 # rq07 needs the AllenAI-side SNR table (built from the DataDecide

@@ -171,13 +171,14 @@ rq02's DA; `compare_seed_splits.py`; `panels.py`) → rq04 (the variant ranking,
 `analyze.py`, `finetasks_criteria.py`, then `catalogue.py` + `search.py`: ~210
 proxy-only surrogates from `literature.md` and the AllenAI signal × noise grid
 against every DA) → rq05 (+ rq03's
-`effect_vs_noise.py`, which reads rq05's table) → rq06 → rq07 (reads rq04's
+`effect_vs_noise.py`, which reads rq05's table) → rq06 → rq15 (`atlas.py`, reads rq02's token shares) → rq07 (reads rq04's
 ranking) → the English-only check (`english_only.py`) → rq08 (`smooth_subtasks.py`,
 `panels.py`, `per_item_ladder.py`, `reference_solved.py`) → the above-chance
 items (`above_chance_items.py`) → the proxy item selection
 (`rq14_proxy_item_selection/proxy_item_selection.py`, store-only) → rq09 → rq10 (`above_reference.py`, the 3B rung as the
-reference, the only reader of `above_reference=True`; filled since the
-2026-09-30 report holds the four 3B L8/L15 cells' evaluations) → rq11
+reference, the main reader of `above_reference=True`, with rq15 reading it as a
+flagged second version; filled since the 2026-09-30 report holds the four 3B
+L8/L15 cells' evaluations) → rq11
 (`recipe.py`: per benchmark, which format and scoring to evaluate, from rq02's
 per-task table) → `report_figures/make_figures.py` →
 `check_rules.py`.

@@ -30,13 +30,14 @@ SURROGATES = _ANALYSIS / "rq04_surrogates"                      # which cheap st
 DESIGN_DECISIONS = _ANALYSIS / "rq05_design_decisions"          # the four interventions; how small and how early
 LANGUAGE_TRANSFER = _ANALYSIS / "rq06_language_transfer"        # unmeasured and never-trained languages
 EXTERNAL_FRAMEWORKS = _ANALYSIS / "rq07_external_frameworks"    # agreement with AllenAI DataDecide
+ATLAS_COMPARISON = _ANALYSIS / "rq15_atlas_comparison"         # do the per-language loss trends match ATLAS (Longpre et al.)
 # D. benchmark improvement
 SUBSET_SELECTION = _ANALYSIS / "rq08_subset_selection"          # can a subset beat the full set
 BENCHMARK_DESIGN = _ANALYSIS / "rq09_benchmark_design"          # which design features predict reliability
 ABOVE_CHANCE_ITEMS = _ANALYSIS / "rq12_above_chance_items"      # how much DA and SNR rise on the items the reference answers above chance
 PROXY_ITEM_SELECTION = _ANALYSIS / "rq14_proxy_item_selection"  # items chosen from the proxies alone, scored against the full-task reference
 # E. past the reference
-SIZE_GENERALISATION = _ANALYSIS / "rq10_size_generalisation"    # the 3B rung as the reference: the only reader of above_reference=True
+SIZE_GENERALISATION = _ANALYSIS / "rq10_size_generalisation"    # the 3B rung as the reference: the reader of above_reference=True (rq15 also, as a flagged version ii)
 # F. the recommendation
 EVALUATION_RECIPE = _ANALYSIS / "rq11_evaluation_recipe"        # which benchmark, posed and scored how, to evaluate
 # checks on the ladder itself
