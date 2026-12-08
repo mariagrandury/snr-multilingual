@@ -72,7 +72,7 @@ Each reformulated task goes through the same threshold as its original, on the s
 
 \paragraph{The LLM rewrite raises Belebele further, partly without the language.} LLM-RF Belebele passes in every trained language at every size. English-only runs, however, also pass it on nearly every non-English language, 7--9 pp above chance on average against 3--4 pp for RF, so much of this pass and of its gain over RF does not require the language. LLM-RF INCLUDE passes in 32 of 43 languages at 1.7B, and on English-only runs its rewrite brings no detectable gain over RF ($-$0.1 pp [$-$0.6, +0.4] at 1.7B, languages resampled). The rewrite introduces no length cue: the correct option is the single longest in 22.2\% of the original items and 21.9\% of the rewritten ones, against 25\% by chance. Figure~\ref{fig:app_rq00_task_reformulation} gives the results per benchmark and size.
 
-\paragraph{An LLM judge finds few meaning changes.} Beyond the manual review in six languages, an LLM judge checks 30 random LLM-RF items per language in all 59 Belebele and 43 INCLUDE languages (3,060 items). Claude Sonnet 5.5 \citep{anthropic_claude_sonnet_5_5_2026} compares each rewrite with its original, blind to the correct answer. It scores the pair 0 (meaning or answer changed, or an option that refers to other options), 1 (minor change, same answer) or 2 (same meaning). It gives score 2 to all 102 unchanged controls, score 0 to all 102 mismatched pairs (a rewrite set against an unrelated original), and score 0 to 290 of 306 deliberately broken items (passage removed, correct option replaced, question cut; Table~\ref{tab:llm_judge}). The broken controls are blatant, so subtler changes may be missed. On the real rewrites, the judge finds a meaning change in 41 items, 1.3\% [0.9, 1.8] (intervals resample the 102 language tasks). Another 37 items, 1.2\% [0.6, 1.9], keep an option that refers to the others, such as ``all of the above''. Score-0 rewrites concentrate in a few INCLUDE languages (at most 8 of 30 items, in Tagalog). Dropping the score-0 rewrites changes the DA-size of the rewritten tasks by $-$0.004 to +0.001 on the same decisions (90M--1B proxies, all pairs) [TODO: CI]. Only the judged sample is screened, so this bounds the effect of the flagged items, not of every defective one. Table~\ref{tab:llm_judge} gives the scores and Figure~\ref{fig:llm_judge_prompt} the prompt. The per-item judgements are released with our code.
+\paragraph{An LLM judge finds few meaning changes.} Beyond the manual review in six languages, an LLM judge checks 30 random LLM-RF items per language in all 59 Belebele and 43 INCLUDE languages (3,060 items). Claude Sonnet 5.5 \citep{anthropic_claude_sonnet_5_5_2026} compares each rewrite with its original, blind to the correct answer. It scores the pair 0 (meaning or answer changed, or an option that refers to other options), 1 (minor change, same answer) or 2 (same meaning). On the controls, it gives score 2 to all 102 unchanged items and score 0 to all 102 mismatched pairs, in which a rewrite is set against an unrelated original. It gives score 0 to 290 of 306 deliberately broken items, whose passage was removed, correct option replaced or question cut (Table~\ref{tab:llm_judge}). The broken controls are blatant, so subtler changes may be missed. On the real rewrites, the judge finds a meaning change in 41 items, 1.3\% [0.9, 1.8] (intervals resample the 102 language tasks). Another 37 items, 1.2\% [0.6, 1.9], keep an option that refers to the others, such as ``all of the above''. Score-0 rewrites concentrate in a few INCLUDE languages (at most 8 of 30 items, in Tagalog). Dropping the score-0 rewrites changes the DA of the rewritten tasks by $-$0.004 to +0.001 on the same decisions (90M--1B proxies, all pairs, without the above-chance filter), a net change of at most 7 of 1,969 INCLUDE decisions. Only the judged sample is screened, so this bounds the effect of the flagged items, not of every defective one. Table~\ref{tab:llm_judge} gives the scores and Figure~\ref{fig:llm_judge_prompt} the prompt. The per-item judgements and the per-language score counts are released with our code.
 
 \begin{table}[t]
 \centering
@@ -91,7 +91,7 @@ LLM-RF Belebele & 1,770 & 1,661 & 93 & 16 \\
 LLM-RF INCLUDE & 1,290 & 1,168 & 60 & 62 \\
 \bottomrule
 \end{tabular}
-\caption{LLM-judge scores (2 same meaning, 1 minor change, 0 meaning or answer changed). Of the 62 INCLUDE rewrites scored 0, 37 only keep an option that refers to other options.}
+\caption{\textbf{LLM-judge scores.} 2 same meaning, 1 minor change, 0 meaning or answer changed. Of the 62 INCLUDE rewrites scored 0, 37 only keep an option that refers to other options.}
 \label{tab:llm_judge}
 \end{table}
 
@@ -137,7 +137,7 @@ Return JSON: {"missing_info": bool, "option_reference": bool, "broken_form": boo
 "cue": bool, "answer_b": int, "score": 0|1|2, "reason": "<one sentence in English>"}
 \end{verbatim}
 \end{minipage}
-\caption{Prompt of the LLM judge. The correct answer is not shown.}
+\caption{\textbf{Prompt of the LLM judge.} The correct answer is not shown.}
 \label{fig:llm_judge_prompt}
 \end{figure*}
 

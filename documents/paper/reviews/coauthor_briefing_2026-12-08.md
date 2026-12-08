@@ -339,6 +339,16 @@ Full version: [camera_ready_fixes.md](camera_ready_fixes.md), section "Proposals
 
 Do our per-language BPB trends reproduce ATLAS's multilingual scaling findings (Longpre et al., arXiv 2510.22037)? Script `analysis/rq15_atlas_comparison/atlas.py`; README with a "Bottom line" at the top, a generated synthesis table (one row per ATLAS claim, verdict rule in code), the 90M–3B version of every estimate, and five architecture populations as robustness checks (1 of 100 conclusions changes). Deep ladder, 90M–1.7B, seed 1904.
 
+**In short: what we share with ATLAS and where we differ.**
+- **Shared, significant:** the English tax. Adding a second language costs English +4.3 % BPB at every size; our design halves English's tokens at that step, so this is close to the same effect.
+- **Shared direction, not significant in rq15:** related languages help each other. More same-genus data (given script, scheme B vs A) lowers BPB, by 32.6 % per unit share [−50.0, −8.6], but the Holm-corrected test over ATLAS's seven transfer claims does not pass (p 0.14). rq06 (§2) confirms it more firmly: a same-subfamily partner lifts languages it was not trained on by +1.9 accuracy points [+0.9, +3.5] and +6.2 % BPB [+4.2, +8.6].
+- **Shared direction, inconclusive:** the penalty on English shrinks with model size (−0.32 % per decade [−0.64, +0.01]; the interval just reaches zero).
+- **Different: script on its own.** ATLAS reports transfer by script. In rq15 the script effect depends on Cyrillic (the jackknife reaches zero), and in rq06 a shared script alone gives nothing, except Russian helping Kazakh and Kyrgyz.
+- **Different: the curse.** ATLAS's curse parameters, taken together, are rejected on our ladder; our estimates sit nearer zero.
+- **Different: the exponent.** ATLAS finds that adding languages lowers English's scaling exponent; our local English slope rises slightly.
+- **Inconclusive:** whether a larger model beats more data at the margin.
+- **One line for co-authors:** we reproduce ATLAS's English tax and the direction of its family transfer; we do not reproduce its curse values on 90M–1.7B models.
+
 | ATLAS claim | Ours [95 %] | Verdict |
 |---|---|---|
 | Curse on capacity, φ = 0.11 (with ψ = −0.04) | φ = 0.044 [−0.002, 0.124], ψ = −0.059 [−0.144, 0.020] | Each inconclusive alone; ATLAS's pair rejected jointly (Mahalanobis² 58, cut 5.99) |
@@ -351,22 +361,16 @@ Do our per-language BPB trends reproduce ATLAS's multilingual scaling findings (
 | Fit quality vs Chinchilla | Eq. 7 better by 0.05 pp on held-out 1.7B, worse by 4.0 pp on held-out builds | Not the same comparison |
 
 - **For the paper:** at most one sentence. It supports the fixed 50 % English design: at that share English BPB does not move with the number of languages beyond ~1.4 %, and the one large English effect is halving its tokens. It also agrees with §2: a language's loss follows its own tokens, not the language count. It says nothing about benchmark reliability.
-- **Before committing:** two orphan CSVs no script writes (`a2_loglinear_fit.csv`, `a2_loglinear_eval.csv`, already staged); RULES.md rule 10 needs a line saying rq15 also reads 3B (flagged rows only); one hard-coded "17×" span in `atlas.py` should read 18×; the staged rq15 snapshot is outdated.
+- **Committed** (`6ddcb48a`): the orphan CSVs are removed, RULES.md rule 10 names rq15's flagged 3B rows, and the span caveat reads 18×.
 
 ## 7. Paper review loop
 
 - **Earlier rounds (4 + 1):** 162 + 42 rulings applied (numbers, overclaims, pair sets, the English control, generalisation wording, intervals added). Length-only cuts were reverted on request; text is no longer cut for space.
 - **Today's capped round:** a network outage killed 4 of the 5 reviewers, so only the style review ran; all five lenses then signed off on its rulings (one objection, resolved: the 3B matched-ratio sentence in §5 no longer claims "adding the 1.7B proxies does not help", a comparison that was not run).
-- **Not converged:** a full five-lens round has not yet come back clean. Run another before submitting the camera-ready.
-- **Build:** 47 pages, no undefined references; the Conclusion starts on page 9 (submitted source: 41 pages locally, 40 on Overleaf).
+- **Afternoon rounds (3 + 2):** every round ended with all five reviewers signing off, but none came back with zero findings; the last ones were rounding of printed intervals (e.g. 0.70 [0.68, 0.72], not [0.69, 0.73]) and wording, not claims. Main changes: the §5 Summary box names its task set; the 3B sentence says its intervals resample tasks, not the six configurations; the English-share and reference-noise sentences use one population each; the 22-definition chance clause applies only to the single "higher" detection. 18 `[TODO: CI]` markers remain, with no interval in any CSV.
+- **Build:** 48 pages (47 before the afternoon rounds), no undefined references; the Conclusion starts on page 9 (submitted source: 41 pages locally, 40 on Overleaf).
 - **Added on request:** the LLM-judge prompt and score table (App. D.2), the 22-definition English-control table (App. F), verified citations for Gemma 3, Qwen3, OLMo 2, Olmo 3 and Claude Sonnet 5.5.
 
-## 8. Commit plan
+## 8. Commits
 
-Nothing is staged or committed by the agents. Proposed atomic commits, each after `/review-snr`:
-1. `analysis: rq15 ATLAS comparison` (rq15 folder + `paths.py`, `check_rules.py`, `run_all_predictivity.sh`, analysis README, RULES.md line).
-2. `analysis: language effects (rq06 review3)`: depends on rq15's token shares.
-3. `analysis: benchmark agreement (rq09 review3)`.
-4. `analysis: Belebele English-only floor (rq00 review3)`.
-5. `analysis: port scratch review numbers` (rq02/rq04/rq10 review scripts, ledger) + the 22-definition English control.
-6. `paper: appendix answers to ARR reviews` (documents/paper, camera_ready_fixes.md, this briefing).
+Committed on `feat/website` after `/review-snr` (not pushed): `6ddcb48a` rq15 ATLAS, `df13d862` rq06 language effects, `474acd2e` rq09 benchmark agreement, `8b7d2e7e` rq00 Belebele floor, `6cdeeb8c` ported review scripts and the 22-definition control, `35fb7d6e` paper appendices, CIs and this briefing, `074ef387` website (the slides' figure versions).

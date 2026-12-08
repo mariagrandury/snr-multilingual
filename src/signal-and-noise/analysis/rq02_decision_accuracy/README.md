@@ -2320,3 +2320,15 @@ Key findings:
 Follow-ups:
 
 - **A fixed population per panel of the full figures.** The `by_L` and per-axis figures have the same moving task sets.
+
+## ARR review scripts
+
+Each answers one reviewer question; the paper and the ledger (`documents/paper/reviews/arr-review-numbers.md`) quote them. All run in the "ARR review" pass of `run_all_predictivity.sh` and write to `pretraining/predictivity/review/`.
+
+- `review_regret.py`: what a wrong proxy decision costs at the 1.7B reference, in accuracy points or % of bBPB/BPB (`regret_*`).
+- `review_cost.py`: what a proxy costs, what its wrong decisions cost, and when it pays; reuses `review_regret.py`'s population (`cost_*`).
+- `review_coverage.py`: DA-size by resource tier and benchmark coverage, for the low-resource languages (`coverage_*`, except the split below).
+- `review_coverage_split.py`: languages with few against many benchmarks on the same decisions, and the tiers regrouped by scheme B (App. G; `coverage_split_*`, `pairs_per_task_quantiles_1B.csv`).
+- `review_english_share.py`: decision accuracy on the 36-model English-share sweep, another recipe and harness, never pooled with the ladder (`english_share_*` without `replication`).
+- `review_english_share_replication.py`: the ladder's findings read the same way on that sweep, side by side (`english_share_replication_*`).
+- `review_finals_effect.py`: how much `utils.finals` keeping non-final bBPB rows moves the paper's DA-size table (`finals_effect*`).

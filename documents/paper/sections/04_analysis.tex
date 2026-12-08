@@ -215,7 +215,7 @@ This heuristic threshold selects tasks with higher observed ranking agreement.
 
 % \textbf{Within-model training convergence.}
 Figure~\ref{fig:rq2}b shows the mean DA across benchmark--language tasks and model-variant comparisons at each training checkpoint, using the final checkpoint at the same model size as the reference.
-Ranking agreement generally increases with training progress across all model sizes, rising from approximately 62--68\% at early checkpoints to 83--93\% in the later stages of training [TODO: CI].
+Ranking agreement generally increases with training progress across all model sizes, rising from approximately 0.62--0.68 at early checkpoints to 0.83--0.93 in the later stages of training [TODO: CI].
 Nevertheless, disagreement persists even near the end of training, indicating that intermediate evaluations do not always reproduce final model-selection decisions.
 Although 350M models generally exhibit the highest agreement, we observe no consistent relationship between model size and ranking agreement.
 
@@ -231,7 +231,7 @@ Although 350M models generally exhibit the highest agreement, we observe no cons
  \label{sec:rq2_p2}
 
 Figure~\ref{fig:rq2}a shows the mean DA between fully trained models at different scales and the fully trained 1.7B reference, across model-variant comparisons grouped by intervention type. 
-On these selected tasks, agreement remains modest (59--61\% across all pairs [TODO: CI]) and shows no consistent improvement with increasing model size. However, agreement varies substantially across intervention types, with sampling temperature consistently exhibiting higher agreement (72--75\% [TODO: CI]) than other design choices.
+On these selected tasks (accuracy and bBPB pooled), agreement remains modest (0.59--0.61 over all single-axis pairs; 95\% intervals within [0.54, 0.67], leave-one-configuration-out jackknife) and shows no consistent improvement with increasing model size. However, agreement varies substantially across intervention types: sampling temperature consistently reaches higher agreement than other design choices (0.72--0.75, within [0.69, 0.78]; only four pairs of configurations, so these intervals are approximate).
 % Figures~\ref{fig:rq2}a and~\ref{fig:rq2}c show that this within-model convergence does not translate into reliable prediction of the final 1.7B decisions.
 % Across fully trained smaller models, agreement with the 1.7B reference remains modest and non-monotonic with scale (Figure~\ref{fig:rq2}a), and additional training of smaller models yields only limited improvement in full-scale decision reliability (Figure~\ref{fig:rq2}c).
 These results suggest that the reliability of cross-scale decisions depends more on the type of model intervention than on the size of the proxy model alone.
@@ -241,10 +241,10 @@ These results suggest that the reliability of cross-scale decisions depends more
 \label{sec:rq2_p3}
 
 Figure~\ref{fig:rq2}c shows the mean DA between intermediate checkpoints across model sizes and the target (the fully trained 1.7B reference model), measuring the combined effects of model scale and training progress. 
-For smaller models, agreement remains modest (approximately 58--64\% [TODO: CI]) and shows little systematic improvement with additional training. In contrast, agreement at 1.7B increases steadily throughout training, consistent with the within-model training agreement observed in Figure~\ref{fig:rq2}b. 
+For smaller models, agreement remains modest (approximately 0.58--0.64 [TODO: CI]) and shows little systematic improvement with additional training. In contrast, agreement at 1.7B increases steadily throughout training, consistent with the within-model training agreement observed in Figure~\ref{fig:rq2}b. 
 This contrast indicates that improvements in ranking agreement during training do not necessarily transfer across model scales, limiting the ability of smaller, partially trained models to predict decisions at the reference size.
-To test whether reliable cross-scale ranking agreement emerges at larger proxy sizes, we extend the model ladder to 3B for a subset of configurations. Against the 3B reference, 90M--1B proxies agree on benchmark accuracy as poorly as against 1.7B (DA 0.50 [0.48, 0.52] against either reference; intervals resample tasks). Matching the proxy-to-reference size ratio does not detectably change this: at matched ratios (175M--1.7B against 3B, 90M--1B against 1.7B), the two references differ by +0.00 [$-$0.02, +0.02] (Appendix~\ref{app:rq10_size_generalisation}).
-This indicates that increasing proxy model size to 1.7B is still not sufficient to recover reliable rankings at the reference size from multilingual benchmark accuracy. On a separate ladder that varies the English share, a larger proxy does not detectably raise scale agreement either (+0.05 [$-$0.01, +0.12] from 175M to 600M; Appendix~\ref{app:generalisation}).
+To test whether reliable cross-scale ranking agreement emerges with a larger proxy or a larger reference, we extend the model ladder to 3B for a subset of configurations. At 3B more tasks pass the above-chance threshold, as they do in 7--70B public models, which also differ from ours in data and token count (Appendix~\ref{app:generalisation}). Against the 3B reference, 90M--1B proxies agree on benchmark accuracy as poorly as against 1.7B (DA 0.50 against either reference, 95\% intervals within [0.48, 0.52]; single-axis pairs). Matching the proxy-to-reference size ratio does not detectably change this: at matched ratios (175M--1.7B against 3B, 90M--1B against 1.7B), the two references differ by +0.00 [$-$0.02, +0.02] (Appendix~\ref{app:rq10_size_generalisation}). These intervals resample tasks, not the six configurations, so differences up to about 0.15 cannot be ruled out. The 1.7B proxy itself reaches 0.51 [0.49, 0.54] against 3B.
+This indicates that increasing proxy model size to 1.7B is still not sufficient to recover reliable rankings at the reference size from multilingual benchmark accuracy. On a separate ladder that varies the English share, a larger proxy does not detectably raise scale agreement either (+0.03 [$-$0.03, +0.10] from 175M to 600M on a fixed task set, benchmark families resampled; Appendix~\ref{app:generalisation}).
 
 % \textbf{Extending the reference to 3B.}
 % When extending the reference size from 1.7B to 3B, 
@@ -254,8 +254,8 @@ This indicates that increasing proxy model size to 1.7B is still not sufficient 
 \subsection{Sensitivity Analysis}
 \label{sec:sensitivity}
 
-We further examine the sensitivity of ranking agreement to near-tied model scores (i.e., model variants with very close rankings), evaluation scoring protocols, and per-language training-token budgets (Appendices~\ref{app:da-sensitivity}, \ref{app:rq02_decision_accuracy} and \ref{app:rq02_da_vs_train_tokens}). 
-Accounting for near-tied scores as expected increases DA without substantially changing the main trends. When each decision is weighted by its 1.7B gap, a proxy that decides on a single task loses 39--42\% of the attainable gain on all pairs (random choice: 50\%; 95\% intervals within [35, 47]). One that decides on the mean accuracy over its above-chance tasks loses 7--14\% from 175M up (within [4, 37]) and 60\% [23, 74] at 90M (intervals resample tasks and configurations; Appendix~\ref{app:da-sensitivity}). BPB-based evaluations generally preserve rankings more reliably than benchmark accuracy, particularly at smaller scales and earlier training stages. 
+We further examine the sensitivity of ranking agreement to near-tied model scores (i.e., variant pairs whose scores differ very little), to noise in the single-seed reference, to evaluation scoring protocols, and to per-language training-token budgets (Appendices~\ref{app:da-sensitivity}, \ref{app:rq02_decision_accuracy} and \ref{app:rq02_da_vs_train_tokens}). 
+Accounting for near-tied scores as expected increases DA without substantially changing the main trends. When each decision is weighted by its 1.7B gap, a proxy that decides on a single task loses 39--42\% of the attainable gain on all pairs (random choice: 50\%; 95\% intervals within [35, 47]). One that decides on the mean accuracy over its above-chance tasks loses 7--14\% from 175M up (within [4, 37]) and 60\% [23, 74] at 90M, not detectably better than random choice (intervals resample tasks and configurations; Appendix~\ref{app:da-sensitivity}). BPB-based evaluations generally preserve rankings more reliably than benchmark accuracy, particularly at smaller scales and earlier training stages. 
 
 
 % \textcolor{red}{Catherine: these two are not mentioned in the intro to section 5, which suggests they can be cut.}
@@ -271,9 +271,9 @@ Accounting for near-tied scores as expected increases DA without substantially c
 
 
 \begin{rqfinding}
-\textbf{Summary.} On accuracy-scored benchmarks, the share of variant pairs that a proxy point orders the same way as the final 1.7B checkpoint is close to pairwise chance: 0.50--0.56 at every proxy size (95\% intervals within [0.47, 0.60], resampling tasks and configurations). 
-On per-language BPB, the share is higher, ranging from 0.74 to 0.94 over the same proxies [TODO: CI].
-Seed-to-seed noise in the reference models may explain much of the disagreement. Where the 1.7B reference separates two configurations by more than three seed standard deviations (3--6\% of the accuracy decisions with item-level scores), proxies order 0.77 [0.62, 0.88] of single-axis and 0.83 [0.75, 0.90] of all pairs correctly (Table~\ref{tab:da_ref_noise}). 
+\textbf{Summary.} On accuracy-scored benchmarks, over all tasks above chance (without the selection of Figure~\ref{fig:rq2}), a proxy point orders 0.50--0.56 of variant pairs the same way as the final 1.7B checkpoint at every proxy size. The 95\% intervals, which resample tasks and configurations, lie within [0.47, 0.60]. This is close to pairwise chance. 
+On per-language BPB, the share is higher, 0.79--0.93 over the same proxies (95\% intervals within [0.67, 0.98]), except at 600M on single-axis pairs, where 0.63 [0.44, 0.83] is not distinguishable from chance.
+Seed-to-seed noise in the reference models may explain much of the disagreement (Appendix~\ref{app:da-sensitivity} estimates, under a noise model, the agreement a perfect proxy could reach). Where the 1.7B reference separates two configurations by more than three seed standard deviations (3--6\% of the accuracy decisions with item-level scores), proxies order 0.77 [0.62, 0.88] of single-axis and 0.83 [0.75, 0.90] of all pairs correctly (Table~\ref{tab:da_ref_noise}). 
 \end{rqfinding}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -333,7 +333,7 @@ Early-checkpoint ranking agreement ($\rho = 0.54$--$0.62$; 95\% intervals within
 In contrast, signal alone and margin above chance show little association with DA.
 For SNR-based surrogates, however, performance depends strongly on how noise is defined, with some noise estimates yielding substantially stronger associations than others. 
 These findings suggest that benchmarks whose rankings stabilize early in training and whose scores exhibit less evaluation noise are also more likely to preserve the ranking of model variants across scales.
-The associations are no higher on English than on non-English versions of the same benchmarks (Appendix~\ref{app:rq04_surrogates}).
+The associations are not detectably higher on English than on non-English versions of the same benchmarks (relative-standard-deviation SNR, English minus non-English: $-$0.01 [$-$0.19, +0.16], benchmark families resampled; Appendix~\ref{app:rq04_surrogates}).
 
 
 % \textcolor{gray}{
@@ -341,11 +341,11 @@ The associations are no higher on English than on non-English versions of the sa
 We next examine how these associations change with model size.
 % Using the same analysis in Figure~\ref{fig:rq3}, we compare surrogate--DA associations across increasing proxy model sizes, from 90M to 1B.
 Moderate correlations are already present at small scales and do not consistently improve as models grow.
-Early-checkpoint agreement reaches $\rho=0.62$ [0.58, 0.65] at 175M, while relative-standard-deviation noise reaches $\rho=0.56$ [0.52, 0.59] at 350M.
+Early-checkpoint agreement reaches $\rho=0.62$ [0.58, 0.65] at 175M, while the noise term of the relative-standard-deviation SNR alone reaches $\rho=0.56$ [0.52, 0.59] at 350M.
 Scaling-fit $R^2$ becomes available from 350M and remains relatively stable ($\rho = 0.45$--$0.49$, intervals within [0.40, 0.53]) up to 1B.
 Overall, surrogate signal emerges at small scales but does not consistently strengthen with model size.
 This suggests that reliable evaluation at smaller scales does not necessarily imply consistent model rankings at larger scales. 
-For example, at 600M, per-language BPB shows low evaluation noise, strong scaling fits, and clear score differences between variants, yet DA against the 1.7B reference remains at $0.70$--$0.74$ [TODO: CI] throughout training.
+For example, at 600M, per-language BPB shows low evaluation noise (checkpoint noise of 0.4\% against 1.3\% of the mean score), strong scaling fits (median $R^2$ of 1.00), and clear score differences between variants (median relative-standard-deviation SNR of 8.7 against 2.0 for accuracy-scored benchmark tasks) [TODO: CI], yet DA against the 1.7B reference remains at $0.70$--$0.74$ [TODO: CI] throughout training.
 This highlights the distinction between reliably measuring performance differences at the proxy scale and preserving model rankings across scales.
 
 % [NEW, closing paragraph of the subsection: every surrogate statistic is computed from proxy runs, so none contains information about the sign of the score difference at the reference size. The 600M per-language BPB result of \S\ref{subsec:rq2} is the measured instance: the five-fold benchmark noise is small, the scaling fits have high $R^2$, the score differences between variants are large relative to that noise, and DA against the 1.7B reference is 0.67 to 0.70. The paragraph ends with the pointer to follow-up work (the held-out-language test of the \S\ref{subsec:rq0} thresholds, and the separation of within-proxy detectability from cross-scale agreement), to be merged with the second paragraph of the conclusion rather than duplicated there.]
@@ -353,6 +353,6 @@ This highlights the distinction between reliably measuring performance differenc
 \begin{rqfinding}
 % Early-checkpoint ranking agreement and the relative-standard-deviation SNR provide the strongest overall association with DA ($\rho = 0.54$--$0.62$ and $0.53$--$0.60$ across proxy sizes), suggesting that
 \textbf{Summary.} No metric computed from proxy evaluations predicts DA consistently across benchmarks or proxy sizes. 
-The two metrics with the strongest association are early-checkpoint ranking agreement, the DA between a run's 10\% checkpoint and final checkpoint ($\rho = 0.54$--$0.62$, intervals within [0.49, 0.65]), and the relative-standard-deviation SNR, the spread of the variants' final scores divided by checkpoint noise ($\rho = 0.53$--$0.60$, within [0.48, 0.63]). 
+Two metrics have the strongest association. Early-checkpoint ranking agreement, the DA between a run's 10\% checkpoint and its final checkpoint, reaches $\rho = 0.54$--$0.62$ (intervals within [0.49, 0.65]). The relative-standard-deviation SNR, the spread of the variants' final scores divided by checkpoint noise, reaches $\rho = 0.53$--$0.60$ (within [0.48, 0.63]). 
 %Signal alone, the spread without the noise denominator, and the margin above chance show almost no association.
 \end{rqfinding}

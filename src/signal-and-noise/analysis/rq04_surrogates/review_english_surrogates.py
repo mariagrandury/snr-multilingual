@@ -268,8 +268,9 @@ def definitions_table(t: pd.DataFrame, path: Path) -> None:
     """The paper table (tabular only; make_rq_figures.py copies it to tables/english_control_22.tex): rho English and
     non-English on the parallel benchmarks, the difference with its interval on both strata, bold where it excludes 0."""
     num = lambda r: f"{r:.2f}".replace("-", "$-$")
+    sgn = lambda r: f"{r:+.2f}".replace("-", "$-$")   # differences and their bounds carry a sign
     def diff(r):
-        s = f"{num(r['diff'])} [{num(r['lo'])}, {num(r['hi'])}]"
+        s = f"{sgn(r['diff'])} [{sgn(r['lo'])}, {sgn(r['hi'])}]"
         return f"\\textbf{{{s}}}" if r["lo"] > 0 or r["hi"] < 0 else s
     p, a = (t[t["stratum"] == s].set_index("variant") for s in (PARALLEL, ALL_B))
     lines = ["\\begin{tabular}{lrrrr}", "\\toprule",
