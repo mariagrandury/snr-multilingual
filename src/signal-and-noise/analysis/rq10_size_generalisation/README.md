@@ -14,8 +14,9 @@ each analysis once the ladder report holds its evaluated 3B final. Among the
 six cells, the data scheme changes in only two mono-axis pairs (A vs B at L8
 and L15). That is below the three pairs a decision needs (rule 5), so the
 language count is the only design axis we can read on its own at 3B. This
-folder is the only reader of `build_snr_pool(above_reference=True)` and the
-only one the rule-10 checker exempts (`check_rules.EXEMPT`).
+folder is the main reader of `build_snr_pool(above_reference=True)` and the
+only one the rule-10 checker exempts (`check_rules.EXEMPT`); rq15 also reads
+it, as a flagged second version checked row by row (`RULE10_FLAGGED`).
 
 Snapshot: the ladder report of **2026-10-10 04:31** (acc_norm on the
 cloze-format originals) and the outputs of the full refresh of 2026-10-10
@@ -609,6 +610,14 @@ decisions between labs, not decisions of this ladder.
   per rung (90M-3B), and DA-ckpt, DA-goal and DA-size against 1.7B and 3B on identical decisions, for the tasks above
   chance at both references, those above chance at 3B only, and per-language BPB, with a task bootstrap
   (`review/scale_definitions_gate.csv`, `review/scale_definitions_da.csv`).
+- `review_full_grid.py` (ARR review, App. G): 1.7B against 3B on identical decisions under DA-size, DA-target and
+  DA-ckpt, and at a matched proxy-to-reference size ratio; reads the six 3B families at every checkpoint
+  (`--frame`, a pickle of their ladder frame) (`review/full_grid_3b_vs_1.7B.csv`, `review/matched_ratio_3b_vs_1.7B.csv`).
+- `review_gap_scale.py` (ARR review, App. G): the median accuracy gap between configurations per rung, its 3B / 1.7B
+  ratio and growth per doubling of size, against the seed SD, and the DA the gaps predict (`review/gap_scale.csv`).
+- `review_reliable_families.py` (ARR review, App. G): the families more reliable than the median family against
+  1.7B, chosen without the 3B configurations and scored on them against 1.7B and 3B, at a fixed proxy and a fixed
+  size ratio, and on public models (`review/reliable_families_{per_cell,selection,out_of_sample,public}.csv`).
 - `pretraining/predictivity/above_reference_<ref>[_design<d>].{png,csv}`,
   `..._per_task.csv`, `gate_crossover{,_by_benchmark}.{png,csv}`,
   `gate_crossover_per_task.csv`,

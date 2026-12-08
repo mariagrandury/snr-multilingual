@@ -437,13 +437,27 @@ fresh "$REVIEW_FINALS" || run $PY -c "import sys; from analysis.utils import fin
 run $PY analysis/rq02_decision_accuracy/review_regret.py --finals "$REVIEW_FINALS"
 run $PY analysis/rq02_decision_accuracy/review_cost.py --finals "$REVIEW_FINALS"
 run $PY analysis/rq02_decision_accuracy/review_coverage.py --finals "$REVIEW_FINALS" --cache "$REVIEW_DIR/coverage"
+# the App. G coverage split (<=6 vs >=13 benchmarks, the four L50 pairs) and the scheme-B tiers (ledger L28), same cache
+run $PY analysis/rq02_decision_accuracy/review_coverage_split.py --finals "$REVIEW_FINALS" --cache "$REVIEW_DIR/coverage"
+# what filtering frac > 0.99 inside utils.finals would move in the paper's DA-size table (ledger I3)
+run $PY analysis/rq02_decision_accuracy/review_finals_effect.py --finals "$REVIEW_FINALS"
 run $PY analysis/rq02_decisive_pairs/review_reference_noise.py --finals "$REVIEW_FINALS"
 # the same question with the 1.7B noise read from its items (k-fold); reads the per-item store (nothing without it)
 run $PY analysis/rq02_decisive_pairs/review_reference_kfold.py --finals "$REVIEW_FINALS"
 run $PY analysis/rq04_surrogates/review_english_surrogates.py --finals "$REVIEW_FINALS"
+# the same English control on the commonly used benchmarks (ARC, HellaSwag, OpenBookQA, MMLU, ...)
+run $PY analysis/rq04_surrogates/review_english_surrogates_common.py --finals "$REVIEW_FINALS"
 # within- and cross-benchmark agreement (one benchmark's languages, X at a proxy -> Y at 1.7B); reads rq09's FAMILY_META
 run $PY analysis/rq09_benchmark_design/review3_benchmark_agreement.py --finals "$REVIEW_FINALS"
 run $PY analysis/rq10_size_generalisation/review_scale_trend.py --finals "$REVIEW_FINALS"
+# App. G's 3B rows: 1.7B vs 3B on identical decisions and at a matched size ratio (ledger L22, L24; reads the
+# six 3B families at every checkpoint, built once here from the same report), the gap between configurations by
+# size, and the reliable-family selection scored on 3B and on public models (L20, L23, L25, L26)
+REVIEW_FRAME=$REVIEW_DIR/frame_3b_families.pkl
+fresh "$REVIEW_FRAME" || run $PY -c "import sys; from analysis.utils import GRID_SEED, ladder_frame; f = ladder_frame('predictivity_seeds', above_reference=True); f[(f['seed'] == GRID_SEED) & f['family'].isin(f.loc[f['size'] == '3B', 'family'])].to_pickle(sys.argv[1])" "$REVIEW_FRAME"
+run $PY analysis/rq10_size_generalisation/review_full_grid.py --finals "$REVIEW_FINALS" --frame "$REVIEW_FRAME"
+run $PY analysis/rq10_size_generalisation/review_gap_scale.py --finals "$REVIEW_FINALS"
+run $PY analysis/rq10_size_generalisation/review_reliable_families.py --finals "$REVIEW_FINALS"
 run $PY analysis/rq10_size_generalisation/review_external_scale.py
 # the public base models beyond the ladder: honest nulls, size tiers, late checkpoints, the size gap (reference_hf parquet)
 run $PY analysis/rq10_size_generalisation/review_external_complement.py

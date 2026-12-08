@@ -69,6 +69,8 @@ Outputs (pretraining/predictivity/review/), STEM = review_english_surrogates_da_
     STEM_multi_axes.csv                 reading 1
     STEM_matched_multi_axes.csv         reading 1, the cluster-matched draws summarised
     STEM_en_minus_non_en_multi_axes.csv reading 1, rho English - non-English per statistic, family bootstrap
+    STEM_en_minus_non_en_22_definitions_multi_axes.csv/.tex  the same for rq03's 22 SNR definitions (the .tex is
+                                        the paper's tables/english_control_22.tex, copied by make_rq_figures.py)
     STEM_four_family_multi_axes.csv     reading 2
     STEM_datadecide_subsets_multi_axes.csv  reading 3, one row per (k, subset)
     STEM_literature_multi_axes.csv      readings 2-4 side by side
@@ -243,6 +245,40 @@ def differences(d: pd.DataFrame) -> pd.DataFrame:
                              "lo": np.nanpercentile(reps[q], 2.5), "hi": np.nanpercentile(reps[q], 97.5), "n": len(g),
                              "n_tasks": g["cluster"].nunique(), "n_families": g["family"].nunique()})
     return pd.DataFrame(rows)
+
+
+def definitions(d: pd.DataFrame) -> pd.DataFrame:
+    """`differences` for rq03's 22 SNR definitions on the same rows: one row per (stratum, definition)."""
+    rq03 = NOISE_AND_SNR / "pretraining" / POOL
+    defs = pd.read_csv(rq03 / "snr_variants_definitions.csv")
+    v = pd.read_csv(rq03 / "snr_variants_per_task.csv", index_col=0)
+    x = d[list(META)].assign(**{var: [v.at[t, f"snr_{var}_{p}"] for t, p in zip(d["task"], d["proxy"])]
+                                for var in defs["variant"]})
+    t, q = differences(x).pivot(index=["stratum", "statistic"], columns="quantity"), f"{EN} - {NON_EN}"
+    out = pd.DataFrame({"rho_English": t["rho", EN], "rho_non_English": t["rho", NON_EN], "diff": t["rho", q],
+                        "lo": t["lo", q], "hi": t["hi", q], "n_tasks_English": t["n_tasks", EN],
+                        "n_tasks_non_English": t["n_tasks", NON_EN]}).reset_index().rename(columns={"statistic": "variant"})
+    out.insert(2, "definition", out["variant"].map(defs.set_index("variant")["title"]))
+    order = {var: i for i, var in enumerate(defs["variant"])}
+    return out.sort_values(["stratum", "variant"], key=lambda s: s.map(order) if s.name == "variant" else s,
+                           ascending=[False, True], ignore_index=True)       # parallel benchmarks first
+
+
+def definitions_table(t: pd.DataFrame, path: Path) -> None:
+    """The paper table (tabular only; make_rq_figures.py copies it to tables/english_control_22.tex): rho English and
+    non-English on the parallel benchmarks, the difference with its interval on both strata, bold where it excludes 0."""
+    num = lambda r: f"{r:.2f}".replace("-", "$-$")
+    def diff(r):
+        s = f"{num(r['diff'])} [{num(r['lo'])}, {num(r['hi'])}]"
+        return f"\\textbf{{{s}}}" if r["lo"] > 0 or r["hi"] < 0 else s
+    p, a = (t[t["stratum"] == s].set_index("variant") for s in (PARALLEL, ALL_B))
+    lines = ["\\begin{tabular}{lrrrr}", "\\toprule",
+             " & \\multicolumn{3}{c}{Benchmarks in English and other languages} & Every benchmark \\\\",
+             "\\cmidrule(lr){2-4}\\cmidrule(lr){5-5}",
+             "Definition & $\\rho$ En & $\\rho$ non-En & Difference [95\\% CI] & Difference [95\\% CI] \\\\", "\\midrule"]
+    lines += [f"\\texttt{{{var.replace('_', chr(92) + '_')}}} & {num(r['rho_English'])} & {num(r['rho_non_English'])} & "
+              f"{diff(r)} & {diff(a.loc[var])} \\\\" for var, r in p.iterrows()]
+    path.write_text("\n".join(lines + ["\\bottomrule", "\\end{tabular}", ""]))
 
 
 def matched(d: pd.DataFrame, t: pd.DataFrame) -> pd.DataFrame:
@@ -464,6 +500,9 @@ def main(finals: Path) -> None:
     diff = differences(d)
     diff.to_csv(OUT / f"{STEM}_en_minus_non_en{AX}.csv", index=False)
     print(diff.round(3).to_string(index=False))
+    defs = definitions(d)
+    defs.to_csv(OUT / f"{STEM}_en_minus_non_en_22_definitions{AX}.csv", index=False)
+    definitions_table(defs, OUT / f"{STEM}_en_minus_non_en_22_definitions{AX}.tex")
     m = matched(d, t)
     m.to_csv(OUT / f"{STEM}_matched{AX}.csv", index=False)
     lit = literature(t, k, dd)

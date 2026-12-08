@@ -1139,3 +1139,9 @@ Headline numbers from the `custom_swissai_hf` pool. Regenerate with `python anal
   (`finetasks_criteria.py`, moved from the benchmark-design folder on
   2026-09-23). The copies left
   under `rq09_benchmark_design/pretraining/predictivity/` are stale.
+- `…/review/review_english_surrogates_da_size_en_minus_non_en_22_definitions_multi_axes.{csv,tex}`: Spearman ρ of
+  each of the 22 SNR definitions with DA-size on English and non-English tasks, and their difference with a 95 %
+  paired family-bootstrap interval, on the parallel benchmarks and on every benchmark (`review_english_surrogates.py`;
+  the .tex is the paper's `tables/english_control_22.tex`). `review_english_surrogates_common.py` reads the same
+  difference on the seven commonly used families (ARC, HellaSwag, OpenBookQA, MMLU, Global-MMLU, Belebele,
+  CommonsenseQA): `…/review/review_english_surrogates_da_size_common_benchmarks{,_22_definitions}_multi_axes.csv`.

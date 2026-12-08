@@ -61,6 +61,8 @@ comes from). The .tex carries the source path as a comment next to the
     app_rq00_pass_counts_considered <- rq00_gate_and_curves/panels.py --paper  gate_pass_counts_all_considered.tex
     app_rq10_reference_choice  <- rq10_size_generalisation/reference_choice.py   reference_choice_da_size_both_axes.tex
                              (these three: LaTeX tables, extra floats of their folders' appendix pages)
+    english_control_22         <- rq04_surrogates/review_english_surrogates.py
+                             review_english_surrogates_da_size_en_minus_non_en_22_definitions_multi_axes.tex (a LaTeX table)
     app_rq10_size_generalisation <- rq10_size_generalisation/reference_consistency.py --paper
                              gate_share_and_da_size_mono_axis_paper
     app_rq11_evaluation_recipe <- rq11_evaluation_recipe/recipe.py --paper               recipe_da_size_variants_multi_axes_paper
@@ -146,6 +148,9 @@ FIGURES = {
     "app_rq00_pass_counts_considered": (GATE / "gate_pass_counts_all_considered", ("tex",)),
     "app_rq10_reference_choice": (ANALYSIS.joinpath("rq10_size_generalisation", *PRED, "reference_choice_da_size_both_axes"),
                                   ("tex",)),
+    "english_control_22": (ANALYSIS.joinpath("rq04_surrogates", *PRED, "review",
+                                             "review_english_surrogates_da_size_en_minus_non_en_22_definitions_multi_axes"),
+                           ("tex",)),
     "rq1": (RQ01 / "scaling_regimes_outliers_paper", ("png",)),
     "rq2": (ANALYSIS / "rq02_decision_accuracy" / "pretraining" / "predictivity"
             / "rq2_da_all_above_66_either_transformation_mono_axis", ("png",)),
