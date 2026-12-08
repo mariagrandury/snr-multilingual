@@ -1063,6 +1063,89 @@ Regenerate: `llm_judge/build_batches.py {pilot|prod}` (reproduces the judged bat
 
 GitHub: [prod_results.json](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq00_task_reformulation/llm_judge/prod_results.json) · [da_without_flagged.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq00_task_reformulation/llm_judge/da_without_flagged.csv)
 
+## Why do English-only runs pass LLM-RF Belebele? (review3, 2026-12-08)
+
+English-only runs (L1 deep, seed 1904, one run per size) are 7–9 points above chance on LLM-RF Belebele in
+languages they never saw, against 3–4 for RF, and the LLM-RF minus RF gain is +4.2 [3.6, 4.8] points at 1.7B on the
+58 non-English tasks both formats have. INCLUDE shows no such gain. The checks below ask whether the rewrite made the
+items solvable by matching options against the passage. Rule 2 exception, on purpose (as in rq06 and
+`review2_reformulation_check.py`): these are readings on languages a run was never trained on, never pooled into a
+ladder number. Ladder report as in `review2/` (2026-10-10 snapshot). CIs: bootstrap over Belebele tasks
+(language-script variants), 1,000 draws. Scripts and outputs: `review3/`.
+
+![English-only floor of Belebele and INCLUDE](review3/english_only_floor_belebele_paper.png)
+
+Proposed paper figure. Left: the English-only run's margin over chance by size, all non-English tasks
+(`review2/reformulation_no_exposure_summary.csv`, CIs over languages). The populations differ: LLM-RF covers its 58
+Belebele tasks (48 languages), RF all 104 (93 languages); on the 58 shared tasks RF is 5.0 [4.4, 5.6] at 1.7B, not
+4.1. Right: at 1.7B, by script, on the 58 tasks with both formats.
+
+- **The floor is everywhere and grows with size.** The 1.7B L1 run passes the gate on all 58 LLM-RF tasks (0.88 of RF
+  tasks). The gain is positive on all 58 (range +0.3 to +10.1). The floor rises from 7.0 (90M) to 9.1 (1.7B).
+- **It is largest where English helps most.** By script at 1.7B (LLM-RF / RF / gain): native Latin 11.3 [9.9, 12.8]
+  / 6.2 [5.4, 7.1] / 5.1 [4.2, 5.9]. Romanised 5.3 [3.9, 6.5] / 2.6 [1.2, 3.5] / 2.7 [1.0, 4.5]. Other scripts
+  7.6 [7.0, 8.3] / 4.1 [3.6, 4.6] / 3.5 [2.9, 4.1]. Romance tasks reach 16.6 [15.1, 18.1]. Non-Latin scripts still
+  get 7.6, so Latin cognates are not the whole story.
+- Follow-ups: the same split for INCLUDE (no passage), to separate cognate reading from passage matching.
+
+[english_only_floor_belebele_paper.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq00_task_reformulation/review3/english_only_floor_belebele_paper.png) · [english_only_floor_belebele_paper.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq00_task_reformulation/review3/english_only_floor_belebele_paper.csv)
+
+![Floor by script and size](review3/floor_by_script.png)
+
+[floor_by_script.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq00_task_reformulation/review3/floor_by_script.png) · [floor_by_script.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq00_task_reformulation/review3/floor_by_script.csv)
+
+![Passage overlap of the options](review3/overlap_summary.png)
+
+Passage overlap on the 1,770 judged items (the full rewrites are on capstor only): `lcs` is the longest common
+substring with the passage as a share of the option, `c3` the share of the option's character 3-grams in the passage.
+
+- **The rewrite widens the gold option's overlap lead a little.** The gold-minus-distractor LCS gap goes from 3.3
+  [2.1, 4.3] (RF) to 5.0 [3.9, 6.0] (LLM-RF) points, paired difference +1.7 [1.2, 2.3]. The gold keeps its overlap
+  (57.2 against 57.5 % of the option) and the distractors lose some (52.2 against 54.2 %).
+- **Matching alone gets part of the way.** Picking the max-LCS option is 7.6 [5.7, 9.3] points above chance on
+  LLM-RF and 5.1 [3.3, 6.8] on RF, a gain of +2.5 [1.1, 4.0]. That is about 60 % of the English-only run's +4.2
+  gain and about 80 % of its 9.1 floor, as an upper bound for a model that only matches strings. Native Latin
+  +3.3 [1.5, 5.1], romanised +0.7 [−1.0, 2.8], non-Latin +2.0 [−0.1, 4.1].
+- **Per task, the heuristic does not track the floor.** Across the 58 tasks, r = 0.01 [−0.26, 0.26] between the
+  heuristic gain and the run's gain at 1.7B. With 30 items per task the heuristic is noisy (SE about 8 points),
+  so this is weak evidence either way.
+- **Trained runs gain on the same items.** The 1.7B L50 deep run (trained on every variant) scores LLM-RF minus RF
+  +9.5 [5.3, 13.5] on the 26 % of items whose gold option has the unique highest LCS, against +3.8 [1.4, 6.3] on the
+  rest (`explain_floor_trained.csv`).
+- Follow-ups: the same on the full production files (capstor), which would tighten the per-task estimates.
+
+[overlap_summary.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq00_task_reformulation/review3/overlap_summary.png) · [overlap_summary.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq00_task_reformulation/review3/overlap_summary.csv)
+
+![Per language task](review3/floor_by_variant.png)
+
+Language-task level: the L1 floor, the overlap heuristic and the bBPB of the trained 1.7B L50 run per task. The L1
+runs have no bBPB off English (the per-item store keeps trained tasks only).
+
+[floor_by_variant.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq00_task_reformulation/review3/floor_by_variant.png) · [floor_by_variant.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq00_task_reformulation/review3/floor_by_variant.csv)
+
+**Passage ablation: not run on a ladder run.** No L1 checkpoint is on the Hub. `review3/make_ablation_tasks.py`
+writes the no-passage and other-passage twins of the production files for the cluster (see its docstring).
+A local stand-in, SmolLM2-135M (English-dominant, not one of our runs), was scored by `review3/score_proxy.py` on
+80 judged items (8 variants, stopped early: a shared laptop made it ~40 s per item). It does not reproduce the
+floor: LLM-RF with the passage is 0.0 [−8.1, 6.5] points above chance, RF 5.0 [−4.7, 11.5]. So it cannot say
+whether the passage is needed. On the 20 items where the gold option has the unique highest overlap it is far above
+chance on both formats (+45 [28, 62] LLM-RF, +45 [22, 65] RF), so it does match strings when the match is there. The
+run resumes from `proxy_scores_SmolLM2-135M.csv`; [proxy_summary_SmolLM2-135M.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq00_task_reformulation/review3/proxy_summary_SmolLM2-135M.png).
+
+**Conclusion.** LLM-RF Belebele is partly solvable without the language. Passage matching is one mechanism: the
+rewrite keeps the gold option's overlap and lowers the distractors', worth about +2.5 points to a pure matcher. It
+explains at most about 60 % of the +4.2 gain. The rest, and the floor's rise with size and its peak on Romance
+languages, fit partial reading through English cognates better than string copying. **Recommendation:** qualify
+§4.2 and read Belebele LLM-RF against the English-only floor, not chance, which the paper can do with existing
+numbers. Regenerating or filtering the high-overlap items would also drop items that are fair reading comprehension
+(trained runs gain most on them too), so it is not recommended. RF stays the cleaner Belebele reformulation if one
+must be chosen.
+
+Regenerate (from `src/signal-and-noise`, in this order): `review3/overlap.py`, `floor_by_script.py`,
+`score_proxy.py` (CPU, hours; `--summary-only` re-summarises the scores on disk), `explain_floor.py` (reads the
+per-item store and the proxy scores), `figures.py`. None of them is in `run_all_predictivity.sh` yet, nor is
+`review2_reformulation_check.py`, whose `reformulation_no_exposure_*.csv` they read.
+
 ## Extensions from other sweeps
 
 None. The reformulation exists on the ladder only (`predictivity`, and the
