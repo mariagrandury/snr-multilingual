@@ -400,6 +400,9 @@ Population: train = the replicate seeds 28/64/313/1797, test = seed 1904, the sa
   per-language BPB rows. `flip_attribution_da_size_depth_by_seed_mono_axis.csv`
   is the depth pair with the deep side at each replicate seed
   (`flip_attribution.py`).
+- `pretraining/predictivity/review/bpb_600m_snr_ci.csv`: at 600M, the median relative checkpoint noise and
+  relative-standard-deviation SNR of per-language BPB and of the accuracy tasks, with 95 % task-bootstrap
+  intervals (`review_bpb_600m.py`, from `snr_variants_per_task.csv`; the paper's anticipation example).
 - `pretraining/predictivity_seeds_train__vs__predictivity_seeds_test/`: the
   seed-holdout report (`compare_seed_splits.py`: `headline_metrics.csv`, the
   per-language agreement and the variant r train vs test).

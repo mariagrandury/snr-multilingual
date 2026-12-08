@@ -591,6 +591,9 @@ harness, task set and reference size).
   (`regimes.py`). The `_paper` twins carry the same table as their non-paper
   figure.
 - `…/facts.json`: the numbers the paper quotes (`analyze.py`).
+- `pretraining/predictivity_seeds/review/fit_ci.csv`: the 95 % task-bootstrap intervals of the paper's
+  median size-fit R² (all 419 tasks, per-language BPB, each reformulated letter-format family) and of the share
+  predictable across both (`review_fit_ci.py`, from `scaling_regimes.csv` and `rq1_fits.csv`).
 - `…/scaling_regimes_survivorship.csv`, `.png`: per family, kept, gated and
   below the fit minimum (`regimes_survivorship.py`).
 - `../rq02_decision_accuracy/pretraining/predictivity/scaling_vs_ranking_da_size_multi_axes.{png,csv}`:

@@ -468,6 +468,12 @@ run $PY analysis/rq02_decision_accuracy/review_english_share.py --seeds 28 1797 
 # the same sweep against the ladder's findings (DA trend, gate, per-family DA); reads rq02's per-task DA and the gate mask
 run $PY analysis/rq02_decision_accuracy/review_english_share_replication.py
 run $PY analysis/rq00_task_reformulation/review_reformulation_consistency.py
+# the camera-ready intervals of the paper's measurability, agreement and anticipation sentences, from the tables
+# on disk (rq00 token shares, rq01 fit medians, rq02 DA-ckpt/DA-goal lines, rq03 600M SNR and noise medians)
+run $PY analysis/rq00_chance_vs_train_tokens/review_token_share.py
+run $PY analysis/rq01_scaling_predictability/review_fit_ci.py
+run $PY analysis/rq02_decision_accuracy/review_early_small_ci.py
+run $PY analysis/rq03_noise_and_snr/review_bpb_600m.py
 
 pass "rq11 — the evaluation recipe"
 # which benchmark, posed how (original, rf, rfgm) and scored how (accuracy, bBPB), reads the reference

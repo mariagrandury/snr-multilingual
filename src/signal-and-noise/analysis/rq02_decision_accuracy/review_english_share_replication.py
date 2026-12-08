@@ -86,8 +86,9 @@ def sweep_tasks(seeds) -> tuple[pd.DataFrame, pd.DataFrame, pd.Series]:
     return t.assign(axes="mono-axis", ref=rs.REF), d, ok
 
 
-def trend(t: pd.DataFrame, sweep: str, rng) -> list[dict]:
-    """DA per proxy and the paired changes between proxies, family bootstrap, for one (sweep, axes, ref)."""
+def trend(t: pd.DataFrame, sweep: str, rng, draws: dict | None = None) -> list[dict]:
+    """DA per proxy and the paired changes between proxies, family bootstrap, for one (sweep, axes, ref); `draws`,
+    when given, collects each (population, size)'s replicates, for the differences between the sweeps."""
     out = []
     fams = t["family"].unique()
     W = pd.DataFrame(np.stack([np.bincount(rng.integers(0, len(fams), len(fams)), minlength=len(fams))
@@ -100,6 +101,8 @@ def trend(t: pd.DataFrame, sweep: str, rng) -> list[dict]:
             m = v[s].notna().to_numpy()
             reps[s] = (w[:, m] * v[s].to_numpy()[m]).sum(1) / w[:, m].sum(1)
             pt[s] = v[s][m].mean()
+            if draws is not None:
+                draws[(pop, s)] = (pt[s], reps[s])
             out.append({"sweep": sweep, "population": pop, "size": s, "value": pt[s], **dict(zip(("lo", "hi"), band(reps[s]))),
                         "n_tasks": int(m.sum()), "n_families": v[s].dropna().index.get_level_values("family").nunique()})
         for a, b in (("175M", "350M"), ("350M", "600M"), ("175M", "600M")):
@@ -169,9 +172,13 @@ def family_table(sweep_t: pd.DataFrame, ladder_t: pd.DataFrame, rng) -> pd.DataF
 
 
 def effect(d: pd.DataFrame, ok: pd.Series) -> pd.DataFrame:
-    """Median |score(a) - score(b)| of a decision over the same-size seed SD (pooled over the mixes), per size."""
+    """Median |score(a) - score(b)| of a decision over the same-size seed SD (pooled over the mixes), per size;
+    `_lo`/`_hi`: the weighted median under a benchmark-family bootstrap (as review_scale_trend's effect medians, the
+    seed SD held fixed; the three configurations are not resampled)."""
     Y = d.pivot_table(index=["task", "size", "seed"], columns="mix", values="primary_score")
     trained = d.drop_duplicates("task").set_index("task")["group"] != "untrained"
+    family = d.drop_duplicates("task").set_index("task")["family"]
+    rng = np.random.default_rng(0)
     rows = []
     for size in rs.PROXIES + [rs.REF]:
         r = []
@@ -180,10 +187,18 @@ def effect(d: pd.DataFrame, ok: pd.Series) -> pd.DataFrame:
                 continue
             y = Y.loc[(task, size)]
             sd = np.sqrt((y.std(ddof=1) ** 2).mean())
-            r += [abs(y[a] - y[b]).to_numpy() / sd for a, b in combinations(rs.MIXES, 2)] if sd > 0 else []
-        z = np.concatenate(r)
-        rows.append({"size": size, "median_delta_over_seed_sd": np.median(z), "share_z_above_2": np.mean(z / np.sqrt(2) > 2),
-                     "n_decisions": len(z)})
+            r += [(abs(y[a] - y[b]).to_numpy() / sd, family[task]) for a, b in combinations(rs.MIXES, 2)] if sd > 0 else []
+        z = np.concatenate([v for v, _ in r])
+        f = np.concatenate([[fam] * len(v) for v, fam in r])
+        o = np.argsort(z)
+        codes, fams = pd.factorize(f[o])
+        med = []
+        for _ in range(rs.N_BOOT):
+            c = np.cumsum(np.bincount(rng.integers(0, len(fams), len(fams)), minlength=len(fams))[codes])
+            med.append(z[o][np.searchsorted(c, c[-1] / 2)] if c[-1] > 0 else np.nan)
+        rows.append({"size": size, "median_delta_over_seed_sd": np.median(z), **dict(zip(("median_delta_over_seed_sd_lo",
+                     "median_delta_over_seed_sd_hi"), band(med))), "share_z_above_2": np.mean(z / np.sqrt(2) > 2),
+                     "n_decisions": len(z), "n_families": len(fams)})
     return pd.DataFrame(rows)
 
 
@@ -196,9 +211,16 @@ def main() -> None:
     st, d, ok = sweep_tasks(seeds)
     lt = ladder_tasks()
 
-    rows = trend(st, "36-sweep", rng)
+    sweep_draws, ladder_draws = {}, {}
+    rows = trend(st, "36-sweep", rng, sweep_draws)
     for (axes, ref), g in lt.groupby(["axes", "ref"]):
-        rows += [{**r, "axes": axes, "ref": ref} for r in trend(g, "ladder", rng)]
+        rows += [{**r, "axes": axes, "ref": ref} for r in trend(g, "ladder", rng, ladder_draws.setdefault((axes, ref), {}))]
+    # the sweep minus the ladder, same proxy and reference (1B): two independent bootstraps (families of each sweep)
+    for (axes, ref), dr in ladder_draws.items():
+        if ref == rs.REF:
+            rows += [{"sweep": "36-sweep - ladder", "population": pop, "size": s, "value": sweep_draws[pop, s][0] - v,
+                      **dict(zip(("lo", "hi"), band(sweep_draws[pop, s][1] - r))), "axes": axes, "ref": ref}
+                     for (pop, s), (v, r) in dr.items()]
     tr = pd.DataFrame(rows)
     tr[["axes", "ref"]] = tr[["axes", "ref"]].fillna({"axes": "mono-axis", "ref": rs.REF})
     tr.to_csv(rs.OUT / "english_share_replication_da_size_trend_both_axes.csv", index=False)

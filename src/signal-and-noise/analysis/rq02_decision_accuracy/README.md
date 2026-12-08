@@ -2330,5 +2330,6 @@ Each answers one reviewer question; the paper and the ledger (`documents/paper/r
 - `review_coverage.py`: DA-size by resource tier and benchmark coverage, for the low-resource languages (`coverage_*`, except the split below).
 - `review_coverage_split.py`: languages with few against many benchmarks on the same decisions, and the tiers regrouped by scheme B (App. G; `coverage_split_*`, `pairs_per_task_quantiles_1B.csv`).
 - `review_english_share.py`: decision accuracy on the 36-model English-share sweep, another recipe and harness, never pooled with the ladder (`english_share_*` without `replication`).
-- `review_english_share_replication.py`: the ladder's findings read the same way on that sweep, side by side (`english_share_replication_*`).
+- `review_english_share_replication.py`: the ladder's findings read the same way on that sweep, side by side (`english_share_replication_*`; the trend table's `36-sweep - ladder` rows are the difference at the same proxy and 1B reference, the two sweeps' family bootstraps drawn independently, and the effect table carries a family-bootstrap interval of its median).
+- `review_early_small_ci.py`: the 95 % task-bootstrap interval of every DA-ckpt and DA-goal point of the paper figure, and of the per-language BPB DA-goal line (`early_small_da_all_ci_both_axes.csv`, from `by_L._summary`, whose `lo`/`hi` every early-small table now carries).
 - `review_finals_effect.py`: how much `utils.finals` keeping non-final bBPB rows moves the paper's DA-size table (`finals_effect*`).
