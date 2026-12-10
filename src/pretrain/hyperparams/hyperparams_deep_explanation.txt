@@ -1,6 +1,7 @@
 ============================================================
 Deep model configs
 ============================================================
+  mbs / lr / iters below are the legacy 100B-token defaults; the trained values (6ND law at D = 100 x N) are in hyperparams_deep.json
   label    n_layers  d_model  wd_ratio  head_dim  n_heads  gqa_ratio  n_kv_heads  ffw_mult  n_non_emb   mbs   lr           iters  
   --------------------------------------------------------------------------------------------------------------------------------
   175M     16        1024     64        64        16       4          4           4         0.176       14    0.000979     88000  

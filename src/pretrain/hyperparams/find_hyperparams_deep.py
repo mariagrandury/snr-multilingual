@@ -129,7 +129,8 @@ def compute_configs(deep_data: dict) -> dict:
         }
 
     print_configs_table(
-        "",
+        "mbs / lr / iters below are the legacy 100B-token defaults; the trained "
+        "values (6ND law at D = 100 x N) are in hyperparams_deep.json",
         table_rows,
         vocab_size=vocab_size,
         gbs=gbs,

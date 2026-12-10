@@ -82,13 +82,14 @@ else
   # Every completed mixture: an .idx exists and no checkpoint is left behind.
   # One level of subdir covers every data variant (schemeB, AT3, ZH, ES, ...)
   # without naming them — the layout launch_builds.sh builds is exactly that.
-  # The 92B rebuild root under SRC is NOT a variant: its builds stage to their
-  # own tree (launch_builds.sh REBUILD_DST), which launch_trainings.py reads only
-  # for cells the 52B copies are too small for, so the default pass must not
-  # copy them under the training stage.
+  # The rebuild roots under SRC (rebuild-92B, rebuild-165B) are NOT variants:
+  # their builds stage to their own trees (launch_builds.sh REBUILD_DST,
+  # REBUILD_165_DST), which launch_trainings.py reads only for cells the
+  # smaller copies are too small for, so the default pass must not copy them
+  # under the training stage.
   for idx in "$SRC"/*.idx "$SRC"/*/*.idx; do
     [ -e "$idx" ] || continue
-    case "$idx" in *validation*|"$SRC"/rebuild-92B/*) continue;; esac
+    case "$idx" in *validation*|"$SRC"/rebuild-*/*) continue;; esac
     rel="${idx#$SRC/}"; rel="${rel%.idx}"
     stage_one "$rel"
   done

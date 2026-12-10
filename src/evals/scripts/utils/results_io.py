@@ -4,9 +4,6 @@
 push_all_results.py (in this repo) and signal-and-noise's
 snr/download/apertus.py (cluster-only). Lifting them here gives the
 implicit cross-repo sys.path import a stable home.
-
-The bodies are byte-equivalent to push_all_results.py's originals (see
-.claude-shared/plans/models-tasks-json-refactor.md R1 for why).
 """
 
 from __future__ import annotations

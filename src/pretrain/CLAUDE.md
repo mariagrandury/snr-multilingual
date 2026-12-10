@@ -227,8 +227,9 @@ then never log again without a code-side id suffix.
   skips with a warning — cleanup is always a human decision.
 - **Never rebuild a data mixture in place.** Build token targets are derived
   from the grid (`data/build_data_mixtures.py` imports `DATA_SCHEMES` /
-  `scheme_sizes`): 92B where a 1.7B trains, 52B where the largest rung is 1B.
-  When the 1.7B row gained L15 and L50, the finished 52B builds for A L15/L50
+  `scheme_sizes`): 165B where a 3B trains, 92B where the largest rung is
+  1.7B (52B, when it was 1B, for the builds that predate those rungs). When
+  the 1.7B row gained L15 and L50, the finished 52B builds for A L15/L50
   and B L15 became undersized — but cells have already trained on them, so
   they are rebuilt at 92B into a **parallel root** (`data/launch_builds.sh`,
   the `REBUILD` array), never overwritten, and staged to
@@ -657,8 +658,8 @@ all empty), so its log cannot say how far it got.
 ```bash
 # CSCS: per-cell status + idempotent (re-)launch
 python3.11 pretrain_progress.py            # what a re-launch would do; --plot for heatmaps
-python launch_trainings.py cscs --dry-run  # first
-python launch_trainings.py cscs            # then for real (skips done/active, resumes partial)
+python3.11 launch_trainings.py cscs --dry-run  # first
+python3.11 launch_trainings.py cscs            # then for real (skips done/active, resumes partial)
 
 # CSCS: the eval watcher. One per user, across every login node (#15)
 python3.11 -u auto_evals_cscs.py --watch 1800   # refuses if one is already running

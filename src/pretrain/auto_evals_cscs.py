@@ -1133,8 +1133,7 @@ def main() -> None:
     p.add_argument("--seed", type=int, help="only cells with this seed")
     p.add_argument("--size", metavar="SIZES",
                    help="only these sizes, comma-separated (e.g. '600M' or "
-                        f"'1B,1.7B'); default {','.join(EVAL_SIZES)} — 90M is "
-                        "off the ladder and not evaluated unless named")
+                        f"'1B,1.7B'); default {','.join(EVAL_SIZES)}")
     p.add_argument("--all-languages", action="store_true",
                    help="evaluate every auto benchmark in every language, not "
                         "only the languages the cell trains on")

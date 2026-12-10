@@ -80,7 +80,7 @@
 # the same source the watcher's due_iters uses), not from the iter number, so
 # 81000 at 1.7B and 28800 at 600M both read as 100 %. If that lookup fails the
 # script still runs — every eval then ranks 7 and only the kinds above them
-# (builds, converts, the pretrain rungs) keep their priority.
+# (converts, the pretrain rungs) keep their priority.
 #
 # It does NOT submit anything: it only moves jobs that are already pending, so
 # it cannot duplicate work. It also does not exit when the queue empties — it
@@ -118,7 +118,7 @@ sum() { awk '{s+=$1} END{print s+0}'; }
 # is not fatal (see the header), so the error is reported and the map left empty.
 # python3.11, not python3: the login node's python3 is 3.6 and cannot even
 # parse launch_trainings.py (walrus operators), which fails silently into an
-# empty map and demotes every eval to rank 3.
+# empty map and demotes every eval to rank 7.
 PY_BIN=$(command -v python3.11 || command -v python3)
 TARGETS=$(OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 "$PY_BIN" - "$PRETRAIN_DIR" <<'PY' 2>/dev/null
 import json, sys
@@ -144,11 +144,11 @@ drain_once() {
     fi
     # Jobs already placed in a reservation (%v) stay there. Eligibility is this
     # line ("bpb" is matched anywhere in the name; every other kind is
-    # anchored): build/convert/eval unconditionally, and of the pretrain runs
-    # only 3B and the deep 1.7B/1B (builds excluded, see the header) — a shallow
-    # or smaller rung is cheap enough
-    # to wait for `normal`, and every pretrain job is checked below for a way
-    # back from a preemption before it is actually moved.
+    # anchored): convert/eval unconditionally (builds never, see the header),
+    # and of the pretrain runs only 3B and the deep 1.7B/1B — a shallow or
+    # smaller rung is cheap enough to wait for `normal`, and every pretrain job
+    # is checked below for a way back from a preemption before it is actually
+    # moved.
     pend=$(awk -F'|' '$1=="(null)" && ($4 ~ /^(convert|eval)-/ || $4 ~ /bpb/ \
                        || $4 ~ /^pretrain-3B-/ \
                        || ($4 ~ /^pretrain-(1\.7B|1B)-/ && $4 ~ /-deep-/))' <<<"$q")
@@ -165,7 +165,6 @@ drain_once() {
         NR == FNR { target[$1 "|" $2] = $3; ladders[$2]; next }   # size|ladder -> iters
         { name = $4; rank = 7                             # every other eval-*
           if (name ~ /bpb/) rank = 8
-          else if (name ~ /^build-/) rank = 0
           else if (name ~ /^convert-/) rank = 1
           else if (name ~ /^pretrain-3B-/) rank = 3
           else if (name ~ /^pretrain-1\.7B-/) rank = 4

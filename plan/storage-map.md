@@ -29,24 +29,28 @@ map says it lives only on iopsstor, that is a gap, not a design.
 | Path | Holds | Durable copy |
 | ---- | ----- | ------------ |
 | `data/` | training-stage data mixtures Megatron reads (`stage_to_iopsstor.sh` restages after a purge) | capstor `multilingual_data_mixtures/predictivity-data/` |
+| `data-92B/` · `data-165B/` | larger FineWeb-2 stage tiers for the settings `data/` cannot cover (1.7B's A-L15/A-L50/B-L15; the 3B rung) — `launch_trainings.CSCS_REBUILD_DATA_DIRS` | capstor `predictivity-data/rebuild-92B/` · `rebuild-165B/` |
 | `data-mix-small/Megatron-LM/logs/Meg-Runs/msnr/<cell>/checkpoints/` | live Megatron torch_dist checkpoints | **partial** — HF snapshots on capstor (every saved iter is converted) let you EVALUATE a cell but not RESUME it. Too big to mirror, so `mirror_eval_logs.sbatch` instead touches every checkpoint tree to push back the purge clock. The purge has already emptied three cells (`lm-90M-L1-deep-seed1904`, `lm-90M-L2-deep-seed1904`, `lm-175M-L2-shallow-seed1904`), leaving the iter dirs behind so `pretrain_progress` reads them as `corrupt`. |
-| `data-mix-small/Megatron-LM/logs/eval_logs/<entity>/msnr/` | eval results tree (harness JSONs, per_task) — the watcher's gate | capstor `msnr-eval-logs/` via **manual** `mirror_eval_logs.sbatch` |
-| `data-mix-small/Megatron-LM/logs/slurm/training/` | training job stdout/stderr — each account's under its own scratch (aromanou's 1B cells in `/iopsstor/scratch/cscs/aromanou/…`) | capstor `msnr-train-logs/` (same manual mirror; other accounts' into `msnr-train-logs/<user>/`, their run logging into `msnr-run-logging/<user>/`) |
+| `data-mix-small/Megatron-LM/logs/eval_logs/<entity>/msnr/` | eval results tree (harness JSONs, per_task) — the watcher's gate | capstor `msnr/msnr-eval-logs/` via **manual** `mirror_eval_logs.sbatch` |
+| `data-mix-small/Megatron-LM/logs/slurm/training/` | training job stdout/stderr — each account's under its own scratch (aromanou's 1B cells in `/iopsstor/scratch/cscs/aromanou/…`) | capstor `msnr/msnr-train-logs/` (same manual mirror; other accounts' into `msnr-train-logs/<user>/`, their run logging into `msnr-run-logging/<user>/`) |
 | `data-mix-small/Megatron-LM/logs/auto_evals/` | auto-eval watcher logs | none (disposable) |
 | `hf_home/datasets/` | offline HF dataset cache for eval jobs | rebuildable: `download_eval_datasets.py` |
 | `Projects/snr-multilingual/` | the repo — the sweeper eats loose git objects, push often | GitHub `mariagrandury/snr-multilingual` |
-| `src/pretrain/ladder_report{,_curve}.csv` + `.md` | the generated report — the CSVs are gitignored on every normal branch; the `.md` is tracked | three copies: capstor `msnr-ladder-report/`, HF `msnr-data/ladder-report`, and the GitHub **orphan branch `data/ladder-report`** (`ladder_report.py --push-git`) |
+| `src/pretrain/ladder_report{,_curve}.csv` + `.md` | the generated report — the CSVs are gitignored on every normal branch; the `.md` is tracked | three copies: capstor `msnr/msnr-ladder-report/`, HF `msnr-data/ladder-report`, and the GitHub **orphan branch `data/ladder-report`** (`ladder_report.py --push-git`) |
 | `snr-hf-checkpoints/` | LEGACY 36-sweep HF conversions (apertus-*) — nothing writes here | none (one sweep from gone) |
 
 ## CSCS — capstor store (`/capstor/store/cscs/swissai/infra01/`)
 
+The `msnr-*` trees sit under `msnr/` (moved 2026-09-21).
+
 | Path | Holds |
 | ---- | ----- |
-| `multilingual_data_mixtures/predictivity-data/` | data-mixture master (+ `logs/` with build/stage logs and per-language `*.plan.json`) |
-| `msnr-hf-models/<cell>/iter_<N>/` | every converted HF snapshot — the durability step, and the source `push-snr.py` mirrors to the Hub |
-| `msnr-eval-logs/` | rsync mirror of the eval-results tree (manual, run `mirror_eval_logs.sbatch`) |
-| `msnr-train-logs/` · `msnr-run-logging/` | mirror targets for training logs / Meg-Runs metadata (same sbatch) |
-| `msnr-ladder-report/` | ladder_report.csv / _curve.csv / .md (written by `ladder_report.py`) |
+| `multilingual_data_mixtures/predictivity-data/` | data-mixture master (+ `logs/` with build/stage logs and per-language `*.plan.json`; `rebuild-92B/`, `rebuild-165B/` for the larger tiers) |
+| `msnr/msnr-harness/` | pinned lm-eval checkout (+ prebuilt wheel) every eval job installs from (`src/evals/README.md`) |
+| `msnr/msnr-hf-models/<cell>/iter_<N>/` | every converted HF snapshot — the durability step, and the source `push-snr.py` mirrors to the Hub |
+| `msnr/msnr-eval-logs/` | rsync mirror of the eval-results tree (manual, run `mirror_eval_logs.sbatch`) |
+| `msnr/msnr-train-logs/` · `msnr/msnr-run-logging/` | mirror targets for training logs / Meg-Runs metadata (same sbatch) |
+| `msnr/msnr-ladder-report/` | ladder_report.csv / _curve.csv / .md (written by `ladder_report.py`) |
 
 ## Azure blob (one store per workspace, ES + CA)
 
@@ -66,7 +70,9 @@ map says it lives only on iopsstor, that is a gap, not a design.
 ## Known gaps (in priority order)
 
 1. The capstor eval-log mirror is **manual** — anything evaluated since the
-   last `mirror_eval_logs.sbatch` run exists only on swept scratch.
+   last `mirror_eval_logs.sbatch` run exists only on swept scratch. Its
+   `CAP` default is still `infra01/`, not `infra01/msnr/`, so unless `CAP` is
+   passed it writes the three mirrors one level above the trees listed here.
 2. Hub model pushes are **manual** (`push-snr.py`); until run, capstor holds
    the only durable copy of the converted checkpoints — and the `msnr` /
    `msnr-data` orgs must exist on the Hub before the first push (org

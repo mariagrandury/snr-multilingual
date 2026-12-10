@@ -65,9 +65,9 @@ for downstream SNR analysis — see
 
 ## Tasks in scope
 
-86 tasks per checkpoint —
+120 tasks per checkpoint —
 [`configs/signal_to_ratio/tasks_pretraining_full.txt`](configs/signal_to_ratio/tasks_pretraining_full.txt)
-(the deduplicated union of `tasks_pretraining.txt` and `tasks_pretraining_b.txt`), exposed as the launcher mode
+exposed as the launcher mode
 `snr-pretraining-full`. Coverage includes per-language benchmarks
 (`multiblimp_<lang>`, `xstorycloze_<lang>`, `xwinograd_<lang>`,
 `hellaswag_<lang>`, `xnli_<lang>`, `xcopa_<lang>`, `paws_<lang>`,
@@ -79,9 +79,7 @@ Task lists live under [`configs/signal_to_ratio/`](configs/signal_to_ratio/):
 
 | File | Purpose |
 |---|---|
-| `tasks_pretraining.txt` | 48 tasks — pretraining-stage subset A |
-| `tasks_pretraining_b.txt` | 38 tasks — pretraining-stage subset B |
-| `tasks_pretraining_full.txt` | 86 tasks — dedup union, used by `snr-pretraining-full` |
+| `tasks_pretraining_full.txt` | 120 tasks, used by `snr-pretraining-full` |
 | `tasks_posttraining.txt` | post-training tasks (instruct/SFT) |
 | `*_main_table.txt` | matching `task/metric` pairs for the W&B summary table |
 

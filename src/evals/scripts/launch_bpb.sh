@@ -31,9 +31,12 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
+# squeue's exit status, not its output: a failed squeue prints nothing, which
+# would read as "nothing in flight" and duplicate every mid-chain cell.
+queued=$(squeue --me -h -o %j 2>/dev/null) || { echo "squeue failed" >&2; exit 1; }
 n_sub=0; n_due=0
 for cell in $(ls "$STAGING" 2>/dev/null | grep '^lm-' | grep -E "$FILTER"); do
-    if squeue --me -h -n "bpb-$cell" -o %i 2>/dev/null | grep -q .; then
+    if grep -qxF "bpb-$cell" <<<"$queued"; then
         echo "in-flight $cell"; continue
     fi
     due=0; conv=0

@@ -83,9 +83,11 @@ they carry the failure modes, and they are more current than this file.
 configs/          # tasks.json, models.json, languages.json, hf_wandb.json
 documents/        # Slidev presentation (scholarly theme) + project documents
 plan/             # the sweep design + compute budget (the planning docs)
-scripts/          # build_configs.py, lint_models_json.py, grant_collaborator.sh,
-                  # reservation_drain.sh, preempt_drain.sh (queue drainers),
+scripts/          # refresh_analysis.sh (rebuild everything after new results),
                   # nightly.sh {evals|ladder} (the two nightly passes, below)
+                  # + nightly_ladder_setsid.sh, build_site_data.py (the site),
+                  # build_configs.py, lint_models_json.py, grant_collaborator.sh,
+                  # reservation_drain.sh, preempt_drain.sh (queue drainers)
 src/
   evals/          # evaluation harness wrapper (lm_eval integration)
   pretrain/       # the predictivity sweep: launchers, data build, auto-evals

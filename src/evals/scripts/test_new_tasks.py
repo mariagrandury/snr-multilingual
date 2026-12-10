@@ -133,6 +133,8 @@ def submit_sbatch(tasks_csv: str, cell: str, iter_dir: Path,
         # → exactly one concurrent download → no rate-limit risk. Side
         # effect: this run populates the cache for future production jobs.
         "HF_DATASETS_OFFLINE": "0",
+        # alehc/swissai-tokenizer does not resolve offline (evaluate.sbatch).
+        "HF_HUB_OFFLINE": "0",
     }
     cmd = [
         "sbatch", "--parsable",
