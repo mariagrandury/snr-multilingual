@@ -121,7 +121,7 @@ N is the non-embedding parameter count. The axes are depth, optimizer, activatio
 
 ---
 layout: figure
-image: /tables/table02_ladder.png
+image: /tables/ladder.png
 fit: contain
 height: 50vh
 title: "Experimental Setup"
@@ -1300,7 +1300,7 @@ subtitle: "The decisions tested are few and not all comparable"
 
 ---
 layout: figure
-image: /tables/table03_training-grid.png
+image: /tables/training-grid.png
 fit: contain
 height: 40vh
 title: "ARR review"
@@ -1358,7 +1358,7 @@ Figure 5: The pattern known from English (OLMES, Gu et al. 2025), now across 50 
 
 ---
 layout: figure
-image: /tables/table08_app_rq0_thresholds.png
+image: /tables/app_rq0_thresholds.png
 fit: contain
 height: 50vh
 title: "ARR review"

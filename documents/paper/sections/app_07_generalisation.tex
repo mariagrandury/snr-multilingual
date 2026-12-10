@@ -48,6 +48,7 @@ This unit is the standard deviation of one run's score, not the seed SD of a dif
 \paragraph{Languages with few benchmarks show no detectable drop in DA-size.}
 We compare the 11 trained languages with at most six benchmarks against the 11 with at least 13, on the same decisions: the four single-axis pairs among the $K=50$ configurations, which train every language. With 1B proxies on accuracy, DA-size is 0.49 [0.40, 0.64] in the low-coverage group and 0.58 [0.49, 0.70] in the high-coverage group (Table~\ref{tab:generalisation}). The difference also stays within noise with 600M proxies ($-$0.02 [$-$0.14, +0.10]) and with a different split ($\le$8 against $\ge$10 benchmarks, +0.07 [$-$0.06, +0.17]). Coverage is confounded with training data, since the low-coverage languages are mostly the lowest-resource ones. With only four pairs, differences below about 0.25 would go undetected. Per-language benchmark counts are on the project page \textbf{[TODO: confirm upload]}.
 
+% provenance: figures/rq2_3b_compare.png from documents/paper/figures/make_rq2_3b.py, which reads a frozen ladder frame of the six 3B configurations from the 2026-10-11 report (src/signal-and-noise/data/rq2_3b/frame6.pkl, git-ignored), not the report the other figures read; its caption counts (553 tasks, 394 bBPB) are recomputed from rq2_3b*_reliability.csv there
 \begin{figure*}[tp]
 \centering
 \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figures/rq2_3b_compare.png}

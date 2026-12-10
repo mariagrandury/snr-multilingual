@@ -38,14 +38,13 @@ pre += ("\\usepackage{xcolor}\n\\setlength{\\textwidth}{16cm}\n"
         "\\newcommand{\\citep}[2][]{}\\newcommand{\\citet}[2][]{}\\newcommand{\\citealp}[2][]{}"
         "\\renewcommand{\\cite}[2][]{}\\renewcommand{\\citeneeded}[1]{}\\renewcommand{\\ref}[1]{}\\newcommand{\\href}[2]{#2}\n")
 
-n = 0
 for f in FILES:
     s = inputs(nocomments((paper / "sections" / (f + ".tex")).read_text()))
     for m in re.finditer(r"\\begin\{(table\*?)\}(?:\[[^]]*\])?(.*?)\\end\{\1\}", s, re.S):
         body = m.group(2)
         lab = (re.findall(r"\\label\{([^}]*)\}", body) or ["table"])[0]
         body = drop_cmd(drop_cmd(body, "caption"), "label")
-        n += 1; name = f"table{n:02d}_{lab.split(':')[-1]}"
+        name = lab.split(":")[-1]          # the label alone: a running index shifts when the paper gains a table
         tex = pre + "\\begin{document}\n" + body + "\n\\end{document}\n"
         (build / f"{name}.tex").write_text(tex)
         r = subprocess.run(["tectonic", "-c", "minimal", f"{name}.tex"], cwd=build, capture_output=True, text=True)

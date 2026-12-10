@@ -60,7 +60,7 @@ own number.
   languages on x, original versions only; Figure 13 (`englishRegimes`) shows
   only the R² scatter; Figure 18 (`ltCross`) opens on the family view.
 
-## Proposal: site Figure 11 (accuracy curves, `scalingCurves`)
+## Proposal: site Figure 12 (accuracy curves, `scalingCurves`)
 
 Not done yet, for discussion:
 
@@ -72,14 +72,14 @@ Not done yet, for discussion:
    seeds) instead of every run, so the legend is the five K values only;
    "every run" becomes a button. Drop the "one task, with its fits" mode, or
    keep it collapsed under the chart.
-3. Keep one of site Figure 3 (Model ladder score curves) and Figure 11: both
+3. Keep one of site Figure 4 (Model ladder score curves) and Figure 12: both
    draw benchmark accuracy across sizes and training and both point to the
    paper's Figures 9 and 10.
 
 ## Open
 
 1. **INCLUDE v2 links, after the review.** The benchmark card (Model ladder,
-   site Figure 3) links INCLUDE v1 (`CohereForAI/include-base-44`) as the data
+   site Figure 4) links INCLUDE v1 (`CohereForAI/include-base-44`) as the data
    source and no paper. Set the data source to
    `https://huggingface.co/datasets/epfl-nlp/include-2.0` and the paper to
    `https://aclanthology.org/2026.emnlp-main.1344/`: `fallback_source` in
@@ -97,11 +97,11 @@ Not done yet, for discussion:
    - §4.2 / D.2 at 1.7B: "from 5 to 86 of 105 languages for Belebele", "from 3
      to 31 of 43 for INCLUDE", LLM-RF INCLUDE "32 of 43", McNemar
      "p ≤ 5.8e-8". Figure 7's table (`reformulations_gate_paper.csv`, site
-     Figure 8) reads 4 → 85, 2 → 31, 31 of 43 and at most 2.98e-8; Global-MMLU
+     Figure 9) reads 4 → 85, 2 → 31, 31 of 43 and at most 2.98e-8; Global-MMLU
      (1 → 35 of 37) matches.
    - §4 "938 analysed benchmark–language tasks": the Figure 6 table (site
-     Figure 5) and the 38% / 34% shares are over 933.
-   - §5.2 "59–61% across all pairs": Figure 3a (site Figure 14) reads
+     Figure 6) and the 38% / 34% shares are over 933.
+   - §5.2 "59–61% across all pairs": Figure 3a (site Figure 15) reads
      0.60–0.64.
    - §5 Summary "0.51–0.56" on accuracy: the data give 0.50–0.56. App. E.3
      "0.58, 0.57, 0.58, 0.58, 0.58" on every pair: the decisive-pairs view (now off the site) read 0.57–0.59, because its table keeps only the tasks with a seed SD.
@@ -109,7 +109,7 @@ Not done yet, for discussion:
      Figure 20's caption "on accuracy alone the relative-standard-deviation SNR
      leads or ties" fails at 350M and 1B; Figure 19's caption says "ordered by
      their DA-size correlation", the figure orders by the mean of DA-size and
-     DA-ckpt (site Figures 19 and 21 keep the figure's data and drop those
+     DA-ckpt (site Figures 20 and 22 keep the figure's data and drop those
      claims from their captions).
    - Figure 5 counts INCLUDE v2 (OG) in 36 languages, the site in 42; the
      site has no 3B or screened-benchmark data for its Figure 5-style bars.

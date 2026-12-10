@@ -55,7 +55,7 @@ Tabs of the MkDocs side:
   Benchmarks table reads `configs/multilingual_benchmarks.csv`, which the
   same hook publishes as `interactive/data/benchmarks.csv`. Its `in_paper`
   column (`analysed`, `screened` or empty, drawn as 🔬, 🔍 or -) says whether
-  the paper analyses the benchmark or only screened it (its Table 6): a row
+  the paper analyses the benchmark or only screened it (the submission's Table 6): a row
   is analysed when one of its harness tasks belongs to a benchmark of the
   `auto` group of `configs/tasks.json` (or its RF/LLM-RF version), screened
   when it belongs to `auto_probe` or `discarded`.
@@ -69,22 +69,26 @@ Tabs of the MkDocs side:
   both. The search plugin is off (`plugins: []`) until they are meant to be
   public: its box and index would expose them.
 
+Paper figure and table numbers in this file are the ARR submission's
+(`documents/paper_submission_arr.pdf`), which the site mirrors; the current
+paper numbers several appendix floats one or two higher.
+
 The Findings pages draw the paper's four main-text figures with the views of
 `interactive/views/paper.js` (`paperRq0`–`paperRq3`) from `paper_rq*.json`,
 which `scripts/site_data/paper.py` builds from the very tables the paper
 figures are drawn from; the Measurability page also shows the token-threshold
-table of `gate.js` (the paper's Table 7). A view that draws one panel of a
+table of `gate.js` (the submission's Table 7). A view that draws one panel of a
 paper figure reads it from the div: `data-viz="paperRq1" data-panel="a"` (or
 `"b"`) for Figure 2a/2b, `data-viz="paperRq2" data-panel="size"` (`"ckpt"`,
 `"target"`) for Figure 3a/3b/3c, each panel under the subsection it
 illustrates. Figures are centered in their box (`row()` in `paper.js`).
 The Findings pages also carry views from the archived pages, rewritten to open
-on the paper's appendix figure (`firstSize` Fig. 6, `reformulation` Fig. 7,
+on the paper's appendix figure (submission numbering: `firstSize` Fig. 6, `reformulation` Fig. 7,
 `llmRewrite`, `gateMarginCalc`, `scalingCurves` Figs. 9–10 from
 `scaling_paper/*.json`, `englishRegimes` Fig. 11; `daChannels` Fig. 16,
 `ltCross` Fig. 15; `surrogatesVariants`
 Fig. 19, `surrogatesBench`, `surrogatesScoring` Fig. 20), with the paper's
-names; Table 4 (near ties) is the paper's Table 9 typed in, as no table of the
+names; Table 4 (near ties) is the submission's Table 9 typed in, as no table of the
 pipeline holds it. `mkdocs_hooks.on_post_page` puts a `<noscript>` note in
 every chart box for readers without JavaScript. The page text is the paper's
 main text, word for word; the formal definition of the above-chance threshold

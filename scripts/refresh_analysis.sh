@@ -107,9 +107,9 @@ step "paper tables"
 # 2d. The paper's generated blocks (rule 17): the setup appendices' tables (the
 #     training grid, seeds, per-ladder hyperparameters, evaluated benchmarks and
 #     languages (sections/rqs/app_02_table_languages.tex), read from DATA_SCHEMES / hyperparams / tasks.json and the ladder
-#     report), and the surrogate correlation tables of app_06_snr_new.tex.
+#     report). make_surrogate_tables.py is not run: its only target,
+#     app_06_snr_new.tex, is no longer in main.tex.
 ( cd documents/paper/figures && $PY make_appendix_tables.py ) || FAILED+=("make_appendix_tables.py")
-( cd documents/paper/sections && $PY make_surrogate_tables.py ) || FAILED+=("make_surrogate_tables.py")
 
 # 3. The deck figures, then the two report figures the deck reuses.
 if [ "$REPORT" = 1 ]; then
@@ -181,12 +181,13 @@ for r in $RETIRED_POOLS; do
   done
 done
 if [ "${FORCE:-0}" = 1 ]; then
-  # bench_bpb.csv keeps its mtime when its content did not change (the driver's fresh() reads it), so it is no orphan
+  # bench_bpb.csv keeps its mtime when its content did not change (the driver's fresh() reads it), so it is no orphan;
+  # rq09's length_features.csv and sample_items.json come from a one-off network pull (length_features.py), no driver step
   ORPHANS=$(find src/signal-and-noise/analysis/rq*/ documents/paper/figures documents/paper/figures_svg documents/paper/figures_pdf -type f \
       \( -name '*.png' -o -name '*.csv' -o -name '*.svg' -o -name '*.pdf' -o -name '*.json' \) ! -newer "$STARTED" \
     | grep -vE '/(all|custom_swissai_hf|external|seeds_[0-9_]+(__vs__seeds_[0-9_]+)?|per_sample|per_item_store)/' \
     | grep -vE "/($RETIRED_RE)/" \
-    | grep -v 'rq08_subset_selection/bench_bpb.csv$' \
+    | grep -vE 'rq08_subset_selection/bench_bpb\.csv$|rq09_benchmark_design/(length_features\.csv|sample_items\.json)$' \
     | { [ "$CURVES" = 1 ] && cat || grep -vE '/(score_curves|per_benchmark|per_language)/'; } | sort)
   n=$(printf '%s' "$ORPHANS" | grep -c . || true)
   echo "orphans: $n artifacts no generator wrote in this refresh"
@@ -202,7 +203,12 @@ report_mtime = pathlib.Path(sys.argv[1]).stat().st_mtime
 slides = (root / "slides.md").read_text()
 html = (root / "research-questions.html").read_text()
 md = (root / "report" / "snr_predictivity_report.md").read_text()
-refs = ({m.group(1).lstrip("/") for m in re.finditer(r"^image:\s*(\S+)", slides, flags=re.M)}
+# The paper deck too: its /paper and /extra refs resolve through the symlinks in
+# public/ (paper -> ../paper/figures, extra/* -> the analysis tree), which
+# is_file() follows, so a broken link or a missing figure reads as MISSING.
+paper_deck = (root / "slides_paper.md").read_text()
+refs = ({m.group(1).lstrip("/") for m in re.finditer(r"^image:\s*(\S+)", slides + "\n" + paper_deck, flags=re.M)}
+        | {r.lstrip("/") for r in re.findall(r'<img src="(/[^"]+)"', paper_deck)}
         | {p[len("public/"):] for p in re.findall(r'src="(public/[^"]+)"', html)}
         | {m.rsplit("/ladder/", 1)[1] and "ladder/" + m.rsplit("/ladder/", 1)[1]
            for m in re.findall(r"\]\((\.\./public/ladder/[^)]+)\)", md)})
