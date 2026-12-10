@@ -1,11 +1,12 @@
 """ARR review W2 and W3.5: how much of the proxy-reference disagreement the
 reference's own seed noise explains.
 
-Seed sd: per task, the pooled within-configuration variance of the final score
-over the replicated configurations (175M/600M deep A L1/L2/L50, 1B deep
-L1/L2/L30-A/L30-B) from the two REPLICATE seeds only: the seed-1904 runs of
-some of these configurations sit off their replicates on BPB (600M L2/L50,
-seed_offset.csv), so they are left out of the noise estimate. Pooled over sizes
+Seed sd: `utils.replicate_seed_sd`, the one decisive_pairs.py reads too: per
+task, the pooled within-configuration variance of the final score over the
+replicated configurations (175M/600M deep A L1/L2/L50, 1B deep L1/L2/L30-A/L30-B)
+from the two REPLICATE seeds only: the seed-1904 runs of some of these
+configurations sit off their replicates on BPB (600M L2/L50, seed_offset.csv),
+so they are left out of the noise estimate. Pooled over sizes
 and used at 1.7B, which has no replicate (no extrapolation). z = |Δ_ref| / (√2 sd)
 for every design pair of the seed-1904 runs, m² = max(z² − 1, 0) the plug-in
 squared true gap. Per set of pairs: the seed-to-seed expectation mean Φ(m)² +
@@ -45,7 +46,7 @@ from evals.scripts.utils.configs import load_tasks  # noqa: E402
 from analysis.rq05_design_decisions.analyze import seed_sd  # noqa: E402
 from analysis.utils import (  # noqa: E402
     FRAC_TOL, GRID_SEED, MIN_PAIRS, SMALL_SIZES, TARGET_SIZE, at_fraction, design_axes, finals, ladder_frame,
-    moved_axes, pair_sets, passes_gate)
+    moved_axes, pair_sets, passes_gate, replicate_seed_sd)
 
 POOL = "predictivity"
 EDGES, LABELS = [0, 1, 2, 3, np.inf], ["<1", "1-2", "2-3", ">3"]
@@ -102,9 +103,8 @@ def seed_table(fin: pd.DataFrame, rule: pd.Series):
     v3 = fin.groupby(CFG + ["task"])["primary_score"].agg(["var", "count"]).reset_index()
     sd3 = np.sqrt(v3[v3["count"] >= 2].groupby("task")["var"].mean())
     v = fin[fin["seed"] != GRID_SEED].groupby(CFG + ["task"])["primary_score"].agg(["var", "count"]).reset_index()
-    v = v[v["count"] >= 2]
-    per_size = np.sqrt(v.groupby(["size", "task"])["var"].mean()).replace(0, np.nan)   # identical replicates: no sd
-    pooled = np.sqrt(v.groupby("task")["var"].mean()).replace(0, np.nan)
+    v = v[v["count"] >= 2]                                          # the configurations counted, for n_configs
+    per_size, pooled = replicate_seed_sd(fin, by=("size", "task")), replicate_seed_sd(fin)
     old = seed_sd(fin)
     rows = []
     for r, tasks in rule.groupby(rule).groups.items():
@@ -357,7 +357,7 @@ def main(out: Path, cache: Path) -> None:
     pd.concat(ra).to_csv(out / "ref_avg.csv", index=False)
     print("1.7B rows at 95 %:", alt.notna().sum().sum(), "of", r17[r17["frac"] > .99].shape[0])
 
-    # the paper's "two seed sds" (decisive_pairs, k = 2), rebuilt here with rq05's sd and with the pooled sd
+    # the paper's "two seed sds" (decisive_pairs, k = 2), rebuilt here with the pooled sd it reads and, beside it, rq05's
     dc = []
     m = sets["multi-axis"]; m = m[m["rule"].isin(["accuracy", "bbpb"])]
     for col in ("z05", "z"):

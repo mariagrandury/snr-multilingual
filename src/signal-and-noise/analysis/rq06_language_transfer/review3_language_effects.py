@@ -112,7 +112,9 @@ STEPS = [(1, 2), (2, 8), (8, 15), (15, 30), (30, 50)]
 SWAPS = [("L2 ES vs A", 2, "ES", "A"), ("L2 ZH vs A", 2, "ZH", "A"), ("L2 ES vs ZH", 2, "ES", "ZH"),
          ("L8 B vs A", 8, "B", "A"), ("L15 B vs A", 15, "B", "A"), ("L30 B vs A", 30, "B", "A")]
 RELATIONS = ["same subfamily", "same family", "same script only", "unrelated"]
-# The benchmarks the paper's English control calls commonly used (rq13), as benchmark families.
+# This review's own, wider list of commonly used benchmarks, as benchmark families: the 7 families of the
+# paper's English control (rq04 review_english_surrogates_common.FAMILIES) plus LAMBADA, XNLI, XStoryCloze
+# and XWinograd. Its "common benchmarks" scope is therefore not that control's population.
 COMMON = ("arc", "hellaswag", "openbookqa", "lambada_openai_mt", "lambada_openai", "belebele", "commonsense_qa",
           "global_mmlu_full", "mmlu", "xnli", "xstorycloze", "xwinograd")
 METRICS = {"acc": "accuracy (points)", "bbpb": "bBPB gain (%)", "bpb": "BPB gain (%)"}

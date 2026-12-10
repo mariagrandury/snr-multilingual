@@ -9,13 +9,13 @@
 **Setup.**
 - **Measured.** We measure DA-size on the pairs that the 1.7B reference separates by more than seed noise.
 - **Models and pairs.** We use the seed-1904 runs of every language setting, ladder and data build. The proxies (90M–1B) are compared against the final 1.7B checkpoint, on pairs that differ on any number of design axes.
-- **Decisive pairs.** A pair is decisive for a task when its 1.7B gap exceeds k √2 times the task's seed standard deviation, for k ∈ {1, 2}. The factor √2 turns the noise of one run into the noise of a difference of two runs. A task's seed standard deviation is the standard deviation of its final score across seeds, taken as the median over the replicated baseline cells (175M, 600M and 1B).
+- **Decisive pairs.** A pair is decisive for a task when its 1.7B gap exceeds k √2 times the task's seed standard deviation, for k ∈ {1, 2}. The factor √2 turns the noise of one run into the noise of a difference of two runs. A task's seed standard deviation is the standard deviation of its final score across seeds, from the replicate seeds only, with the variance pooled over the replicated cells (175M, 600M and 1B). Seed 1904 is left out because on some cells it sits off its two replicates on BPB. The reference-noise tables (`auto_reference_noise.py`) use the same definition.
 - **Assumption.** There are no replicates at 1.7B, so the threshold assumes that seed noise does not grow with size.
 - **Tasks.** Every line reads the same tasks: the benchmark tasks and their bBPB twins with a seed standard deviation and at least three decisive pairs at k = 2, above chance at the proxy and at 1.7B, and the per-language BPB of the 50 trained languages. Each line divides the matching pairs by the comparable pairs, summed over tasks, so a task weighs by its pairs: on BPB English holds 17 % of the decisive pairs at k = 2, and the mean over the 50 languages is higher at 600M (0.99 against 0.95, `da_cell_mean` in the CSV, as in the definition table of the DA appendix).
 
 - **Snapshot.** The tables committed on 2026-10-11 (5b59bd31, detrended checkpoint noise), prose re-read against them on 2026-12-09, pool `predictivity` (seed 1904, every ladder and data build), proxies 90M–1B against the 1.7B final.
 - **Decision accuracy.** DA-size, no reliability filter, multi-axis and mono-axis pairs (rule 15), pooled as matching over comparable pairs. Gate `predictivity` at the proxy and at 1.7B (rule 1). A cell needs 3 kept pairs (rule 5).
-- **Decisive pairs.** A pair is kept when its 1.7B gap exceeds K × √2 × the task's seed sd, K ∈ {1, 2} (√2: the sd of a difference of two runs). The seed sd is the one of the [design-decisions analysis](../rq05_design_decisions/README.md): per task, the median over the replicated baseline cells (deep, data A, at 175M, 600M and 1B in `predictivity_seeds`) of the sd of the final score. There are no replicates at 1.7B, so the threshold assumes the seed noise does not grow with size (the [noise analysis](../rq03_noise_and_snr/README.md) finds it near size-invariant).
+- **Decisive pairs.** A pair is kept when its 1.7B gap exceeds K × √2 × the task's seed sd, K ∈ {1, 2} (√2: the sd of a difference of two runs). The seed sd is `utils.replicate_seed_sd`, which `decisive_pairs.py` and `auto_reference_noise.py` both read: per task, the square root of the within-cell variance of the final score pooled over the replicated cells (175M and 600M deep A L1/L2/L50, 1B deep L1/L2/L30-A/L30-B in `predictivity_seeds`), from the two replicate seeds only. Seed 1904 is left out because on some cells it sits off its replicates on BPB (600M L2/L50, `seed_offset.csv`). It is not the [design-decisions analysis](../rq05_design_decisions/README.md)' seed sd (the median over the deep data-A cells, seed 1904 included), which these tables used until 2026-12-10; `auto_reference_noise.py`'s `decisive_check.csv` reads both. There are no replicates at 1.7B, so the threshold assumes the seed noise does not grow with size (the [noise analysis](../rq03_noise_and_snr/README.md) finds it near size-invariant).
 - **Population.** Every line reads the same tasks: those with a seed sd and at least 3 decisive pairs at K = 2, so the lines differ by their pairs alone (rule 13). The bBPB twins now have replicates (their store holds the seed runs), so "Benchmarks" here includes them, as in the rq02 figures.
 
 ## Decisive pairs
@@ -47,18 +47,18 @@ Pooled DA-size, followed by the number of tasks and the share of the comparable 
 
 | pairs | population | pairs kept | 90M | 175M | 350M | 600M | 1B |
 |---|---|---|---|---|---|---|---|
-| multi-axis | Benchmarks | every pair | 0.586 (924; 100%) | 0.574 (950; 100%) | 0.588 (971; 100%) | 0.582 (1006; 100%) | 0.586 (1055; 100%) |
+| multi-axis | Benchmarks | every pair | 0.587 (846; 100%) | 0.579 (876; 100%) | 0.591 (897; 100%) | 0.585 (936; 100%) | 0.588 (978; 100%) |
 | multi-axis | BPB | every pair | 0.926 (50; 100%) | 0.916 (50; 100%) | 0.848 (50; 100%) | 0.789 (50; 100%) | 0.899 (50; 100%) |
-| multi-axis | Benchmarks | reference gap > 1 x sqrt(2) seed sd | 0.646 (924; 52%) | 0.629 (950; 52%) | 0.653 (971; 52%) | 0.646 (1006; 52%) | 0.650 (1055; 52%) |
-| multi-axis | BPB | reference gap > 1 x sqrt(2) seed sd | 0.981 (50; 70%) | 0.976 (50; 70%) | 0.925 (50; 70%) | 0.898 (50; 70%) | 0.974 (50; 70%) |
-| multi-axis | Benchmarks | reference gap > 2 x sqrt(2) seed sd | 0.706 (924; 24%) | 0.686 (950; 25%) | 0.727 (971; 24%) | 0.717 (1006; 25%) | 0.718 (1055; 24%) |
-| multi-axis | BPB | reference gap > 2 x sqrt(2) seed sd | 0.990 (50; 48%) | 0.990 (50; 48%) | 0.958 (50; 48%) | 0.951 (50; 48%) | 0.996 (50; 48%) |
-| mono-axis | Benchmarks | every pair | 0.567 (607; 100%) | 0.543 (626; 100%) | 0.559 (640; 100%) | 0.546 (669; 100%) | 0.548 (701; 100%) |
-| mono-axis | BPB | every pair | 0.889 (32; 100%) | 0.885 (32; 100%) | 0.819 (32; 100%) | 0.638 (32; 100%) | 0.839 (32; 100%) |
-| mono-axis | Benchmarks | reference gap > 1 x sqrt(2) seed sd | 0.611 (607; 53%) | 0.575 (626; 53%) | 0.610 (640; 53%) | 0.595 (669; 53%) | 0.593 (701; 53%) |
-| mono-axis | BPB | reference gap > 1 x sqrt(2) seed sd | 0.982 (32; 56%) | 0.980 (32; 56%) | 0.939 (32; 56%) | 0.851 (32; 56%) | 0.964 (32; 56%) |
-| mono-axis | Benchmarks | reference gap > 2 x sqrt(2) seed sd | 0.649 (607; 24%) | 0.608 (626; 24%) | 0.656 (640; 24%) | 0.653 (669; 24%) | 0.638 (701; 24%) |
-| mono-axis | BPB | reference gap > 2 x sqrt(2) seed sd | 0.992 (32; 31%) | 0.992 (32; 31%) | 0.964 (32; 31%) | 0.936 (32; 31%) | 0.992 (32; 31%) |
+| multi-axis | Benchmarks | reference gap > 1 x sqrt(2) seed sd | 0.659 (846; 46%) | 0.648 (876; 46%) | 0.668 (897; 46%) | 0.658 (936; 46%) | 0.663 (978; 46%) |
+| multi-axis | BPB | reference gap > 1 x sqrt(2) seed sd | 0.981 (50; 79%) | 0.976 (50; 79%) | 0.915 (50; 79%) | 0.860 (50; 79%) | 0.967 (50; 79%) |
+| multi-axis | Benchmarks | reference gap > 2 x sqrt(2) seed sd | 0.733 (846; 19%) | 0.722 (876; 19%) | 0.747 (897; 19%) | 0.734 (936; 19%) | 0.747 (978; 19%) |
+| multi-axis | BPB | reference gap > 2 x sqrt(2) seed sd | 0.994 (50; 59%) | 0.993 (50; 59%) | 0.953 (50; 59%) | 0.947 (50; 59%) | 0.990 (50; 59%) |
+| mono-axis | Benchmarks | every pair | 0.577 (496; 100%) | 0.557 (515; 100%) | 0.567 (529; 100%) | 0.550 (557; 100%) | 0.553 (588; 100%) |
+| mono-axis | BPB | every pair | 0.892 (48; 100%) | 0.891 (48; 100%) | 0.824 (48; 100%) | 0.630 (48; 100%) | 0.843 (48; 100%) |
+| mono-axis | Benchmarks | reference gap > 1 x sqrt(2) seed sd | 0.631 (496; 49%) | 0.601 (515; 49%) | 0.623 (529; 49%) | 0.603 (557; 49%) | 0.604 (588; 49%) |
+| mono-axis | BPB | reference gap > 1 x sqrt(2) seed sd | 0.991 (48; 73%) | 0.989 (48; 73%) | 0.913 (48; 73%) | 0.679 (48; 73%) | 0.963 (48; 73%) |
+| mono-axis | Benchmarks | reference gap > 2 x sqrt(2) seed sd | 0.674 (496; 21%) | 0.642 (515; 21%) | 0.677 (529; 21%) | 0.659 (557; 21%) | 0.659 (588; 21%) |
+| mono-axis | BPB | reference gap > 2 x sqrt(2) seed sd | 0.995 (48; 46%) | 0.998 (48; 46%) | 0.983 (48; 46%) | 0.904 (48; 46%) | 0.988 (48; 46%) |
 
 Table: `decisive_pairs_da_size_both_axes.csv`.
 <!-- END auto:decisive-pairs -->

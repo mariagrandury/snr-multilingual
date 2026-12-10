@@ -734,6 +734,18 @@ def checkpoint_noise(frac, scores, detrend: bool = NOISE_DETREND) -> float:
     return float(np.sqrt((res ** 2).sum() / (len(y) - 2)))
 
 
+def replicate_seed_sd(fin: pd.DataFrame, by: tuple = ("task",)) -> pd.Series:
+    """The seed sd of ONE run's final score, per `by` (default per task): the
+    square root of the within-cell variance pooled (mean) over the replicated
+    cells (CELL_KEYS; 175M/600M deep A L1/L2/L50, 1B deep L1/L2/L30-A/L30-B),
+    from the replicate seeds only. Seed 1904 is left out: on some of these
+    cells it sits off its two replicates on BPB (600M L2/L50,
+    rq02_decisive_pairs' seed_offset.csv), a shift that is no seed noise.
+    Identical replicates give no sd (NaN)."""
+    v = fin[fin["seed"] != GRID_SEED].groupby(CELL_KEYS + ["task"])["primary_score"].agg(["var", "count"])
+    return np.sqrt(v[v["count"] >= 2].groupby(list(by))["var"].mean()).replace(0, np.nan)
+
+
 # Pairs kept in every analysis whose two cells are NOT size-matched (RULES.md,
 # "Size matching"): (design axis, size) -> what differs. The depth pairs at
 # 175M-1.7B match their non-embedding count within -2.4 % to +0.8 %.

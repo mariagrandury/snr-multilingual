@@ -36,7 +36,9 @@
 #
 # PARALLEL=1 runs the same steps as serial chains side by side (`lane` below),
 # at most MAXJOBS (5) at once, each step logged whole under
-# $LOG_DIR/<date>/<lane>/ (logs/regen-parallel on iopsstor). Serial mode, the
+# $LOG_DIR/<date>/<lane>/ (logs/regen-parallel on iopsstor). The bBPB twins'
+# table is the exception: it is built synchronously before any lane is queued,
+# since the cache checks (`fresh`) run at queue time. Serial mode, the
 # default, ignores the lanes and runs every step in the order written.
 #
 # Themes: A predictivity of the evaluation (rq00-rq02), B cheap measurements
@@ -138,16 +140,18 @@ schedule() { local -A state=(); local l d ok n t0=$SECONDS
   done; }
 
 pass "the benchmark BPB twins"
-lane bpb
 # every loader adds a `bbpb_<task>` row beside a benchmark row the table has a
 # value for (utils.with_bbpb_twins), so it is (re)written before anything loads;
-# without the cluster-only per-item store it writes nothing and the committed table stays
-run $PY analysis/rq08_subset_selection/build_per_item_store.py --bench-bpb
+# without the cluster-only per-item store it writes nothing and the committed table stays.
+# It runs here, synchronously, in both modes (IN_LANE=1 makes `run` execute
+# instead of queueing): with PARALLEL=1 the `fresh` checks below are evaluated
+# while the lanes are queued, so they must already see the new bench_bpb.csv.
+IN_LANE=1 run $PY analysis/rq08_subset_selection/build_per_item_store.py --bench-bpb
 
 pass "rq00 — the above-random gate and the curves"
 # The gate first: every later step reads its mask, and the rq00 panels read
 # it too, so they follow it here rather than at the end of the run.
-lane gate bpb
+lane gate
 run $PY analysis/rq00_gate_and_curves/above_random.py --only predictivity
 lane rq00 gate
 run $PY analysis/rq00_gate_and_curves/run_apertus.py --pool predictivity ${GRIDS[@]+"${GRIDS[@]}"}
@@ -520,7 +524,7 @@ lane guide review rq11
 run $PY analysis/rq02_decision_accuracy/auto_decision_guide.py --frame "$FRAME_PRED"
 
 pass "report figures and the rules check"
-lane final bpb gate rq00 rq01 da rq02 rq04snr rq04 rq05 rq03 rq06 rq15 rq06r3 rq07 rq13 rq08 rq12 rq09 rq09da rq10 review rq11 guide
+lane final gate rq00 rq01 da rq02 rq04snr rq04 rq05 rq03 rq06 rq15 rq06r3 rq07 rq13 rq08 rq12 rq09 rq09da rq10 review rq11 guide
 run $PY analysis/report_figures/make_figures.py
 # every table on disk against analysis/RULES.md (rule 14)
 run $PY analysis/check_rules.py --quiet

@@ -14,9 +14,9 @@
 <!-- BEGIN auto:highlight (analyze.py --pool predictivity_seeds) -->
 ## Highlighted result
 
-- **Trained languages (106 (L, language) cases).** One 175M rung plus the pooled exponent predicts the reference within 4.4 % (median). With every proxy rung, the median error is 3.9 % for the transferred exponent, 1.5 % for the language's own fit and 7.6 % for the largest proxy's BPB taken as is.
-- **Never-trained languages (494 (L, language) cases).** One 175M rung plus the pooled exponent predicts the reference within 5.0 % (median). With every proxy rung, the median error is 3.1 % for the transferred exponent, 2.7 % for the language's own fit and 6.6 % for the largest proxy's BPB taken as is.
-- **Pooled exponent α by L.** L1 0.090, L2 0.096, L8 0.096, L15 0.094, L30 0.106, L50 0.117.
+- **Trained languages (106 (L, language) cases).** One 90M rung plus the pooled exponent predicts the reference within 6.2 % (median). With every proxy rung, the median error is 4.9 % for the transferred exponent, 2.3 % for the language's own fit and 7.6 % for the largest proxy's BPB taken as is.
+- **Never-trained languages (494 (L, language) cases).** One 90M rung plus the pooled exponent predicts the reference within 6.0 % (median). With every proxy rung, the median error is 3.8 % for the transferred exponent, 3.5 % for the language's own fit and 6.6 % for the largest proxy's BPB taken as is.
+- **Pooled exponent α by L.** L1 0.087, L2 0.096, L8 0.090, L15 0.091, L30 0.102, L50 0.110.
 <!-- END auto:highlight -->
 
 ## Experimental setup
@@ -30,7 +30,7 @@
 
 **Exponent transfer.** Per-language BPB of the plan grid (pool
 `predictivity_seeds` cut to deep, data A, seed 1904) at the final checkpoint,
-with proxies 175M–1B (90M is left out of the fit) and reference 1.7B, at all
+with proxies 90M–1B and reference 1.7B, at all
 six L (1, 2, 8, 15, 30, 50). Each of the 100 validation languages is a series,
 which gives 600 (L, language) cases: 106 trained (the language is in the
 cell's FineWeb-2 list at that L, `launch_trainings.cell_fineweb_subsets`) and
@@ -195,14 +195,16 @@ Numbers from the `predictivity_seeds` pool. Regenerate with `python analysis/rq0
 
 | languages | k | transferred α | own fit | largest proxy | n |
 |---|---|---|---|---|---|
-| never trained | 1 | 0.050 |  | 0.248 | 494 |
-| never trained | 2 | 0.043 |  | 0.188 | 494 |
-| never trained | 3 | 0.037 | 0.048 | 0.121 | 494 |
-| never trained | 4 | 0.031 | 0.027 | 0.066 | 494 |
-| trained | 1 | 0.044 |  | 0.326 | 106 |
-| trained | 2 | 0.053 |  | 0.257 | 106 |
-| trained | 3 | 0.047 | 0.039 | 0.161 | 106 |
-| trained | 4 | 0.039 | 0.015 | 0.076 | 106 |
+| never trained | 1 | 0.060 |  | 0.324 | 494 |
+| never trained | 2 | 0.054 |  | 0.248 | 494 |
+| never trained | 3 | 0.049 | 0.078 | 0.188 | 494 |
+| never trained | 4 | 0.043 | 0.054 | 0.121 | 494 |
+| never trained | 5 | 0.038 | 0.035 | 0.066 | 494 |
+| trained | 1 | 0.062 |  | 0.419 | 106 |
+| trained | 2 | 0.058 |  | 0.326 | 106 |
+| trained | 3 | 0.063 | 0.077 | 0.257 | 106 |
+| trained | 4 | 0.058 | 0.044 | 0.161 | 106 |
+| trained | 5 | 0.049 | 0.023 | 0.076 | 106 |
 
 ![Transfer](pretraining/predictivity_seeds/rq5_transfer.png)
 
@@ -239,29 +241,29 @@ GitHub: [rq5_transfer.png](https://github.com/mariagrandury/snr-multilingual/blo
 GitHub: [bpb_curves.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/bpb_curves.png) · [bpb_curves.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/bpb_curves.csv) ·
 [facts.json](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq06_language_transfer/pretraining/predictivity_seeds/facts.json)
 
-**Key findings** (`rq5_transfer`: deep, data A, seed 1904, proxies 175M–1B,
+**Key findings** (`rq5_transfer`: deep, data A, seed 1904, proxies 90M–1B,
 reference 1.7B, six L, 106 trained and 494 never-trained (L, language) cases)
 
 - **One small rung plus the pooled exponent beats the largest proxy read as
-  is.** With the 175M rung alone, the median error on the 1.7B BPB is 4.4 %
-  (trained) and 5.0 % (never trained). Taking the 1B proxy's own BPB as the
+  is.** With the 90M rung alone, the median error on the 1.7B BPB is 6.2 %
+  (trained) and 6.0 % (never trained). Taking the 1B proxy's own BPB as the
   reference's misses by 7.6 % and 6.6 %.
 - **The pooled exponent serves untrained languages better than trained ones.**
-  With all four proxies, on never-trained languages the transferred exponent
-  errs by 3.1 % against 2.7 % for the language's own fit (it wins on 44 % of
-  cases). On trained languages it errs by 3.9 % against 1.5 % (it wins on 13 %).
-  Trained languages scale more steeply (median own α 0.12 against 0.09 for
-  never-trained ones). The pooled α (0.090–0.117 by L) is set mostly by the
+  With all five proxies, on never-trained languages the transferred exponent
+  errs by 3.8 % against 3.5 % for the language's own fit (it wins on 48 % of
+  cases). On trained languages it errs by 4.9 % against 2.3 % (it wins on 15 %).
+  Trained languages scale more steeply (median own α 0.11 against 0.09 for
+  never-trained ones). The pooled α (0.087–0.110 by L) is set mostly by the
   untrained languages, which are 70–99 of the 100 at L1–L30. At L50 the split
-  is even (50/50) and the pooled α is highest (0.117).
-- **The error grows with L.** From one 175M rung, never-trained languages are
-  predicted within 3.6 % at L1 and 7.6 % at L50, and trained ones within 2.2 %
-  (English alone, L1) to 5.1 % (L50).
+  is even (50/50) and the pooled α is highest (0.110).
+- **The error grows with L.** From one 90M rung, never-trained languages are
+  predicted within 4.8 % at L1 and 9.4 % at L50, and trained ones within 2.5 %
+  (English alone, L1) to 7.2 % (L50).
 
 **Follow-ups**
 
 - For a trained held-out language, pool the exponent over the trained
-  languages only, to test whether the gap of 3.9 % against 1.5 % comes from
+  languages only, to test whether the gap of 4.9 % against 2.3 % comes from
   the exponent mismatch above.
 
 <!-- BEGIN auto:panels (panels.py --pool predictivity_seeds) -->

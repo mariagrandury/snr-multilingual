@@ -175,7 +175,11 @@ table while 1.7B is missing):
 - **Phase B: item lengths.** [length_features.py](length_features.py) pulls
   100 English/default items per family from each benchmark's HF dataset and
   computes character-length statistics for the context and the options,
-  which we correlate with SNR.
+  which we correlate with SNR. Its outputs, `length_features.csv` and
+  `sample_items.json`, come from a one-off network pull: no driver step runs
+  it (it streams the HF datasets), so a refresh never rewrites them and
+  `scripts/refresh_analysis.sh` exempts them from the orphan list. Re-run it
+  by hand from `src/signal-and-noise` to change them.
 
 **Mechanism (a hypothesis).** We hypothesize that reliability depends on the
 *answer space* rather than on curation. A benchmark would be sharper when the

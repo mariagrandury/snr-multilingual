@@ -187,8 +187,10 @@ before rq11 (the `review_*.py` scripts, outputs in
 `<rq>/pretraining/predictivity/review/`, then the `auto_*.py` tables in `arr/`,
 rq04's in `auto/`, the `review2_*.py` ones in `review2/` and rq00's `review3/`);
 and `guide` (`auto_decision_guide.py`, which reads rq11's table) after both. `PARALLEL=1` runs the steps as dependency-ordered
-lanes (`lane NAME DEP...`, at most `MAXJOBS` at once, `SKIP_LANES` to resume);
-serial mode ignores the lanes.
+lanes (`lane NAME DEP...`, at most `MAXJOBS` at once, `SKIP_LANES` to resume),
+after building the bBPB twins' table synchronously, before any lane is queued
+(the `fresh` cache checks run at queue time and must see the new
+`bench_bpb.csv`); serial mode ignores the lanes.
 Themes: A predictivity (rq00–rq02), B cheap measurements (rq03–rq04), C
 generalisation (rq05–rq07), D benchmark improvement (rq08–rq09, rq12, rq14), E past the
 reference (rq10), F the recommendation (rq11), G checks on the ladder (rq13);

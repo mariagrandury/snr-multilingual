@@ -108,7 +108,7 @@ A facet pair shares one table: `<name>_by_benchmark_<pair set>.png` and
 **Setup.**
 - **Measured.** We measure DA-size, the share of design pairs that a proxy's final checkpoint (90M–1B) orders like the 1.7B reference's.
 - **Models and pairs.** We use the seed-1904 runs of every language setting, ladder and data build. A pair differs on one design axis or several.
-- **Tasks.** The tasks are the benchmark tasks above chance at the proxy and at 1.7B with at least three comparable pairs, their bBPB twins (the gold answer's bits per byte on the same items, figure: app_rq02_bbpb), and the per-language BPB of the 50 trained languages.
+- **Tasks.** The tasks are the benchmark tasks above chance at the proxy and at 1.7B with at least three comparable pairs, their bBPB twins (the gold answer's bits per byte on the same items) (figure: app_rq02_bbpb), and the per-language BPB of the 50 trained languages.
 - **How.** A line divides matching by comparable decisions, summed over its tasks.
 - **Breakdowns.** We map DA per benchmark and language (figures: app_rq02_da_by_language, app_rq02_da_size_by_language_per_proxy). We pick, out of sample, the tasks with median DA-size or DA-ckpt ≥ 0.66 (figures: app_rq02_rq2_crossfit, app_rq02_decision_accuracy_crossfit). We compare the proxies with the agreement of two seeds of one design (figure: app_rq02_seed_uncertainty).
 

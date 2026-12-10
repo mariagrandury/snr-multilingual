@@ -10,7 +10,9 @@ and writes:
   - sample_items.json    one example item per family — kept for Phase C
                          (topic auto-tagging) so we don't re-pull.
 
-Run from the repo root:
+A one-off network pull (it streams HF datasets): no driver runs it, and
+refresh_analysis.sh exempts its two outputs from the orphan list. Run from
+src/signal-and-noise:
     python analysis/rq09_benchmark_design/length_features.py
 """
 from __future__ import annotations
