@@ -22,6 +22,7 @@
   "da_rows": 223728,
   "evaluated_checkpoints": 4412,
   "generated_by": "documents/paper/sections/verify_paper_results.py (reshape, no re-derivation)",
+  "grid_runs": 218,
   "grid_seed1904_runs": 193,
   "headline_seed1904_A_B_runs": 145,
   "healthy_175M_to_1_7B": 213,

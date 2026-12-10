@@ -25,6 +25,43 @@ Fixes left for the camera-ready. Each says what is wrong, what it moves and how 
 - **What:** `compute_cost.py` gives 1,216 node-hours per 3B run (7,330 for six). That is below the physical floor of about 1,537 node-hours from the fastest logged 3B step (145,200 iterations × 1.814 s × 21 nodes). The iteration-time estimate is 1,630.
 - **Likely cause:** `sacct -X` without `-D` keeps only the latest instance of a requeued job, and the 3B runs were requeued around 2026-09-20.
 - **Fix:** rerun the query with `-D` (read-only, on the cluster), then update `plan/compute-costs.{md,json}`, row L7 of `arr-review-numbers.md` and `arr-beyond-3b-plan.md`.
+- **Already changed since the submission:** the camera-ready prints 42,900 pretraining and 11,000 other node-hours, 215,600 GPU-hours (`verify_paper_results.py` from `plan/compute-costs.json`, 2026-12-09), against the submission's hand-set 40,500 / 9,300 / 199,200, which the reviews quote. Even 215,600 is a lower bound until the `-D` rerun.
+
+### Re-evaluate checkpoints scored before the 2026-09-04 pipeline switch
+
+- **What:** checkpoints evaluated before the worker pool (2026-09-04, deployed by 2026-09-07) still carry the old batched `lm_eval` scores, because the per-task gate (`src/evals/scripts/_eval_status.py`) never re-runs a task that has results. Old against new moves 3.4–3.5 % of metrics (max 0.0200), against a same-settings floor of 0.5 % (max 0.0020) (`src/evals/scripts/evaluate.sbatch`, prefix-caching comment). The offset is time-correlated, so the noise window can read it as checkpoint noise. The decision has been open since `plan/todos/status-09-08.md`.
+- **Which (estimated offline):** the first ladder-report snapshot (`origin/data/ladder-report` at `cfbe4e01`, 2026-09-07 23:11) has benchmark scores for 353 checkpoints of 36 cells. Its per-size counts match the 364 batched jobs `eval_timing.py` listed on 2026-09-06 (`plan/todos/status-09-06.md`). The 170 at 90M and 175M are the retired batch-504 cells, which are not in the analysis. The 183 that the current report still reads are in 19 deep cells:
+  - 350M: 60 checkpoints, L ∈ {1, 2, 8, 15, 30, 50}, seed 1904. All ten tenths, final included.
+  - 600M: 79 checkpoints. The same six L at seed 1904, plus L1 seeds 313 and 64. All ten tenths, final included.
+  - 1B: 20 checkpoints, L8 and L50. All ten tenths, final included.
+  - 1.7B: 24 checkpoints, L1, L8 and L30. 5–40 % only, so no window point and no final.
+  - **Noise window and finals:** the 80, 90 and 100 % points of 16 cells (350M, 600M, 1B) are batched, while 85 and 95 % were added by the worker pool after 2026-09-22. So every noise window of those cells mixes the two pipelines. Their finals are also batched, and all 16 are among the finals the paper reads (they match `finals(ladder_frame('predictivity_seeds', above_reference=True))`), the L axis at 350M and 600M included.
+- **Selector:** an eval dir is batched exactly when it has no `job.json`, a file `evaluate.sbatch` only writes since the switch (`eval_timing.py` classifies by the same test). Only the tasks those dirs hold need re-running, because every task added later was scored by the worker pool. Hiding the batched dirs from the gate (a rename inside `harness/` that drops the `eval_` prefix) makes the watcher re-submit exactly those tasks on the due grid. `results_io.collect`, `ladder_report.py` and `diff_scores.py` glob `eval_*` too, so they stop reading the old scores. Batched-only tasks at off-grid iterations or tasks since dropped from `auto` disappear from the report. The analysis reads neither.
+- **Cost (estimated):** per size, the 2026-09-06 batched tasks (350M 5,600 / 59 jobs, 600M 5,871 / 79, 1B 2,790 / 20, 1.7B 1,864 / 24) priced with the worker-pool fit in `plan/compute-budget.md` (`a + b × ⌈tasks/4⌉`). That gives about 40 node-hours burned, or about 160 GPU-hours at 4 GPUs per node, and about 80 node-hours requested by `eval_minutes` (10 min overhead, × 1.15). The ~19 node-hours in the 09-08 status note predates the fit. BPB is scored separately and is not affected.
+- **Commands** (login node, `snr` env, after the author approves; step 3 renames files and steps 5–6 submit jobs):
+  ```bash
+  cd /iopsstor/scratch/cscs/mariagrandury/Projects/snr-multilingual/src/evals/scripts
+  # 1. confirm the count (read-only): batched dirs that hold results, sizes the analysis reads
+  python3.11 - > ~/batched_eval_dirs.txt <<'PY'
+  import sys; from collections import Counter; from pathlib import Path
+  from eval_timing import scan, DEFAULT_LOGS_ROOT, DEFAULT_ENTITY, DEFAULT_PROJECT
+  rs = [r for r in scan(Path(DEFAULT_LOGS_ROOT) / DEFAULT_ENTITY / DEFAULT_PROJECT, None)
+        if r["pipeline"] == "batched" and r["tasks"] and r["size"] not in ("90M", "175M")]
+  print(len(rs), "dirs,", len({r["name"] for r in rs}), "checkpoints,",
+        len({r["name"].rsplit("-iter", 1)[0] for r in rs}), "cells,", sum(r["tasks"] for r in rs), "tasks",
+        sorted(Counter(r["size"] for r in rs).items()), file=sys.stderr)
+  print("\n".join(str(r["dir"]) for r in rs))
+  PY
+  # expect ~183 checkpoints in 19 cells; stop here if it differs much
+  cd ../../pretrain
+  python3.11 auto_evals_cscs.py --stop                  # 2. no pass while dirs are renamed
+  while read d; do echo mv "$d" "$(dirname "$d")/batched_$(basename "$d")"; done < ~/batched_eval_dirs.txt | head   # 3a. dry-run
+  while read d; do mv "$d" "$(dirname "$d")/batched_$(basename "$d")"; done < ~/batched_eval_dirs.txt               # 3b. hide (undo: same loop reversed)
+  python3.11 auto_evals_cscs.py --size 350M,600M,1B,1.7B --dry-run        # 4. expect ~183 checkpoint jobs, batched tasks only
+  python3.11 auto_evals_cscs.py --size 350M,600M,1B,1.7B --max-submit 5   # 5. a first few, then check them
+  python3.11 -u auto_evals_cscs.py --watch 1800                           # 6. the watcher submits the rest
+  ```
+  When they land: `python3.11 ladder_report.py --plot --publish --push-hf --push-git`, then, from the repo root, `FORCE=1 bash scripts/refresh_analysis.sh` and `documents/figures/facts.py` for the numbers that moved.
 
 ## Paper
 
@@ -38,6 +75,23 @@ Fixes left for the camera-ready. Each says what is wrong, what it moves and how 
   - **Fix:** qualify the §4.2 sentence (and Figure 7's reading) and read Belebele's cloze versions against the never-trained floor instead of chance.
   - **Caveat:** these numbers come from the FRESH pipeline (`arr-review-numbers2.md`, rows G4, G6, G7 and G12–G15, `rq00_task_reformulation/.../review2/reformulation_no_exposure_summary.csv`). The senior audit did not check them, so re-verify before quoting.
 - **Promises in the rebuttal:** check every "we will add … to the paper/appendix" in `arr-review-0{1,2,3}-answer.md` against the camera-ready before submitting it.
+- **(Optional) Figure 2 (rq1) on current data.** The paper keeps the October figure (decided 2026-12-09). The generator now redraws the same design, from Angelika's commit 0b5aae33 merged into `regimes.py` (`figure_rq1_paper`), but on today's table panel (a) shows about 25 benchmark families instead of 11 and is crowded. Panel (b) matches. If it is rechecked, decide whether (a) keeps the submission's 11 families as a fixed list or shows every original benchmark, then point `make_rq_figures.py`'s `rq1` entry at `scaling_regimes_rq1_paper`. Compare:
+  - in the paper: `documents/paper/figures/rq1.png`
+  - regenerated: `src/signal-and-noise/analysis/rq01_scaling_predictability/pretraining/predictivity_seeds/scaling_regimes_rq1_paper.png`
+  - the two halves as Angelika committed them, only in that commit (branch `origin/feat/rq1-angelika`): `scaling_regimes_size_paper.png` (a) and `scaling_regimes_by_family_spread_paper.png` (b) in the same folder; fetch with `git show 0b5aae33:<path> | git lfs smudge > <file>`
+
+## Site
+
+### The site mirrors the ARR submission
+
+- **What:** every paper reference on the site follows the ARR submission (`568d0b93`, 2026-11-18): the `data-paper` attributes, the "Table N of the paper" sentences, the copied main text and its counts. Since then the paper has gained `tab:app_accounting`, `tab:llm_judge`, `fig:llm_judge_prompt` and `tab:da_ref_noise`, which shifts the numbering. `docs/CLAUDE.md` records the pin.
+- **Fix, once the camera-ready is final** (numbers as of HEAD on 2026-12-09; recount the floats of `sections/main.tex` with every `\input` expanded):
+  - `findings/measurability.md`: reformulation Figure 7 → 8; "Figures 1 and 8" → 1 and 9; "Figures 9 and 10" → 10 and 11; Figure 11 → 12; Table 7 → 9; "431 tasks" → 419 (`04_analysis.tex`).
+  - `findings/agreement.md`: Figure 16 → 17 (`daChannels`), Figure 15 → 16 (`ltCross`).
+  - `findings/anticipation.md`: Figure 19 → 20, Figure 20 → 21 (surrogate figures).
+  - `ladder.md`: "Figures 9 and 10" → 10 and 11; Table 6 → 7. `benchmarks.md`: Table 6 → 7 (three places). `recommend.md`: Table 7 → 9.
+  - `docs/CLAUDE.md`: the paper-figure list (`reformulation` Fig. 7, `englishRegimes` Fig. 11, `daChannels` Fig. 16, Fig. 19/20, "Table 7", "Table 9" for the near ties, "Table 6") and the pin sentence.
+  - The copied text of `index.md` and the Findings pages: diff it against the camera-ready prose, and add the confidence intervals the paper now carries.
 
 ## Open items from the 2026-12 appendix review
 

@@ -112,7 +112,9 @@ def patch():
     import pandas as pd
     from analysis import autodoc, style as S
     autodoc.rewrite = lambda path, edit: path
+    from make_rq_figures import RQ2_SOURCE
     names = {Path(p + ".png"): stem for p, stem in S.paper_names().items()}     # not with_suffix: "1.7B" has a dot
+    names[Path(str(RQ2_SOURCE) + ".png")] = "rq2"      # FIGURES["rq2"] is rq2_font itself, so paper_names() lacks it
     names |= {S.PAPER / f"figures_{e}" / f"{stem}.{e}": stem for stem in PLAIN for e in ("svg", "pdf")}
     save = Figure.savefig
 

@@ -67,7 +67,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from make_rq_figures import ANALYSIS, FIGURES, HERE
+from make_rq_figures import ANALYSIS, FIGURES, HERE, KEPT
 
 # every page this writes goes to sections/rqs/, the generated part of the paper
 RQS = HERE.parent / "sections" / "rqs"
@@ -786,7 +786,7 @@ PAGES = {
         None,
         None, 0,
         (("app_rq00_thresholds",
-          "\\textbf{Training tokens of the language a model of each size needs before a benchmark is above chance.} For each multilingual benchmark (non-English cells in at least two trained languages) and answer format, the training tokens of the language at which 50\\% / 90\\% of its (language, $K$, checkpoint) cells are above chance, read off a logistic fit of the cells' verdict on the log of those tokens, separately for each model size. One value is shown when both levels read the same. $\\leq$X: the level holds from the fewest tokens that size saw (X) on. $>$X: the level is not reached by the most tokens that size saw (X), or is reached early and lost. English is left out, since it is half of every mixture. $^\\dagger$: the text is English while the task carries a country's language. Lang. is the number of non-English trained languages, Margin the median accuracy above chance that a task needs for its Wilson bound to clear chance, and Items its median item count. Seed-1904 runs of every data build and ladder, every evaluated tenth of a run. A cell's tokens are the mean over its runs, and a size needs at least 40 cells.",
+          "\\textbf{Training tokens of the language a model of each size needs before a benchmark is above chance.} For each multilingual benchmark (non-English cells in at least two trained languages) and answer format, the training tokens of the language at which 50\\% / 90\\% of its (language, $K$, checkpoint) cells are above chance, read off a logistic fit of the cells' verdict on the log of those tokens, separately for each model size. One value is shown when both levels read the same. $\\leq$X: the level holds from the fewest tokens that size saw (X) on. $>$X: the level is not reached by the most tokens that size saw (X), or is reached early and lost. English is left out, since it is half of every mixture. Lang. is the number of non-English trained languages, Margin the median accuracy above chance that a task needs for its Wilson bound to clear chance, and Items its median item count. Seed-1904 runs of every data build and ladder, every evaluated tenth of a run. A cell's tokens are the mean over its runs, and a size needs at least 40 cells.",
           "tab:rq0_thresholds"),
          ("app_rq00_token_exclusion",
           "\\textbf{Leaving out the cells below the token threshold lowers the decision accuracy of an aggregate "
@@ -1378,7 +1378,7 @@ def tall(stem):
 def page(folder, title, stem, setup, kf_image, kf_bullet, extras=()):
     lines = (ANALYSIS / folder / "README.md").read_text().splitlines()
     alt = next(re.match(r"!\[([^\]]*)\]", l)[1] for l in lines if l.startswith("!["))
-    src = FIGURES[stem][0]
+    src = FIGURES[stem][0] if stem in FIGURES else KEPT[stem]
     # a `_paper` twin the README does not show is read through the figure it is a twin of
     shown = (src.name if any(f"/{src.name}.png)" in l for l in lines)
              else src.name.removesuffix("_horizontal").removesuffix("_paper"))

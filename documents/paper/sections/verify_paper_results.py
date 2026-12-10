@@ -53,12 +53,14 @@ ROOT = HERE.parents[2]
 ANALYSIS = ROOT / "src" / "signal-and-noise" / "analysis"
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "src" / "signal-and-noise"))
+sys.path.insert(0, str(HERE.parent / "figures"))
 
 from analysis.utils import (  # noqa: E402
     ANALYSIS_SIZES, LANGUAGE_AGGREGATES, MIN_LANG_TASKS, MIN_PAIRS, TARGET_SIZE,
     assign_language, parents_only, passes_gate)
 from analysis.rq00_gate_and_curves.above_random import load_mask  # noqa: E402
 from analysis.rq04_surrogates.snr_definition_postprocess import _table  # noqa: E402
+from make_appendix_tables import grid_runs  # noqa: E402
 
 COMPUTE_COSTS = ROOT / "plan" / "compute-costs.json"   # src/pretrain/compute_cost.py
 POOL = "predictivity"
@@ -209,6 +211,9 @@ def provenance(ten: pd.DataFrame) -> dict:
         # every evaluated (run, checkpoint) and every per-language parent benchmark task
         # (rule 6, twins included; BPB, the loss and the cross-language aggregates are not).
         "evaluated_checkpoints": int(len(d[["model", "step"]].drop_duplicates())),
+        # \nmodels: every run of the training grid, 3B and replicate seeds included, the
+        # count of the grid table's Total and of \nruns (make_appendix_tables.grid_runs)
+        "grid_runs": len(grid_runs()),
         "benchmark_tasks": int((~bench["task"].map(assign_language).isin(LANGUAGE_AGGREGATES)).sum()),
     }
 
@@ -220,7 +225,7 @@ def write_constants(p: dict) -> None:
     B, E = "% BEGIN generated: constants (verify_paper_results.py)", "% END generated: constants"
     i, j = t.index(B), t.index(E)
     c = p["compute_charged"]
-    block = (f"\\newcommand{{\\nmodels}}{{{p['healthy_175M_to_1_7B']} }}\n"
+    block = (f"\\newcommand{{\\nmodels}}{{{p['grid_runs']} }}\n"
              f"\\newcommand{{\\nckpts}}{{{p['evaluated_checkpoints']:,} }}\n"
              f"\\newcommand{{\\nbenchmarktasks}}{{{p['benchmark_tasks']:,} }}\n"
              f"\\newcommand{{\\npretrainnodehours}}{{{c['pretrain_node_hours']:,} }}\n"

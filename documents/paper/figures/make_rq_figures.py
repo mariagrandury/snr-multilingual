@@ -16,10 +16,9 @@ comes from). The .tex carries the source path as a comment next to the
     app_rq00_thresholds  token thresholds per benchmark and format <- the same tokens_seen.py (a LaTeX table,
                              the extra float of the rq00_chance_vs_train_tokens appendix page)
                              pass_threshold_tokens_by_benchmark_1904_ckpts
-    rq1  scaling regimes  <- rq01_scaling_predictability/regimes.py  (pool predictivity_seeds)
-                             scaling_regimes_outliers_paper.png
-    rq2  decision accuracy<- rq02_decision_accuracy/paper_rq2.py     (pool predictivity, --axes mono-axis)
-                             rq2_da_all_above_66_either_transformation_mono_axis.png
+    rq1  scaling regimes  not copied: the October figure is kept (KEPT)
+    rq2  decision accuracy<- rq2_font.png, make_font_figures.py's twin of rq02_decision_accuracy/paper_rq2.py's
+                             rq2_da_all_above_66_either_transformation_mono_axis.png (pool predictivity, --axes mono-axis)
     rq3  surrogates       <- rq04_surrogates/analyze.py              (pool predictivity)
                              rq3_surrogates_heatmap_paper.png
     app_rq00_chance_share      <- rq00_gate_and_curves/panels.py --paper    first_size_share_paper
@@ -133,11 +132,17 @@ REPO = HERE.parents[2]
 ANALYSIS = REPO / "src" / "signal-and-noise" / "analysis"
 
 GATE = ANALYSIS / "rq00_gate_and_curves" / "pretraining" / "predictivity"
-RQ01 = ANALYSIS / "rq01_scaling_predictability" / "pretraining" / "predictivity_seeds"
 CHANCE_TOKENS = ANALYSIS / "rq00_chance_vs_train_tokens" / "pretraining" / "predictivity_seeds"
 DA_TOKENS = ANALYSIS / "rq02_da_vs_train_tokens" / "pretraining" / "predictivity_seeds"
 CURVES = ANALYSIS / "rq00_gate_and_curves" / "pretraining" / "predictivity_seeds"
 PRED, SEEDS = ("pretraining", "predictivity"), ("pretraining", "predictivity_seeds")
+# paper figures kept as they are, not copied: paper stem -> the analysis figure it stands for (make_rq_appendix
+# reads its README entry). rq1: the paper keeps its October figure (camera_ready_fixes.md, "Figure 2 (rq1) on
+# current data"); regimes.figure_rq1_paper redraws its design as scaling_regimes_rq1_paper, and the refresh lists
+# rq1.png as an orphan until that is decided
+KEPT = {"rq1": ANALYSIS / "rq01_scaling_predictability" / "pretraining" / "predictivity_seeds" / "scaling_regimes_outliers_paper"}
+# the analysis figure rq2_font is drawn from (make_font_figures.py maps it to "rq2": paper_names() no longer does)
+RQ2_SOURCE = ANALYSIS.joinpath("rq02_decision_accuracy", *PRED, "rq2_da_all_above_66_either_transformation_mono_axis")
 # paper stem -> (the analysis stem it is a copy of, the formats copied)
 FIGURES = {
     "rq0": (CHANCE_TOKENS / "pass_prob_vs_train_tokens_by_benchmark_1904_ckpts_include_rf_paper_vertical", ("png",)),
@@ -151,9 +156,9 @@ FIGURES = {
     "english_control_22": (ANALYSIS.joinpath("rq04_surrogates", *PRED, "review",
                                              "review_english_surrogates_da_size_en_minus_non_en_22_definitions_multi_axes"),
                            ("tex",)),
-    "rq1": (RQ01 / "scaling_regimes_outliers_paper", ("png",)),
-    "rq2": (ANALYSIS / "rq02_decision_accuracy" / "pretraining" / "predictivity"
-            / "rq2_da_all_above_66_either_transformation_mono_axis", ("png",)),
+    # rq2 is its `_font` twin (make_font_figures.py: the paper's font sizes, DA-target, legends inside the panels),
+    # drawn from paper_rq2.py's rq2_da_all_above_66_either_transformation_mono_axis; rerun that script after paper_rq2.py
+    "rq2": (HERE / "rq2_font", ("png",)),
     "rq3": (ANALYSIS.joinpath("rq04_surrogates", *PRED, "rq3_surrogates_heatmap_paper"), ("png",)),
     "app_rq00_chance_share": (GATE / "first_size_share_paper", ("png",)),
     "app_rq00_chance_share_horizontal": (GATE / "first_size_share_paper_horizontal", ("png",)),

@@ -1,5 +1,5 @@
 % Analyses added in response to the ARR reviews (November 2026). Numbers from
-% analysis/rq04_surrogates/arr_surrogates.py (outputs under pretraining/predictivity/arr/).
+% analysis/rq04_surrogates/auto_surrogates.py (outputs under pretraining/predictivity/auto/).
 
 \paragraph{Notation.} A task is scored on the $V$ model variants of one proxy size. Variant $a$ has a final score $x_a$ and a \emph{noise window} $W_a$ of five checkpoints in the last 20\% of its run (80, 85, 90, 95 and 100\%), with mean $\bar{w}_a$. Since scores still rise during the learning-rate decay, its noise $s_a$ is the residual standard deviation around a least-squares line through the five checkpoints $(t_j, w_{a,j})$,
 $$

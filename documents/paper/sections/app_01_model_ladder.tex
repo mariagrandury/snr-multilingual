@@ -75,6 +75,7 @@ shallow & 1.7B & 20 & 2,816 & 141 & 11,264 & 4.00 & 44/11 & 1,665.3 & 166.5 & 50
 
 
 
+% BEGIN generated: grid (make_appendix_tables.py)
 \begin{table*}[t]
 \centering
 \small
@@ -103,6 +104,7 @@ Total & & & & & & & 218 & 20 \\
 \caption{\textbf{Training grid.} One row per data build and model ladder. $M$ is the language-selection scheme of the build at its language count $K$: A is the baseline recipe, and B and C are the alternatives at that $K$. $T$ is the sampling temperature of the build. Runs counts the models of every seed, and Repl.\ counts the replicate seed runs among them.}
 \label{tab:training-grid}
 \end{table*}
+% END generated: grid
 
 
 We construct a controlled multilingual ladder of \nmodels models to measure ranking agreement across model size, training progress, and training design interventions. 

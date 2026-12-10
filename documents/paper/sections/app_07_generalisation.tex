@@ -3,7 +3,7 @@
 
 We test whether the main findings hold with a larger reference, with larger public models, under a different training recipe, and in languages with few benchmarks. Table~\ref{tab:generalisation} summarizes the results.
 
-% provenance (src/signal-and-noise/analysis/rq10_size_generalisation/, outputs in pretraining/predictivity/review/): 3B DA-size and DA-target from review_full_grid.py (full_grid_3b_vs_1.7B.csv), matched ratio from the same script (matched_ratio_3b_vs_1.7B.csv); gap medians and ratio from review_gap_scale.py (gap_scale.csv); reliable families from review_reliable_families.py (reliable_families_out_of_sample.csv, which regenerates the 3B interval as [0.09, 0.15]; reviews/camera_ready_fixes.md, 'App. G numbers after the 2026-12-08 port'); 3B gate row (66% -> 83%, 612 -> 778 of 933): the submitted App. E.6 counts (submission gate, the 933 tasks of App. C); review_scale_definitions.py (scale_definitions_gate.csv) regenerates 600 -> 783 of 938 (64% -> 83%) with the current gate (ledger arr-review-numbers.md L19); no interval in any CSV
+% provenance (src/signal-and-noise/analysis/rq10_size_generalisation/, outputs in pretraining/predictivity/review/): 3B DA-size and DA-target from review_full_grid.py (full_grid_3b_vs_1.7B.csv), matched ratio from the same script (matched_ratio_3b_vs_1.7B.csv); gap medians and ratio from review_gap_scale.py (gap_scale.csv); reliable families from review_reliable_families.py (reliable_families_out_of_sample.csv, which regenerates the 3B interval as [0.09, 0.15]; reviews/camera_ready_fixes.md, 'App. G numbers after the 2026-12-08 port'); 3B gate row: review_scale_definitions.py (scale_definitions_gate.csv, the current gate, intervals over benchmark families resampled); the submission printed 66% -> 83%, 612 -> 778 of 933 (ledger arr-review-numbers.md L19)
 \begin{table*}[t]
 \centering
 \small
@@ -13,11 +13,11 @@ We test whether the main findings hold with a larger reference, with larger publ
 \toprule
 Check & Comparison & Result \\
 \midrule
-3B reference & Tasks above chance, 1.7B $\to$ 3B (6 configurations) & 66\% $\to$ 83\% (612 $\to$ 778 of 933) [TODO: CI] \\
+3B reference & Tasks above chance, 1.7B $\to$ 3B (6 configurations) & 64\% [48, 79] $\to$ 83\% [75, 91] (600 $\to$ 783 of 938) \\
 & DA-size, 3B $-$ 1.7B reference, matched size ratio & +0.00 [$-$0.02, +0.02] \\
 & DA-target, 3B $-$ 1.7B reference & $-$0.01 [$-$0.02, $-$0.00] \\
 & Median gap between configurations, 3B / 1.7B & $\times$0.94 [0.72, 1.37] \\
-& Reliable families (chosen without 3B) $-$ others, against 3B & +0.12 [0.08, 0.16] \\
+& Reliable families (chosen without 3B) $-$ others, against 3B & +0.12 [0.09, 0.15] \\
 \midrule
 Public models & Tasks above chance, 11 models of 7--70B (40--72 of 74 tasks) & 88--99\% [75, 100] (1.7B: 64\% [45, 83]) \\
 \midrule

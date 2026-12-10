@@ -82,11 +82,13 @@ step "analysis pipeline"
 ( cd src/signal-and-noise && HF_HUB_OFFLINE=1 CURVES=$CURVES bash run_all_predictivity.sh ) \
   || FAILED+=("run_all_predictivity.sh")
 
-# 2b. The paper's figures: every one is written by an rqNN script above and
-#     only its PNG is copied into documents/paper/figures/ (the scripts write
-#     the SVG and PDF straight into figures_svg/ and figures_pdf/), its LaTeX
+# 2b. The paper's figures: each is written by an rqNN script above and only
+#     its PNG is copied into documents/paper/figures/ (the scripts write the
+#     SVG and PDF straight into figures_svg/ and figures_pdf/), its LaTeX
 #     tables into documents/paper/tables/, so the paper can never be newer
-#     than the tables.
+#     than the tables. Two exceptions, which the orphan scan lists: rq1 is
+#     kept as submitted (make_rq_figures.KEPT) and rq2 is copied from
+#     rq2_font.png, which make_font_figures.py draws outside this refresh.
 step "paper figures"
 ( cd documents/paper/figures && $PY make_rq_figures.py ) || FAILED+=("make_rq_figures.py")
 # The appendix's one page per analysis folder, written into
