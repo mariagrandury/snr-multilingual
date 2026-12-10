@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Full analysis of the predictivity ladder (90M–1.7B × L ∈ {1..50} × deep/shallow/swiglu
+# Full analysis of the predictivity ladder (90M–1.7B × L ∈ {1..50} × deep/shallow/swiglu/muon
 # × seven data builds × seeds) from the published ladder report — the wide CSV that
 # `src/pretrain/ladder_report.py --plot --publish --push-hf` writes to the HF
 # dataset named in configs/hf_wandb.json (`repo_id_ladder_report`). The loader
@@ -458,6 +458,10 @@ fresh "$REVIEW_FRAME" || run $PY -c "import sys; from analysis.utils import GRID
 run $PY analysis/rq10_size_generalisation/review_full_grid.py --finals "$REVIEW_FINALS" --frame "$REVIEW_FRAME"
 run $PY analysis/rq10_size_generalisation/review_gap_scale.py --finals "$REVIEW_FINALS"
 run $PY analysis/rq10_size_generalisation/review_reliable_families.py --finals "$REVIEW_FINALS"
+# the gate and DA-ckpt / DA-goal / DA-size on the six 3B families at the ten tenths; which families stay reliable
+# against 1.7B, against 3B and on public models (reads the reference_hf parquet)
+run $PY analysis/rq10_size_generalisation/review_scale_definitions.py --finals "$REVIEW_FINALS" --frame "$REVIEW_FRAME"
+run $PY analysis/rq10_size_generalisation/review_family_reliability.py --finals "$REVIEW_FINALS"
 run $PY analysis/rq10_size_generalisation/review_external_scale.py
 # the public base models beyond the ladder: honest nulls, size tiers, late checkpoints, the size gap (reference_hf parquet)
 run $PY analysis/rq10_size_generalisation/review_external_complement.py
@@ -474,15 +478,49 @@ run $PY analysis/rq00_chance_vs_train_tokens/review_token_share.py
 run $PY analysis/rq01_scaling_predictability/review_fit_ci.py
 run $PY analysis/rq02_decision_accuracy/review_early_small_ci.py
 run $PY analysis/rq03_noise_and_snr/review_bpb_600m.py
+# The ARR response's tables (auto_*.py, outputs in <rq>/pretraining/predictivity/arr/, rq04's in auto/) and the
+# rebuttal's second pass (review2_*.py, outputs in review2/). They read whole ladder frames, each loaded once here;
+# review2_common reads finals_<pool>.pkl from $REVIEW_CACHE, where REVIEW_FINALS is its finals_seeds_aboveref.pkl.
+export REVIEW_CACHE=$REVIEW_DIR
+FRAME_PRED=$REVIEW_DIR/frame_predictivity.pkl; FRAME_SEEDS=$REVIEW_DIR/frame_predictivity_seeds.pkl
+FRAME_ABOVEREF=$REVIEW_DIR/frame_seeds_aboveref.pkl
+fresh "$FRAME_PRED" || run $PY -c "import sys; from analysis.utils import ladder_frame; ladder_frame('predictivity').to_pickle(sys.argv[1])" "$FRAME_PRED"
+fresh "$FRAME_SEEDS" || run $PY -c "import sys; from analysis.utils import ladder_frame; ladder_frame('predictivity_seeds').to_pickle(sys.argv[1])" "$FRAME_SEEDS"
+fresh "$FRAME_ABOVEREF" || run $PY -c "import sys; from analysis.utils import ladder_frame; ladder_frame('predictivity_seeds', above_reference=True).to_pickle(sys.argv[1])" "$FRAME_ABOVEREF"
+fresh "$REVIEW_DIR/finals_predictivity.pkl" || run $PY -c "import sys, pandas as pd; from analysis.utils import finals; finals(pd.read_pickle(sys.argv[1])).to_pickle(sys.argv[2])" "$FRAME_PRED" "$REVIEW_DIR/finals_predictivity.pkl"
+# the task funnel and Table 6 / 7 reconciliation (reads rq00, rq01, rq02 and rq04 tables)
+run $PY analysis/rq00_gate_and_curves/auto_accounting.py --out analysis/rq00_gate_and_curves/pretraining/predictivity/arr
+# the no-exposure gate, the twins' gate counts, the pilot overlap, DA by format and the accuracy null
+run $PY analysis/rq00_task_reformulation/auto_reformulation_validity.py --out analysis/rq00_task_reformulation/pretraining/predictivity/arr
+run $PY analysis/rq01_scaling_predictability/auto_fit_null.py --out analysis/rq01_scaling_predictability/pretraining/predictivity/arr --cache "$FRAME_SEEDS"
+# its decision rows are cached in the directory, so a stale cache goes when the report is newer (or FORCE=1)
+fresh "$REVIEW_DIR/da_size_table/decisions.pkl" || rm -f "$REVIEW_DIR/da_size_table/decisions.pkl"
+run $PY analysis/rq02_decision_accuracy/auto_da_size_table.py --cache "$REVIEW_DIR/da_size_table"
+# the reference's seed noise; writes into rq02_decision_accuracy's arr/, where the paper's tables read it
+run $PY analysis/rq02_decisive_pairs/auto_reference_noise.py --out analysis/rq02_decision_accuracy/pretraining/predictivity/arr --cache "$FRAME_ABOVEREF"
+run $PY analysis/rq04_surrogates/auto_surrogates.py --cache "$FRAME_PRED"
+run $PY analysis/rq00_task_reformulation/review2_reformulation_check.py
+run $PY analysis/rq02_decision_accuracy/review2_regret.py
+run $PY analysis/rq02_decisive_pairs/review2_reference_noise.py
+# why English-only runs pass LLM-RF Belebele (review3/), in this order: the first two read review2's no-exposure
+# floor, explain_floor also the per-item store (a 1.7B L50 run, cluster-only: it fails without it), figures all of them.
+# score_proxy.py (a local stand-in model, torch, hours) is not run: figures reads its scores on disk.
+run $PY analysis/rq00_task_reformulation/review3/overlap.py
+run $PY analysis/rq00_task_reformulation/review3/floor_by_script.py
+run $PY analysis/rq00_task_reformulation/review3/explain_floor.py
+run $PY analysis/rq00_task_reformulation/review3/figures.py
 
 pass "rq11 — the evaluation recipe"
 # which benchmark, posed how (original, rf, rfgm) and scored how (accuracy, bBPB), reads the reference
 # from the smallest proxy: reads rq02's per-task early-small table, so it runs after rq02 (tau = utils.RELIABLE_DA)
 lane rq11 rq02
 run $PY analysis/rq11_evaluation_recipe/recipe.py --pool predictivity
+# the ARR per-benchmark decision guide (rq02's arr/): reads rq11's per-task table and the review lane's frame
+lane guide review rq11
+run $PY analysis/rq02_decision_accuracy/auto_decision_guide.py --frame "$FRAME_PRED"
 
 pass "report figures and the rules check"
-lane final bpb gate rq00 rq01 da rq02 rq04snr rq04 rq05 rq03 rq06 rq15 rq06r3 rq07 rq13 rq08 rq12 rq09 rq09da rq10 review rq11
+lane final bpb gate rq00 rq01 da rq02 rq04snr rq04 rq05 rq03 rq06 rq15 rq06r3 rq07 rq13 rq08 rq12 rq09 rq09da rq10 review rq11 guide
 run $PY analysis/report_figures/make_figures.py
 # every table on disk against analysis/RULES.md (rule 14)
 run $PY analysis/check_rules.py --quiet

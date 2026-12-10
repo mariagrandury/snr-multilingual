@@ -25,7 +25,7 @@ Outputs, prefix `decision_guide_`, in pretraining/predictivity/arr/ (or --out):
     lang_avg.csv, lang_avg_summary.csv   (d) language-averaged vs per-language decisions
     dropouts.csv, tiers.csv      (e) languages without a usable task; DA by resource tier
 
-    python analysis/rq02_decision_accuracy/arr_decision_guide.py [--frame cached.pkl]
+    python analysis/rq02_decision_accuracy/auto_decision_guide.py [--frame cached.pkl]
 """
 
 from __future__ import annotations

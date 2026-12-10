@@ -124,7 +124,8 @@ Sensitivity analysis (model-based; read after the above).
    same resamples; the deconvolved ceilings and q models above. share_z_below_1 /
    share_z_above_2: the share of decisions the reference separates by less than one /
    more than two noise units (family sd). ceiling_deconv_minus_da and
-   da_ties_half_minus_ceiling_deconv carry intervals paired on the ceiling's 50 resamples.
+   da_ties_half_minus_ceiling_deconv carry intervals paired on the ceiling's 50 resamples, as do
+   share_explained_deconv_<family|task> = (1 - deconvolved ceiling) / (1 - DA ties 1/2) and ceiling_deconv_task.
 2. seed_reference_da_size_both_axes.csv: the four 1B designs trained at three
    seeds (deep L1, L2, L30-A, L30-B; seeds 1904, 28, 1797; L1 trains English
    only, so 40-52 accuracy and 116 bBPB tasks). Proxies 90M-600M (seed 1904)
@@ -370,21 +371,26 @@ def decomposition(d: pd.DataFrame) -> pd.DataFrame:
     rows, x = [], d[d["rule"] != "bpb"]
     cells = list(x.groupby(KEYS).groups.items())
     fits = [npmle(x.loc[ix, "z"])[0] for _, ix in cells]
+    fits_task = [npmle(x.loc[ix, "z_task"])[0] for _, ix in cells]
     half = pd.Series(np.where(tie, .5, d["agree"]), d.index)
     wmean = lambda v, w: (w * v).sum() / w.sum()
-    reps, da_reps, half_reps = [], [], []          # the ceiling resampled, and both DAs on the same 50 resamples
+    reps, task_reps, da_reps, half_reps = [], [], [], []     # the ceilings resampled, and both DAs on the same 50 resamples
     for wb in (pd.Series(w, d.index) for w in resample_weights(d, 50)):
         reps.append([npmle(x.loc[ix, "z"], wb[ix], w0=f)[0] @ norm.cdf(GRID) for (_, ix), f in zip(cells, fits)])
+        task_reps.append([npmle(x.loc[ix, "z_task"], wb[ix], w0=f)[0] @ norm.cdf(GRID) for (_, ix), f in zip(cells, fits_task)])
         da_reps.append([wmean(x.loc[ix, "agree"].astype(float), wb[ix]) for _, ix in cells])
         half_reps.append([wmean(half[ix], wb[ix]) for _, ix in cells])
-    reps, da_reps, half_reps = np.array(reps), np.array(da_reps), np.array(half_reps)
-    for (key, ix), f, rep_, da_, half_ in zip(cells, fits, reps.T, da_reps.T, half_reps.T):
+    reps, task_reps, da_reps, half_reps = np.array(reps), np.array(task_reps), np.array(da_reps), np.array(half_reps)
+    for (key, ix), f, rep_, task_, da_, half_ in zip(cells, fits, reps.T, task_reps.T, da_reps.T, half_reps.T):
         g = x.loc[ix]
         r = q_models(g["z"], g["agree"], w0=f)
         r |= {f"ceiling_deconv_{c}": float(npmle(g[f"z_{c}"])[0] @ norm.cdf(GRID)) for c in SD_CHOICES[1:]}
         r["ceiling_deconv_family_lo"], r["ceiling_deconv_family_hi"] = np.percentile(rep_, [2.5, 97.5])
         r["ceiling_deconv_minus_da_lo"], r["ceiling_deconv_minus_da_hi"] = np.percentile(rep_ - da_, [2.5, 97.5])
         r["da_ties_half_minus_ceiling_deconv_lo"], r["da_ties_half_minus_ceiling_deconv_hi"] = np.percentile(half_ - rep_, [2.5, 97.5])
+        r["ceiling_deconv_task_lo"], r["ceiling_deconv_task_hi"] = np.percentile(task_, [2.5, 97.5])
+        for c, v in (("family", rep_), ("task", task_)):     # the share of 1 - DA (ties 1/2) the ceiling explains
+            r[f"share_explained_deconv_{c}_lo"], r[f"share_explained_deconv_{c}_hi"] = np.percentile((1 - v) / (1 - half_), [2.5, 97.5])
         rows.append(dict(zip(KEYS, key)) | r)
     t = t.merge(pd.DataFrame(rows).rename(columns={"ceiling_deconv": "ceiling_deconv_family"}), on=KEYS, how="left")
     qm = t[[f"q_{m}" for m in ("const", "phi_km", "phi_akm")]]
@@ -395,6 +401,8 @@ def decomposition(d: pd.DataFrame) -> pd.DataFrame:
         t[f"da_below_ceiling_deconv_{c}"] = t["da"] <= t[f"ceiling_deconv_{c}"]
     t["da_ties_half_minus_ceiling_deconv"] = t["da_ties_half"] - t["ceiling_deconv_family"]
     t["ceiling_deconv_minus_da"] = t["ceiling_deconv_family"] - t["da"]
+    for c in ("family", "task"):
+        t[f"share_explained_deconv_{c}"] = (1 - t[f"ceiling_deconv_{c}"]) / (1 - t["da_ties_half"])
     return t.assign(interpretable=(t["rule"] != "bpb") & t["da_below_ceiling_deconv_family"])
 
 

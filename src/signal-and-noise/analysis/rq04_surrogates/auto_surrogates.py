@@ -21,10 +21,10 @@ bBPB twins) above chance at the proxy and at 1.7B with an SNR at the proxy,
 multi-axis pairs. A bootstrap resamples (benchmark, language) clusters
 (`grids.base`: a task with its rf_ and bbpb_ twins), so twins move together.
 
-    arr_surrogates.png/.csv   rho per proxy: by scoring (left), by checkpoint noise (middle), and the
+    auto_surrogates.png/.csv  rho per proxy: by scoring (left), by checkpoint noise (middle), and the
                               held-out r of the split-half selection (right)
 
-    python analysis/rq04_surrogates/arr_surrogates.py [--cache <frame.pkl>] [--no-window]
+    python analysis/rq04_surrogates/auto_surrogates.py [--cache <frame.pkl>] [--no-window]
 """
 from __future__ import annotations
 
@@ -151,14 +151,12 @@ def split_half(df: pd.DataFrame, n_splits: int) -> tuple[pd.DataFrame, pd.DataFr
 
 def window_snr(d: pd.DataFrame, cache: Path | None) -> pd.Series:
     """The relative-std SNR with the raw SD over the 95 % and 100 % checkpoints only.
-    The ladder frame's late rows are pickled to `cache` (loading it takes minutes)."""
-    if cache and cache.is_file():
-        df = pd.read_pickle(cache)
-    else:
-        df = ladder_frame(POOL)
-        df = df[df["size"].isin(SMALL_SIZES) & (df["frac"] >= 0.95 - FRAC_TOL)]
-        if cache:
-            df.to_pickle(cache)
+    `cache`: a pickled ladder frame of POOL, whole or its late rows, read if present; else the late rows are
+    written there (loading the frame takes minutes)."""
+    df = pd.read_pickle(cache) if cache and cache.is_file() else ladder_frame(POOL)
+    df = df[df["size"].isin(SMALL_SIZES) & (df["frac"] >= 0.95 - FRAC_TOL)]
+    if cache and not cache.is_file():
+        df.to_pickle(cache)
     df = df[df["task"].isin(set(d["task"]))].assign(bucket=lambda x: x["size"])
     out, nmod = {}, {}
     for (task, s), g in df.groupby(["task", "size"]):
@@ -169,7 +167,7 @@ def window_snr(d: pd.DataFrame, cache: Path | None) -> pd.Series:
 
 
 def plot(bs: pd.DataFrame, sp: pd.DataFrame, out: Path) -> None:
-    """arr_surrogates.png: the SNR's rho per proxy with its 95 % band, by scoring and by noise; the split-half r."""
+    """auto_surrogates.png: the SNR's rho per proxy with its 95 % band, by scoring and by noise; the split-half r."""
     mpl.rcParams.update(S.RC)
     fig, ax = plt.subplots(1, 3, figsize=(13, 3.4))
     x = np.arange(len(SMALL_SIZES))
@@ -190,8 +188,8 @@ def plot(bs: pd.DataFrame, sp: pd.DataFrame, out: Path) -> None:
     ax[2].set_xlabel("Held-out mean per-language r of the selected SNR"); ax[2].set_ylabel("Splits")
     ax[2].set_title("Split-half selection of the SNR definition", loc="left"); ax[2].legend(frameon=False, fontsize=7); S.clean(ax[2])
     fig.tight_layout()
-    bs.to_csv(out / "arr_surrogates.csv", index=False)
-    S.save_figure(fig, out, "arr_surrogates")
+    bs.to_csv(out / "auto_surrogates.csv", index=False)
+    S.save_figure(fig, out, "auto_surrogates")
 
 
 def main(out: Path, n_boot: int, n_splits: int, window: bool, cache: Path | None) -> None:
@@ -201,11 +199,11 @@ def main(out: Path, n_boot: int, n_splits: int, window: bool, cache: Path | None
     d = long_frame(v, load_mask(POOL))
 
     pb = per_benchmark(d, n_boot)
-    pb.to_csv(out / "arr_per_benchmark.csv", index=False)
+    pb.to_csv(out / "auto_per_benchmark.csv", index=False)
     print(pb[pb["proxy"] == "pooled"].sort_values(["statistic", "rho"], ascending=False).round(2).to_string(index=False))
 
     sp, ranking = split_half(df, n_splits)
-    sp.to_csv(out / "arr_split_half.csv", index=False); ranking.to_csv(out / "arr_split_half_full_ranking.csv")
+    sp.to_csv(out / "auto_split_half.csv", index=False); ranking.to_csv(out / "auto_split_half_full_ranking.csv")
     print(sp["selected"].value_counts(normalize=True).round(3).to_string())
     print(sp[["r_selection_half", "r_heldout", "r_best_heldout", "r_rel_std_heldout"]].describe(percentiles=[.025, .5, .975]).round(3).to_string())
 
@@ -217,17 +215,17 @@ def main(out: Path, n_boot: int, n_splits: int, window: bool, cache: Path | None
         stats.append(w.name)
         print(f"95-100 % noise: a value on {d[w.name].notna().mean():.1%} of rows; models per (task, proxy) "
               f"{d[nm.name].describe().round(1).to_dict()}")
-    d.to_csv(out / "arr_per_task.csv", index=False)
+    d.to_csv(out / "auto_per_task.csv", index=False)
     bs = by_scoring(d, n_boot, stats)
-    bs.to_csv(out / "arr_by_scoring.csv", index=False)
+    bs.to_csv(out / "auto_by_scoring.csv", index=False)
     print(bs.round(3).to_string(index=False))
     plot(bs, sp, out)
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--out", type=Path, default=SURROGATES / "pretraining" / POOL / "arr")
-    p.add_argument("--cache", type=Path, help="pickle of the ladder frame's late rows (read if present, else written)")
+    p.add_argument("--out", type=Path, default=SURROGATES / "pretraining" / POOL / "auto")
+    p.add_argument("--cache", type=Path, help="pickle of the ladder frame (or its late rows), read if present, else written")
     p.add_argument("--n-boot", type=int, default=2000)
     p.add_argument("--splits", type=int, default=1000)
     p.add_argument("--no-window", action="store_true", help="skip the 95-100 %% noise (loads the ladder frame)")

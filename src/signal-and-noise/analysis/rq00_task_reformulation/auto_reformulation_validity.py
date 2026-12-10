@@ -32,7 +32,7 @@ Rule 2 exception, on purpose: (a) reads languages OUTSIDE a run's mixture, a tra
 RULES.md otherwise reserves for rq06. It is the no-exposure baseline the review asks for, and it reads the
 gate's own table (built with `untrained=True`) and its `trained` column, never a pool.
 
-    python analysis/rq00_task_reformulation/arr_reformulation_validity.py --out <dir>
+    python analysis/rq00_task_reformulation/auto_reformulation_validity.py --out <dir>
 """
 from __future__ import annotations
 

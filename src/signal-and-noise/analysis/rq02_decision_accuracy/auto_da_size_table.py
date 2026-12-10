@@ -16,7 +16,7 @@ LLM-RF and bBPB twins; a BPB language) per replicate; a pair is weighted by
 the product of its two families' weights, so a pair never forms with itself
 and pairs sharing a family move together.
 
-    python analysis/rq02_decision_accuracy/arr_da_size_table.py --out <dir> --cache <dir>
+    python analysis/rq02_decision_accuracy/auto_da_size_table.py --out <dir> --cache <dir>
 """
 
 from __future__ import annotations

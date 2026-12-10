@@ -607,7 +607,8 @@ decisions between labs, not decisions of this ladder.
   family's DA on public models (4-8B against 27-70B). It reuses `review_scale_trend.setup` and `.decisions`
   (`review/family_reliability_da_size_both_axes.csv`, `review/family_reliability_public.csv`).
 - `review_scale_definitions.py` (ARR review): on the six 3B configurations, the share of accuracy tasks above chance
-  per rung (90M-3B), and DA-ckpt, DA-goal and DA-size against 1.7B and 3B on identical decisions, for the tasks above
+  per rung (90M-3B), and DA-ckpt and DA-goal at the ten tenths (rule 3) and DA-size, against 1.7B and 3B on identical
+  decisions, for the tasks above
   chance at both references, those above chance at 3B only, and per-language BPB, with a task bootstrap
   (`review/scale_definitions_gate.csv`, `review/scale_definitions_da.csv`).
 - `review_full_grid.py` (ARR review, App. G): 1.7B against 3B on identical decisions under DA-size, DA-target and

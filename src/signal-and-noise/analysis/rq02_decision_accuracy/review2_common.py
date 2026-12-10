@@ -26,11 +26,11 @@ _REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(_REPO), str(_REPO.parent)]
 
 from analysis.utils import (  # noqa: E402
-    GRID_SEED, LANGUAGE_AGGREGATES, MIN_PAIRS, TARGET_SIZE, assign_language, benchmark_family, design_axes,
+    GRID_SEED, LANGUAGE_AGGREGATES, MIN_PAIRS, SMALL_SIZES, TARGET_SIZE, assign_language, benchmark_family, design_axes,
     finals, ladder_frame, lower_is_better, moved_axes, pair_sets, passes_gate, variant)
 from analysis.rq00_gate_and_curves.above_random import load_mask  # noqa: E402
 
-PROXIES = ["90M", "175M", "350M", "600M", "1B"]
+PROXIES = SMALL_SIZES
 SCORINGS = {"acc": "Accuracy", "bbpb": "bBPB", "bpb": "Per-language BPB"}
 OUT = "pretraining/predictivity/review2"
 

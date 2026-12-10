@@ -60,12 +60,12 @@ rf_m_mmlu, rf_mmmlu and multiblimp-extra at 90M–350M).*
   1.7B. At one size or more 577 (62 %) are at chance, and 313 (34 %) are at
   chance at every size.
 - **The picture is the same over all 1,696 tasks with a chance level.** Of the
-  1,511 scored at 90M, 619 (41 %) pass, and 946 of 1,667 (57 %) pass at 1.7B.
-  710 (42 %) never pass, 29 of them because they are never scored.
+  1,511 scored at 90M, 617 (41 %) pass, and 941 of 1,667 (56 %) pass at 1.7B.
+  716 (42 %) never pass, 29 of them because they are never scored.
 - **The answer format, more than the option count, decides the gate.** On the
   trained languages at 1.7B the letter-answer families nearly vanish while
   their cloze twins pass: `belebele` 3 / 59 tasks against 57 / 59,
-  `global_mmlu_full` 1 / 29 against 29 / 29, `include_base_44` 3 / 36 against
+  `global_mmlu_full` 1 / 29 against 29 / 29, `include_base_44` 2 / 36 against
   29 / 36.
 - **The format effect is not chance.** Over every language of each family,
   McNemar's discordant counts are 82 : 1, 34 : 0 and 29 : 1 (p < 10⁻⁷ each).
@@ -175,11 +175,11 @@ Score along the run, one figure per language (50 languages, one subplot per benc
 
 - **Most of the evaluation is at chance somewhere on the ladder.** Of the
   1,696 benchmark-language tasks with a chance level (`above_random_mask.csv`),
-  619 / 663 / 704 / 801 / 873 / 946 are above chance at 90M / 175M / 350M /
+  617 / 659 / 703 / 798 / 876 / 941 are above chance at 90M / 175M / 350M /
   600M / 1B / 1.7B (1,511 tasks are scored below 600M, 1,667 from 600M on).
-  1,049 (62 %) fail at one size or more, and only 585 pass at all six.
-- **986 clear the gate at ≥ 1 size and 710 nowhere (29 of them never
-  scored).** 40 are above chance at a smaller size but at chance at 1.7B.
+  1,048 (62 %) fail at one size or more, and only 586 pass at all six.
+- **980 clear the gate at ≥ 1 size and 716 nowhere (29 of them never
+  scored).** 39 are above chance at a smaller size but at chance at 1.7B.
   `first_size_above_random` codes them "never", which is a different fact.
 - **On the 933 trained tasks alone the counts are 377 / 411 / 447 / 498 / 551 /
   599 at 90M … 1.7B.** 620 pass at ≥ 1 size and 356 at all six. The other 763

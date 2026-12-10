@@ -34,7 +34,7 @@ checks, by rule:
       not say which DA and which pair set. Advisory, not counted: what it
       lists today are orphans (no writer left), which rule 17 leaves to the user.
 
-Rules 1, 4, 8, 9, 11 and 13 need the code, not the tables; the review skill
+Rules 1, 4, 8, 9, 11, 13, 14, 15 and 19 need the code, not the tables; the review skill
 reads them off the diff.
 
     python analysis/check_rules.py [--root analysis] [--quiet] [--names]
@@ -59,7 +59,7 @@ from analysis.utils import (ANALYSIS_SIZES, AXES_SUFFIX, BBPB, EVAL_SIZES, FRAC_
 
 # Rule 10, derived from the constants, never spelled out, so that moving
 # TARGET_SIZE moves the check: every evaluated size past the reference — 3B
-# today. The loader drops it at utils.py:249 unless a caller passes
+# today. The loader drops it in utils.build_snr_pool unless a caller passes
 # above_reference, which only the size-generalization RQ may do. (90M was in
 # this list while its batch-504 runs diverged; since the 2026-09-23 retrain
 # at batch 84 it is the ladder's first rung.)
@@ -295,7 +295,7 @@ def check_generators(root: Path, repo: Path) -> list[str]:
     return out
 
 
-_PAPER = re.compile(r"""["'][^"'\n]*_paper""")                     # a string literal naming a `_paper` artifact
+_PAPER = re.compile(r"""["'][^"'\s]*_paper""")                     # a path literal naming a `_paper` artifact (no space: not prose)
 _SAVE = re.compile(r"\b(save|save_figure|savefig)\(")
 
 
@@ -310,7 +310,8 @@ def check_paper_writers(root: Path) -> list[str]:
         if py.name in ("check_rules.py", "style.py") or _exempt(py, 18):
             continue
         src = py.read_text()
-        if not (_PAPER.search(src) and _SAVE.search(src)):
+        written = re.sub(r"\bread_\w*\([^()]*\)", "", src)       # a `_paper` table it reads is no write
+        if not (_PAPER.search(written) and _SAVE.search(src)):
             continue
         rel = py.relative_to(root)
         if "save_paper(" not in src:

@@ -1143,8 +1143,7 @@ must be chosen.
 
 Regenerate (from `src/signal-and-noise`, in this order): `review3/overlap.py`, `floor_by_script.py`,
 `score_proxy.py` (CPU, hours; `--summary-only` re-summarises the scores on disk), `explain_floor.py` (reads the
-per-item store and the proxy scores), `figures.py`. None of them is in `run_all_predictivity.sh` yet, nor is
-`review2_reformulation_check.py`, whose `reformulation_no_exposure_*.csv` they read.
+per-item store and the proxy scores), `figures.py`.
 
 ## Extensions from other sweeps
 

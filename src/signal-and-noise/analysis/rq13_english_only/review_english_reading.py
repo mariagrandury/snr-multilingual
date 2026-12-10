@@ -6,7 +6,7 @@ rf_/bbpb_ twins, ARC-Easy and ARC-Challenge one family), 1000 reps, percentile i
 
 1. Our code reproduces the English result. (a) rq13's DataDecide rho (`english_only_allenai_snr_da.csv`, 9 OLMES
    tasks x 3 proxies 150M/300M/750M -> 1B, 25 recipes, ungated), the interval by family; (b) rq07's agreement of our
-   1.7B ladder SNR with DataDecide's 1B SNR over the 9 shared tasks (`snr_apertus_vs_snr_allenai_paper.csv`,
+   1B ladder SNR (the matched rung) with DataDecide's 1B SNR over the 9 shared tasks (`snr_apertus_vs_snr_allenai_paper.csv`,
    rel_std), Pearson of log10 SNR and Spearman, by family.
 2. Same benchmarks, English vs non-English tasks. Figure 4's population (rq03 `snr_variants_per_task.csv`, pool
    `predictivity`, benchmark tasks with their bBPB twins, gated at the proxy and 1.7B, rule 1; English-text
@@ -113,7 +113,7 @@ def layer1() -> list[dict]:
                leave_one_family_out_lo=min(lofo), leave_one_family_out_hi=max(lofo))]
     a = pd.read_csv(EXTERNAL_FRAMEWORKS / "pretraining" / POOL / "snr_apertus_vs_snr_allenai_paper.csv")
     a = a.assign(family=a["task"].map(fam_of))
-    pop = "ladder 1.7B SNR (rel_std, gated) vs DataDecide 1B SNR, 9 shared English tasks"
+    pop = "ladder 1B SNR (matched rung) (rel_std, gated) vs DataDecide 1B SNR, 9 shared English tasks"
     for q, f in (("SNR agreement ladder vs DataDecide, Pearson log10", lambda d: pearsonr(d["apertus"], d["allenai"])[0]
                   if d["apertus"].nunique() > 2 else np.nan),
                  ("SNR agreement ladder vs DataDecide, Spearman", lambda d: rho_within(d["apertus"], d["allenai"]))):

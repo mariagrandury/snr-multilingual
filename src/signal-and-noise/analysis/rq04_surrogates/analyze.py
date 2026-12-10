@@ -207,45 +207,56 @@ def plot_by_scoring(t: pd.DataFrame, t3: pd.DataFrame, out_dir: Path, paper: boo
     plot(t3, out_dir, paper, SCORING_KINDS, "rq3_surrogates_by_scoring", metric_order(t), x_limits(t, t3))
 
 
+# the paper rq3's rows, in its order (the scaling-fit R² first), and their labels
+HEATMAP_ROWS = {"scaling-fit R² (proxy rungs only)": "Scaling-fit R$^2$",
+                "early-checkpoint agreement (10 %)": "Early-checkpoint\nagreement",
+                "SNR, relative std": "SNR, relative std.", "noise alone (relative std, inverted)": "Noise alone",
+                "SNR, dist_std": "SNR, dist$_\\mathrm{std}$", "SNR, discrepancy": "SNR, discrepancy",
+                "margin above chance": "Margin above chance", "signal alone (relative std)": "Signal alone"}
+
+
 def plot_heatmap(t: pd.DataFrame, out_dir: Path) -> None:
     """rq3_surrogates_heatmap_paper, the paper's rq3: the benchmark panel of
-    rq3_surrogates (accuracy and the bBPB twins pooled) as a grid, one row per statistic (by mean ρ over
-    the proxies, the strongest on top) and one column per proxy size, each cell
-    its ρ and n on a diverging scale centred at 0. White: no value (the
-    scaling-fit R² below MIN_RUNGS rungs)."""
+    rq3_surrogates (accuracy and the bBPB twins pooled) as a grid, one row per
+    statistic (HEATMAP_ROWS, the paper's order; a statistic it does not list
+    goes last under its own name) and one column per proxy size, each cell its
+    ρ and n on viridis lightened towards white, symmetric about 0, the scale
+    under the grid. Grey with a dash: no value (the scaling-fit R² below
+    MIN_RUNGS rungs)."""
     g = t[t["kind"] == KINDS[0]]
     proxies = [s for s in SMALL_SIZES if s in set(g["proxy"])]
-    order = g.groupby("metric")["rho"].mean().sort_values(ascending=False).index.tolist()
+    order = [m for m in HEATMAP_ROWS if m in set(g["metric"])] + sorted(set(g["metric"]) - set(HEATMAP_ROWS))
     rho = g.pivot_table(index="metric", columns="proxy", values="rho").reindex(index=order, columns=proxies)
     n = g.pivot_table(index="metric", columns="proxy", values="n").reindex(index=order, columns=proxies)
     lim = np.nanmax(np.abs(rho.to_numpy()))
     norm = mpl.colors.Normalize(-lim, lim)
-    # the house diverging map lightened towards white, so the numbers on the cells stay legible
-    cmap = mpl.colors.ListedColormap(.5 * S.DIV(np.linspace(0, 1, 256))[:, :3] + .5)
-    fig, ax = plt.subplots(figsize=(1.15 * len(proxies) + 2.6, 0.42 * len(order) + 0.9))
-    for i, m in enumerate(order):
-        for j, s in enumerate(proxies):
-            r = rho.loc[m, s]
-            ax.add_patch(mpl.patches.FancyBboxPatch((j - .45, i - .42), .9, .84, boxstyle="round,pad=0,rounding_size=.08",
-                                                    facecolor=cmap(norm(r)) if np.isfinite(r) else "white",
-                                                    edgecolor=S.GRID, lw=.6))
-            if np.isfinite(r):
-                ax.text(j, i - .1, f"{r:.2f}", ha="center", va="center", fontsize=8, fontweight="bold")
-                ax.text(j, i + .2, f"(n={int(n.loc[m, s])})", ha="center", va="center", fontsize=6.5, color=S.MUTED)
-    ax.set_xlim(-.5, len(proxies) - .5); ax.set_ylim(len(order) - .5, -.5)
-    ax.set_xticks(range(len(proxies))); ax.set_xticklabels(proxies, fontweight="bold")
-    ax.xaxis.tick_top()
-    ax.set_yticks(range(len(order))); ax.set_yticklabels([m[0].upper() + m[1:] for m in order])
-    ax.set_xlabel("Proxy model size"); ax.set_ylabel("Surrogate statistic")
-    ax.tick_params(length=0)
-    for side in ax.spines.values():
-        side.set_visible(False)
-    cb = fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax, fraction=.04, pad=.03)
-    cb.outline.set_visible(False)
-    cb.set_label("Spearman ρ with DA-size")
-    fig.tight_layout()
-    g.to_csv(out_dir / "rq3_surrogates_heatmap_paper.csv", index=False)
-    S.save_paper(fig, out_dir / "rq3_surrogates_heatmap_paper")
+    cmap = mpl.colors.ListedColormap(.55 * plt.cm.viridis(np.linspace(0, 1, 256))[:, :3] + .45)   # legible under the numbers
+    with plt.rc_context({"font.family": ["Arial", "DejaVu Sans"]}):
+        fig, ax = plt.subplots(figsize=(1.0 * len(proxies) + 2.6, 0.78 * len(order) + 1.6))
+        for i, m in enumerate(order):
+            for j, s in enumerate(proxies):
+                r = rho.loc[m, s]
+                ax.add_patch(mpl.patches.FancyBboxPatch((j - .47, i - .45), .94, .9, boxstyle="round,pad=0,rounding_size=.05",
+                                                        facecolor=cmap(norm(r)) if np.isfinite(r) else "#EFEFEF", lw=0))
+                if np.isfinite(r):
+                    ax.text(j, i - .14, f"{r:.2f}", ha="center", va="center", fontsize=11, fontweight="bold")
+                    ax.text(j, i + .22, f"(n={int(n.loc[m, s])})", ha="center", va="center", fontsize=8.5, color="#333333")
+                else:
+                    ax.text(j, i, "–", ha="center", va="center", fontsize=11, color="#333333")
+        ax.set_xlim(-.5, len(proxies) - .5); ax.set_ylim(len(order) - .5, -.5)
+        ax.set_xticks(range(len(proxies))); ax.set_xticklabels(proxies, fontweight="bold", fontsize=12)
+        ax.xaxis.tick_top()
+        ax.set_yticks(range(len(order))); ax.set_yticklabels([HEATMAP_ROWS.get(m, m) for m in order], fontsize=11)
+        ax.set_xlabel("Proxy model size", fontsize=12); ax.set_ylabel("Surrogate statistic", fontsize=12)
+        ax.tick_params(length=0)
+        for side in ax.spines.values():
+            side.set_visible(False)
+        cb = fig.colorbar(mpl.cm.ScalarMappable(norm=norm, cmap=cmap), ax=ax, orientation="horizontal",
+                          fraction=.035, pad=.09, aspect=30)
+        cb.set_label("Spearman ρ with DA-size", fontsize=11); cb.ax.tick_params(labelsize=10)
+        fig.tight_layout()
+        g.to_csv(out_dir / "rq3_surrogates_heatmap_paper.csv", index=False)
+        S.save_paper(fig, out_dir / "rq3_surrogates_heatmap_paper")
 
 
 def generate_readme(pool: str, out_dir: Path, t: pd.DataFrame) -> None:

@@ -31,7 +31,8 @@ Writes into review/ (beside review_reference_noise's tables):
    cluster, and families; `auto_reference_noise.boot`).
 2. reference_kfold_ceiling_da_size_both_axes.csv: per (axes, rule, size, noise) DA, DA ties 1/2, the shares of
    decisions with z < 1 and z < 2 (points), the plug-in ceiling (with intervals), the deconvolved ceiling (point) and the
-   share of 1 - DA they explain.
+   share of 1 - DA they explain; on the pooled `all` sizes rows, the deconvolved ceiling and its share also carry a 95 %
+   interval from 50 task-and-family cluster resamples of these rows (review_reference_noise.resample_weights).
 3. reference_kfold_vs_seed_noise.csv: per scoring and benchmark family, the ratio of the k-fold se of a gap to the
    seed sd of a gap (sqrt2 s), over the decisions' distinct (task, pair) rows: > 1 means item sampling moves a
    1.7B gap more than a new training seed would.
@@ -58,7 +59,7 @@ from analysis.rq00_gate_and_curves.above_random import load_mask  # noqa: E402
 from analysis.rq02_decisive_pairs.auto_reference_noise import (  # noqa: E402
     EDGES, LABELS, POOL, pair_frame, pair_sets_of, rule_of, seed_table)
 from analysis.rq02_decisive_pairs.review_reference_noise import (  # noqa: E402
-    GRID, OUT, booted, family_sd, npmle, phi, rule5, stack)
+    GRID, OUT, booted, family_sd, npmle, phi, resample_weights, rule5, stack)
 from analysis.rq04_surrogates.catalogue import K_FOLDS  # noqa: E402
 from analysis.rq08_subset_selection.build_per_item_store import STORE, readable_parts  # noqa: E402
 from analysis.utils import GRID_SEED, SMALL_SIZES, TARGET_SIZE, benchmark_family, design_axes  # noqa: E402
@@ -137,7 +138,22 @@ def ceilings(x: pd.DataFrame) -> pd.DataFrame:
     t["ceiling_deconv"] = [deconv[tuple(r)] for r in t[KEYS].itertuples(index=False)]
     for c in ("plugin", "deconv"):
         t[f"share_explained_{c}"] = (1 - t[f"ceiling_{c}"]) / (1 - t["da_ties_half"])
-    return t
+    # the pooled (`all` sizes) cells: the deconvolved ceiling and its share on 50 cluster resamples of these rows
+    # (resample_weights: tasks and families; warm-started from the full-data fit), DA ties 1/2 on the same resamples
+    a, h = x[x["size"] == "all"], pd.Series(half, x.index)
+    cells = list(a.groupby(KEYS).groups.items())
+    fits = [npmle(a.loc[ix, "z"].clip(upper=GRID[-1]))[0] for _, ix in cells]
+    reps = []                                                                           # (50, cells, 2)
+    for w in (pd.Series(w, a.index) for w in resample_weights(a, 50)):
+        ceil = [npmle(a.loc[ix, "z"].clip(upper=GRID[-1]), w[ix], w0=f)[0] @ norm.cdf(GRID) for (_, ix), f in zip(cells, fits)]
+        half_w = [(w[ix] * h[ix]).sum() / w[ix].sum() for _, ix in cells]
+        reps.append([(c, (1 - c) / (1 - v)) for c, v in zip(ceil, half_w)])
+    reps = np.array(reps)
+    t = t.set_index(KEYS)
+    for i, (k, _) in enumerate(cells):
+        for j, c in enumerate(("ceiling_deconv", "share_explained_deconv")):
+            t.loc[k, [f"{c}_lo", f"{c}_hi"]] = np.percentile(reps[:, i, j], [2.5, 97.5])
+    return t.reset_index()
 
 
 def noise_ratio(d: pd.DataFrame) -> pd.DataFrame:

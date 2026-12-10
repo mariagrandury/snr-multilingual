@@ -141,8 +141,6 @@ THRESHOLD_NAME = "pass_threshold_tokens_by_benchmark"
 PASS_LEVELS = (0.5, 0.9)                 # the share of a family's cells above chance a threshold asks for
 MIN_THRESHOLD_LANGS = 2                  # a family enters the threshold table with non-English cells in at least this many languages
 MIN_FIT_CELLS = 40                       # a (family, size) threshold fit needs this many cells
-# benchmarks whose text is English while the task carries a country's language: its tokens are not what the model read
-ENGLISH_TEXT = {"cultural_bench_easy", "cultural_bench_hard", "include_v2_en"}
 # benchmarks we evaluate only in the cloze form our RF twins use, under their own name (no rf_ prefix)
 CLOZE_RELEASES = {"include_v2_en", "include_v2_og"}
 FORMAT_NAMES = {"original": "Original", "rf": "RF", "rfgm": "LLM-RF"}
@@ -400,9 +398,10 @@ def plot_pass_include_rf(points: pd.DataFrame, cells: pd.DataFrame, out_dir: Pat
     fig, axes = plt.subplots(2, 1, figsize=(3.3, 3.4), sharex=True, sharey=True)
     for ax, fam in zip(axes, fams):
         _pass_panel(ax, points[points["benchmark"] == fam], sizes, counts=False)
-        ax.set_yticks([0, 0.5, 1.0]); ax.set_title(G.paper_name(fam), loc="center", fontsize=8)
+        ax.set_yticks([0, 0.5, 1.0])
+        ax.set_title(G.paper_name(fam).replace(" RF", " REFORMULATED"), loc="center", fontsize=8)
     axes[-1].set_xlabel("Training tokens of the task's language")
-    fig.supylabel(_cell_label(ckpts), fontsize=8.5)
+    fig.supylabel("Share of lang.-# langs.-ckpt above chance" if ckpts else _cell_label(ckpts), fontsize=8.5)  # the paper's wording
     axes[0].legend(handles=[plt.Line2D([], [], color=S.SIZE_COLOR.get(s, S.MUTED), lw=2, label=s) for s in sizes],
                    fontsize=6, frameon=False, loc="upper right", ncol=1)
     fig.tight_layout()
@@ -452,8 +451,7 @@ def pass_thresholds(cells: pd.DataFrame, out_dir: Path, population: str = "1904"
     (`_threshold`); with the family's median per-task margin over chance the
     gate's Wilson test implies (`needed_score` − chance, as in the gate's
     above_random_thresholds) and its median item count. The `.tex` is the
-    paper's tabular, one column per size, no caption; a dagger marks a family
-    whose text is English (ENGLISH_TEXT)."""
+    paper's tabular, one column per size, no caption."""
     # English is half of every mixture, so it is never a language the model has seen little of; its
     # cells would set the top of every family's token range
     c = cells.dropna(subset=["train_tokens"])
@@ -495,14 +493,13 @@ def pass_thresholds(cells: pd.DataFrame, out_dir: Path, population: str = "1904"
     fams = [f for f in fams if (t[(t["benchmark"] == f) & (t["sizes"] != "all")]["status"] != "no bin").any()]   # drop: no size has enough cells
     lines = ["\\begin{tabular}{llr" + "c" * len(sizes) + "rr}", "\\toprule",
              f" & & & \\multicolumn{{{len(sizes)}}}{{c}}{{Training tokens of the language for "
-             + " / ".join(f"{lv:.0%}".replace("%", "\\%") for lv in PASS_LEVELS) + " of the cells above chance} & & \\\\",
+             + " / ".join(f"{lv:.0%}".replace("%", "\\%") for lv in PASS_LEVELS) + " of the evaluations above chance} & & \\\\",
              f"\\cmidrule(lr){{4-{3 + len(sizes)}}}",
              "Benchmark & Format & Lang. & " + " & ".join(sizes) + " & Margin & Items \\\\", "\\midrule"]
     last = None
     for fam in fams:
         h = t[t["benchmark"] == fam].iloc[0]
-        name = h["name"] + ("$^\\dagger$" if G.base(fam) in ENGLISH_TEXT else "")
-        name = name if h["name"] != last else ""
+        name = h["name"] if h["name"] != last else ""
         if last is not None and name:
             lines.append("\\addlinespace")
         last = h["name"]

@@ -13,7 +13,7 @@
 - **Assumption.** There are no replicates at 1.7B, so the threshold assumes that seed noise does not grow with size.
 - **Tasks.** Every line reads the same tasks: the benchmark tasks and their bBPB twins with a seed standard deviation and at least three decisive pairs at k = 2, above chance at the proxy and at 1.7B, and the per-language BPB of the 50 trained languages. Each line divides the matching pairs by the comparable pairs, summed over tasks, so a task weighs by its pairs: on BPB English holds 17 % of the decisive pairs at k = 2, and the mean over the 50 languages is higher at 600M (0.99 against 0.95, `da_cell_mean` in the CSV, as in the definition table of the DA appendix).
 
-- **Snapshot.** Ladder report of **2026-10-10 04:31** and the outputs of the 2026-10-10 refresh (detrended checkpoint noise, prose re-read on 2026-10-10), pool `predictivity` (seed 1904, every ladder and data build), proxies 90M–1B against the 1.7B final.
+- **Snapshot.** The tables committed on 2026-10-11 (5b59bd31, detrended checkpoint noise), prose re-read against them on 2026-12-09, pool `predictivity` (seed 1904, every ladder and data build), proxies 90M–1B against the 1.7B final.
 - **Decision accuracy.** DA-size, no reliability filter, multi-axis and mono-axis pairs (rule 15), pooled as matching over comparable pairs. Gate `predictivity` at the proxy and at 1.7B (rule 1). A cell needs 3 kept pairs (rule 5).
 - **Decisive pairs.** A pair is kept when its 1.7B gap exceeds K × √2 × the task's seed sd, K ∈ {1, 2} (√2: the sd of a difference of two runs). The seed sd is the one of the [design-decisions analysis](../rq05_design_decisions/README.md): per task, the median over the replicated baseline cells (deep, data A, at 175M, 600M and 1B in `predictivity_seeds`) of the sd of the final score. There are no replicates at 1.7B, so the threshold assumes the seed noise does not grow with size (the [noise analysis](../rq03_noise_and_snr/README.md) finds it near size-invariant).
 - **Population.** Every line reads the same tasks: those with a seed sd and at least 3 decisive pairs at K = 2, so the lines differ by their pairs alone (rule 13). The bBPB twins now have replicates (their store holds the seed runs), so "Benchmarks" here includes them, as in the rq02 figures.
@@ -26,10 +26,10 @@ DA-size (no filter, multi-axis pairs, gate `predictivity`) on every pair and on 
 
 Key findings:
 
-- **Benchmark DA rises on decisive pairs.** On the same 876–1020 tasks, multi-axis DA-size goes from 0.58–0.59 on every pair to 0.64–0.66 above one seed sd and 0.71–0.73 above two, so part of the gap to 1 is the reference's own noise and not the proxy's.
-- **Most benchmark pairs are not decisive.** One seed sd keeps 52–53 % of the comparable pairs and two keep 25 %, so on a single benchmark task the reference separates few of the design pairs.
-- **BPB is near perfect on decisive pairs.** It reads 0.89–0.98 above one seed sd and 0.95–0.995 above two, with 72 % and 52 % of the pairs kept. Its dip at 600M shrinks, from 0.78 on every pair to 0.89 and 0.95.
-- **Mono-axis decisions gain less.** On 563–661 tasks, benchmark DA goes from 0.55–0.57 on every pair to 0.59–0.62 above one seed sd and 0.62–0.66 above two, on 54 % and 25–26 % of the pairs.
+- **Benchmark DA rises on decisive pairs.** On the same 924–1055 tasks, multi-axis DA-size goes from 0.57–0.59 on every pair to 0.63–0.65 above one seed sd and 0.69–0.73 above two, so part of the gap to 1 is the reference's own noise and not the proxy's.
+- **Most benchmark pairs are not decisive.** One seed sd keeps 52 % of the comparable pairs and two keep 24–25 %, so on a single benchmark task the reference separates few of the design pairs.
+- **BPB is near perfect on decisive pairs.** It reads 0.90–0.98 above one seed sd and 0.95–0.996 above two, with 70 % and 48 % of the pairs kept. Its dip at 600M shrinks, from 0.79 on every pair to 0.90 and 0.95.
+- **Mono-axis decisions gain less.** On 607–701 tasks, benchmark DA goes from 0.54–0.57 on every pair to 0.58–0.61 above one seed sd and 0.61–0.66 above two, on 53 % and 24 % of the pairs.
 
 Follow-ups:
 

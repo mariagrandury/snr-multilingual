@@ -88,8 +88,9 @@ headline pool carries every build.
 
 ## The reformulated twins are in the populations
 
-Since 2026-09-22 the `rf_*` twins of the three letter-format families, and
-`rfgm_include_base_44`, are ordinary benchmarks in the `auto` group: they are
+Since 2026-09-22 the `rf_*` / `rfgm_*` twins (the entries of `groups.auto`
+in `configs/tasks.json`; more joined on 2026-09-23 and 2026-10-09) are
+ordinary benchmarks in the `auto` group: they are
 gated, plotted and counted like any other. Two consequences a reader has to
 be told (rule 13):
 

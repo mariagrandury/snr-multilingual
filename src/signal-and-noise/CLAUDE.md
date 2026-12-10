@@ -61,8 +61,8 @@ python analysis/rq05_design_decisions/analyze.py --pool predictivity_seeds   # o
 `$SNR_LADDER_DIR`) and melts it to the long schema (`model, size, L, ladder,
 arch, activation, optimizer, data, scheme, T, seed, mix, step, task, kind,
 primary_score, tokens, compute, family`). `ladder` is the cell-name token
-(`deep`/`shallow`/`swiglu`, one trained configuration); `arch` (deep|shallow),
-`activation` (xielu|swiglu) and `optimizer` (ademamix) are its levels on the
+(`deep`/`shallow`/`swiglu`/`muon`, one trained configuration); `arch` (deep|shallow),
+`activation` (xielu|swiglu) and `optimizer` (ademamix|muon) are its levels on the
 three intervention axes (`launch_trainings.LADDERS`), so `arch == "deep"`
 also matches the swiglu cells — the deep baseline configuration is
 `ladder == "deep"`. The same split for the data: the report's `scheme` is the
@@ -149,7 +149,7 @@ so a script never decides by model name.
   new cells and adopted off-grid seeds count whether or not the registry lists
   them; `cells_of: <pool>` keeps only the cells (`utils.CELL_KEYS`: size, L,
   ladder, data) that pool has — the seed holdout's test split.
-- `tokens = iter × 2,064,384`; `compute = 6 × (N_non_emb + d·V) × tokens` from
+- `tokens = iter × cell_gbs(size) × SEQ_LEN` (the rung's own batch × 4096); `compute = 6 × (N_non_emb + d·V) × tokens` from
   the reviewed hyperparams files (`configs.flops_params` convention).
 
 **Pipeline order** (`run_all_predictivity.sh`, reorganised 2026-09-23): the
@@ -181,7 +181,14 @@ flagged second version; filled since the 2026-09-30 report holds the four 3B
 L8/L15 cells' evaluations) → rq11
 (`recipe.py`: per benchmark, which format and scoring to evaluate, from rq02's
 per-task table) → `report_figures/make_figures.py` →
-`check_rules.py`.
+`check_rules.py`. Three lanes sit off that line: rq06's `review3_language_effects.py`
+after rq15 (it reads rq15's token shares); the ARR review lane after rq10,
+before rq11 (the `review_*.py` scripts, outputs in
+`<rq>/pretraining/predictivity/review/`, then the `auto_*.py` tables in `arr/`,
+rq04's in `auto/`, the `review2_*.py` ones in `review2/` and rq00's `review3/`);
+and `guide` (`auto_decision_guide.py`, which reads rq11's table) after both. `PARALLEL=1` runs the steps as dependency-ordered
+lanes (`lane NAME DEP...`, at most `MAXJOBS` at once, `SKIP_LANES` to resume);
+serial mode ignores the lanes.
 Themes: A predictivity (rq00–rq02), B cheap measurements (rq03–rq04), C
 generalisation (rq05–rq07), D benchmark improvement (rq08–rq09, rq12, rq14), E past the
 reference (rq10), F the recommendation (rq11), G checks on the ladder (rq13);

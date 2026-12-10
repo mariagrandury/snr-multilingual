@@ -17,7 +17,7 @@ Shared pipeline:
   5. Sweep the cumulative subset 1..N over the proposed order and pick
      argmax. Also a random-order baseline for sanity.
   6. Write per-(lang, benchmark) outputs under
-     ``results/smooth_subtasks/per_sample/<method>/<lang>/<benchmark>_<lang>/``.
+     ``analysis/rq08_subset_selection/per_sample/<method>/<lang>/<benchmark>_<lang>/``.
 
 Proposers (``--method``; one output dir each, named below):
   A ``greedy_snr_rank``    — rank *all* samples by per-sample SNR. No
@@ -617,7 +617,7 @@ if __name__ == "__main__":
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--pool", required=True,
                    help="Pool name from configs/models.json. Output → "
-                        "results/smooth_subtasks/per_sample/<method>/.")
+                        "analysis/rq08_subset_selection/per_sample/<method>/.")
     p.add_argument("--method", default="all",
                    help="Proposer(s): 'all', or a comma list of letters "
                         "(A/B/C/D) or dir names (greedy_snr_rank, "

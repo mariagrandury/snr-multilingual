@@ -834,7 +834,6 @@ def auto_tasks() -> frozenset[str]:
 PROBE_GATE_DIR = Path(os.environ.get("SNR_PROBE_GATE_DIR") or "/iopsstor/scratch/cscs/mariagrandury/snr-probe-gate")
 DISCARD_SIZES = ("1B", "1.7B")
 PROBE_SIZES = ("600M", *DISCARD_SIZES, "3B")
-CONSIDERED_GROUPS = ("auto", "probe", "discarded")
 
 
 @lru_cache(maxsize=None)
@@ -954,7 +953,7 @@ def finals(df: pd.DataFrame) -> pd.DataFrame:
 
 def at_fraction(df: pd.DataFrame, f: float, tol: float = 0.06) -> pd.DataFrame:
     """Each (model, task)'s score at the checkpoint nearest fraction `f` of
-    its run, within `tol` (half the k/10 benchmark grid spacing)."""
+    its run, within `tol` (just over half the k/10 benchmark grid spacing)."""
     d = df.assign(dist=(df["frac"] - f).abs())
     d = d.loc[d.groupby(["model", "task"])["dist"].idxmin()]
     return d[d["dist"] <= tol].drop(columns="dist")

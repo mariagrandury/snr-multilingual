@@ -446,7 +446,7 @@ def equivalence(d: pd.DataFrame, out_dir: Path) -> None:
     t = sens[sens["statistic"] == "tau_b"]
     same = 1 - t["flip_vs_da"].sum() / t["cells"].sum()
     lines = ["\\begin{tabular}{l" + "r" * (len(sizes) + 3) + "}", "\\toprule",
-             f" & \\multicolumn{{{len(sizes) + 1}}}{{c}}{{Pearson $r$ across cells}} & Spearman & Same \\\\",
+             f" & \\multicolumn{{{len(sizes) + 1}}}{{c}}{{Pearson $r$ across values}} & Spearman & Same \\\\",
              f"\\cmidrule(lr){{2-{len(sizes) + 2}}}",
              "Statistics & All & " + " & ".join(sizes) + " & All & verdict \\\\", "\\midrule"]
     for x, y in CORR_PAIRS:

@@ -8,7 +8,7 @@ configs (no ladder frame), writes nothing outside --out.
     threshold_ratio.csv     per Table 7 benchmark format: 50 % thresholds at 90M and 1.7B, the ratio or its bound
 
     cd src/signal-and-noise && PYTHONPATH=$PWD:$PWD/../../src SNR_LADDER_DIR=$PWD/data/ladder-report \
-        python analysis/rq00_gate_and_curves/arr_accounting.py --out <dir>
+        python analysis/rq00_gate_and_curves/auto_accounting.py --out <dir>
 """
 import argparse
 import json

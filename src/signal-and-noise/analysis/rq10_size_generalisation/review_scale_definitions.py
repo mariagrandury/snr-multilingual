@@ -12,10 +12,10 @@ sets, `utils.pair_sets`); it agrees when the two orders have the same sign (a ti
                 decisions (f = 1 is DA-size), with the paired difference 3B - 1.7B
 
 Accuracy is read on two populations fixed across rungs: `above chance at 1.7B and 3B` and `above chance at 3B only`
-(the tasks scale makes measurable), and per-language BPB, which has no chance level. Checkpoints: `utils.at_fraction` (nearest within 0.06 of f). Intervals: 95 %
+(the tasks scale makes measurable), and per-language BPB, which has no chance level. Checkpoints: the ten tenths (rule 3; `utils.CKPT_DA_EARLY_FRACS` and the final), each read with `utils.at_fraction` (nearest within 0.06 of f). Intervals: 95 %
 bootstrap over tasks (N_BOOT draws, the same draws for the paired difference).
 
-    review/scale_definitions_gate.csv      size, n_tasks, above, share
+    review/scale_definitions_gate.csv      size, n_tasks, above, share, lo, hi (benchmark families resampled)
     review/scale_definitions_da.csv        definition, population, axes, size, reference, frac, da, lo, hi,
                                            n_decisions, n_tasks (+ diff_3B_minus_1.7B, lo, hi for DA-goal)
 
@@ -36,10 +36,11 @@ _REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(_REPO), str(_REPO.parent)]
 
 from analysis.rq10_size_generalisation import review_scale_trend as T  # noqa: E402
-from analysis.utils import ANALYSIS_SIZES, GRID_SEED, TARGET_SIZE, at_fraction, design_axes, pair_sets, passes_gate  # noqa: E402
+from analysis.rq10_size_generalisation.review_external_scale import family_weights  # noqa: E402
+from analysis.utils import (ANALYSIS_SIZES, CKPT_DA_EARLY_FRACS, GRID_SEED, TARGET_SIZE, at_fraction, benchmark_family,  # noqa: E402
+                            design_axes, pair_sets, passes_gate)
 
 N_BOOT, SEED = 1000, 1904
-FRACS = (0.1, 0.3, 0.5, 0.7, 0.9)
 SIZES = [*ANALYSIS_SIZES, T.REFERENCE]
 
 
@@ -82,8 +83,10 @@ def main(finals_pkl: Path, frame_pkl: Path) -> None:
     pops = {"above chance at 1.7B and 3B": set(at17.index[at17 & at3]),
             "above chance at 3B only": set(at3.index[at3 & ~at17]),
             "per-language BPB": set(fr.loc[fr["rule"] == "bpb", "task"])}
-    gate = pd.DataFrame([{"size": s, "n_tasks": len(acc), "above": int(passes_gate(mask, acc, s).sum())} for s in SIZES])
-    gate["share"] = gate["above"] / gate["n_tasks"]
+    W = family_weights(pd.Series([benchmark_family(t) for t in acc]))
+    gate = pd.DataFrame([{"size": s, "n_tasks": len(acc), "above": int((a := passes_gate(mask, acc, s).reindex(acc).to_numpy(bool)).sum()),
+                          **dict(zip(("lo", "hi"), np.percentile(W @ a / W.sum(1), [2.5, 97.5])))} for s in SIZES])
+    gate.insert(3, "share", gate["above"] / gate["n_tasks"])
     gate.to_csv(T.OUT / "scale_definitions_gate.csv", index=False)
     print(gate.to_string(index=False))
 
@@ -95,7 +98,7 @@ def main(finals_pkl: Path, frame_pkl: Path) -> None:
             for s in SIZES:
                 g = fr[(fr["size"] == s) & fr["task"].isin(tasks)]
                 F = scores(final[s][final[s]["task"].isin(tasks)])
-                for f in FRACS:                                     # DA-ckpt
+                for f in CKPT_DA_EARLY_FRACS:                       # DA-ckpt
                     c = agree(scores(at_fraction(g, f)), F, pairs)
                     if len(c):
                         da, b, _ = boot(c, rng)
@@ -106,7 +109,7 @@ def main(finals_pkl: Path, frame_pkl: Path) -> None:
                     continue
                 R17 = scores(final[TARGET_SIZE][final[TARGET_SIZE]["task"].isin(tasks)])
                 R3 = scores(final[T.REFERENCE][final[T.REFERENCE]["task"].isin(tasks)])
-                for f in (*FRACS, 1.0):                             # DA-goal, f = 1 is DA-size
+                for f in (*CKPT_DA_EARLY_FRACS, 1.0):               # DA-goal, f = 1 is DA-size
                     P = scores(at_fraction(g, f)) if f < 1 else F
                     c17, c3 = agree(P, R17, pairs), agree(P, R3, pairs)
                     common = c17.index.intersection(c3.index)

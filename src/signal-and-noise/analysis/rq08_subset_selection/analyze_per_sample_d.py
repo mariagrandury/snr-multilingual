@@ -9,7 +9,7 @@ variance prefilter only drops samples with zero cross-mix signal, which carry
 argmax subset.
 
 What the D intermediates under
-``results/smooth_subtasks/per_sample/variance_prefilter/`` *do* support, all
+``analysis/rq08_subset_selection/per_sample/variance_prefilter/`` *do* support, all
 computed here:
 
   1. **Informative-sample fraction** — ``n_candidates / n_total``: how many

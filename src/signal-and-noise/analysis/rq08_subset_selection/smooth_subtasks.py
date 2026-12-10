@@ -360,19 +360,6 @@ def run_per_benchmark(df: pd.DataFrame, out_dir: Path) -> Path:
 ### Case 2: global_mmlu_full subjects (mean across the 10 languages) ###
 
 
-def _parse_gmf_subject(task: str) -> str | None:
-    """Return the subject token from ``global_mmlu_full_<lang>_<subject>``,
-    or None if ``task`` isn't a per-subject key (e.g., the language
-    aggregate ``global_mmlu_full_ar`` returns None)."""
-    if not task.startswith("global_mmlu_full_"):
-        return None
-    rest = task[len("global_mmlu_full_"):]
-    parts = rest.split("_", 1)
-    if len(parts) < 2 or parts[0] not in _GMF_LANGS:
-        return None
-    return parts[1]
-
-
 def _parse_gmf_lang_subject(task: str) -> tuple[str, str] | None:
     if not task.startswith("global_mmlu_full_"):
         return None
@@ -609,7 +596,7 @@ def _short_case(case: str) -> str:
 
 
 def generate_readme(stage: str, pool: str) -> None:
-    """Rewrite the auto blocks of results/smooth_subtasks/README.md (canonical
+    """Rewrite the auto blocks of analysis/rq08_subset_selection/README.md (canonical
     pool only), reading that pool's summary.csv."""
     if pool != CANONICAL_POOL:
         return

@@ -17,7 +17,7 @@ Writes into --out: seed_sd.csv, seed_offset.csv, test_retest.csv, ceiling.csv,
 da_by_z.csv, logit_axis.csv, ref_avg.csv, decisive_check.csv, table9_candidates.csv,
 da_size_by_ref_gap_mono_axis.png / .csv.
 
-    python analysis/rq02_decisive_pairs/arr_reference_noise.py --out <dir> --cache <frame.pkl>
+    python analysis/rq02_decisive_pairs/auto_reference_noise.py --out <dir> --cache <frame.pkl>
 """
 
 from __future__ import annotations

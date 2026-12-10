@@ -17,7 +17,7 @@ its fits. Three readings, each against the observed shares:
     fit_null.png / .csv    observed vs permutation null, share of tasks at R² >= 0.5
 
     cd src/signal-and-noise && PYTHONPATH=$PWD:$PWD/../../src SNR_LADDER_DIR=$PWD/data/ladder-report HF_HUB_OFFLINE=1 \
-        python analysis/rq01_scaling_predictability/arr_fit_null.py --out <dir> [--cache frame.pkl]
+        python analysis/rq01_scaling_predictability/auto_fit_null.py --out <dir> [--cache frame.pkl]
 """
 import argparse
 import sys

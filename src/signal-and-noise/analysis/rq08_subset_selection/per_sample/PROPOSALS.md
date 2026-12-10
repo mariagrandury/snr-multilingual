@@ -136,7 +136,7 @@ not a benchmark anyone would trust to evaluate a model. Two things make the
   sits within a hair of the peak.
 - **The per-item ranking is mostly noise.** Each item's SNR rests on only
   ~5 ckpts × 3 mixes; cross-size rank Spearman is ≈ 0.05 (see
-  [`variance_prefilter/analysis/highlights.md`](../variance_prefilter/analysis/highlights.md)).
+  [`variance_prefilter/analysis/highlights.md`](variance_prefilter/analysis/highlights.md)).
   A noisy ranking makes the greedy top-prefix _overfit to a few lucky
   items_ — exactly the subset that will not replicate.
 

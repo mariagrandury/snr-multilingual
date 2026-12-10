@@ -2,7 +2,7 @@
 paper-ready highlights.
 
 Reads each method's roll-up
-``results/smooth_subtasks/per_sample/<method>/summary_all.csv`` (produced
+``analysis/rq08_subset_selection/per_sample/<method>/summary_all.csv`` (produced
 by ``smooth_subtasks_per_sample.py``) and writes, under
 ``per_sample/comparison/``:
 
@@ -318,7 +318,7 @@ if __name__ == "__main__":
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--per-sample-root", type=Path, default=PER_SAMPLE_ROOT,
                    help="Dir holding the <method>/ subdirs (default: "
-                        "results/smooth_subtasks/per_sample/).")
+                        "analysis/rq08_subset_selection/per_sample/).")
     p.add_argument("--methods", default="all",
                    help="'all', or a comma list of letters (A/B/C/D) or dir names.")
     args = p.parse_args()

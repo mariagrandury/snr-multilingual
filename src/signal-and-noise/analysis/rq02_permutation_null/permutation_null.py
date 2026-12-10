@@ -12,7 +12,11 @@ against the unchanged 1.7B ranking.
 
 Per cell: the observed DA-size, the null mean and 95th percentile, the
 one-sided permutation p (how often a shuffle agrees at least as well), and its
-Benjamini-Hochberg q over the gated cells of one pair set. Pooled per (pair
+Benjamini-Hochberg q over the gated cells of one pair set. The p floor is
+1/(PERMUTATIONS + 1), set high enough that BH over ~7,000 cells can reach
+q < 0.05 (at 1000 shuffles it could not); a cell of n families has only n!
+orderings, so its p cannot fall below ~1/n! (1/24 for the four-family cells,
+too close to 0.05 to clear BH). Pooled per (pair
 set, population, size): the pooled DA-size (matching pairs over comparable
 pairs, as `scale_convergence.py` pools) against the pooled null, whose
 distribution is the sum of the cells' independent shuffles (the band is its
@@ -20,8 +24,8 @@ distribution is the sum of the cells' independent shuffles (the band is its
 under MIN_PAIRS pairs are dropped), the populations of rq02 (every benchmark
 variant, the bBPB twins included, and the per-language BPB).
 
-    permutation_null_da_size_per_task_both_axes.csv  per (task, axes, size): DA-size, pairs, null mean,
-                                                      null p95, p, q, gated
+    permutation_null_da_size_per_task_both_axes.csv  per (task, axes, size): DA-size, pairs, families,
+                                                      null mean, null p95, p, q, gated
     permutation_null_da_size_both_axes.png / .csv    per (axes, population, size): pooled DA-size, the pooled
                                                       null and its band, the share of cells above their null
     permutation_null_da_size_paper.png / .csv the multi-axis reading for the paper (rule 18)
@@ -31,6 +35,7 @@ variant, the bBPB twins included, and the per-language BPB).
 from __future__ import annotations
 
 import argparse
+import math
 import sys
 from pathlib import Path
 
@@ -57,7 +62,7 @@ from analysis.rq02_decision_accuracy.compute_da import pair_agree, score_cube  #
 from analysis.utils import (  # noqa: E402
     AXES_SUFFIX, MIN_PAIRS, SMALL_SIZES, TARGET_SIZE, design_axes, pair_sets, passes_gate)
 
-PERMUTATIONS = 1000
+PERMUTATIONS = 10_000
 SEED = 1904
 Q = 0.05
 AXES = ("multi-axis", "mono-axis")
@@ -66,21 +71,24 @@ NAME = "permutation_null_da_size"
 mpl.rcParams.update(S.RC)
 
 
-def cell_nulls(S_, P, I, J, pc: int, rc: int, rng) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Per task of the cube: (matching pairs, comparable pairs, the matching
-    pairs of each of PERMUTATIONS shuffles of the proxy's scores across the
-    families the cell reads). The reference side is never shuffled."""
+def cell_nulls(S_, P, I, J, pc: int, rc: int, rng):
+    """Per task of the cube: (matching pairs, comparable pairs, families the
+    cell reads, the matching pairs of each of PERMUTATIONS shuffles of the
+    proxy's scores across those families). The reference side is never
+    shuffled."""
     A, V = pair_agree(S_, P, I, J, pc, rc)
     null = np.zeros((len(A), PERMUTATIONS), dtype=np.int32)
+    n_fams = np.zeros(len(A), dtype=int)
     for t in np.flatnonzero(V.sum(1) >= MIN_PAIRS):
         k = np.flatnonzero(V[t])
         fams = np.unique(np.r_[I[k], J[k]])
+        n_fams[t] = len(fams)
         pos = {f: i for i, f in enumerate(fams)}
         a, b = np.array([pos[x] for x in I[k]]), np.array([pos[x] for x in J[k]])
         x = rng.permuted(np.tile(S_[t, fams, pc], (PERMUTATIONS, 1)), axis=1)
         ref = np.sign(S_[t, I[k], rc] - S_[t, J[k], rc])
         null[t] = (np.sign(x[:, a] - x[:, b]) == ref).sum(1)
-    return A.sum(1), V.sum(1), null
+    return A.sum(1), V.sum(1), n_fams, null
 
 
 def run(pool: str):
@@ -94,10 +102,10 @@ def run(pool: str):
         I = np.array([fi[a] for a, b in psets[axes]])
         J = np.array([fi[b] for a, b in psets[axes]])
         for size in SMALL_SIZES:
-            m, n, null = cell_nulls(S_, P, I, J, col[(size, 1.0)], col[(TARGET_SIZE, 1.0)], rng)
+            m, n, nf, null = cell_nulls(S_, P, I, J, col[(size, 1.0)], col[(TARGET_SIZE, 1.0)], rng)
             keep = n >= MIN_PAIRS                                                     # rule 5
             c = pd.DataFrame({"task": np.array(tasks)[keep], "axes": axes, "size": size, "n_matching": m[keep],
-                              "n_pairs": n[keep]})
+                              "n_pairs": n[keep], "n_families": nf[keep]})
             nk = null[keep]
             c["da"] = c["n_matching"] / c["n_pairs"]
             c["null_mean"] = nk.mean(1) / c["n_pairs"]
@@ -180,18 +188,26 @@ def generate_readme(pool: str, cells: pd.DataFrame, pooled: pd.DataFrame, out_di
         rows.append([axes, POPULATIONS[pop], *[f"{r.da:.3f} / {r.null_mean:.3f} [{r.null_lo:.3f}, {r.null_hi:.3f}] "
                                                f"/ {r.share_above_null:.0%} ({int(r.n_tasks)})" if np.isfinite(r.da) else ""
                                                for r in g.itertuples()]])
+    ok = cells[~cells["gated"]]
+    small = ok[[math.factorial(n) < PERMUTATIONS for n in ok["n_families"]]]
+    floor = (f"A cell's p cannot fall below 1/{PERMUTATIONS + 1}, nor below about 1/n! for a cell of n families: "
+             + ", ".join(f"{(small['axes'] == a).sum()} of the {(ok['axes'] == a).sum()} gated {a} cells"
+                         for a in AXES) + " have "
+             f"{small['n_families'].max()} families or fewer (floor 1/{math.factorial(small['n_families'].min())} at "
+             f"{small['n_families'].min()}), close to the 0.05 threshold itself; their p is estimated from the "
+             f"{PERMUTATIONS} shuffles rather than enumerated." if len(small) else "")
     body = "\n\n".join([
         "## Results",
         f"Pool `{pool}`. For each cell (task, proxy size, pair set) we shuffle the proxy's final scores across the "
         f"cell's families {PERMUTATIONS} times and score each shuffle against the unchanged {TARGET_SIZE} ranking with "
         f"the pipeline's sign rule. Cells are gated at the proxy and at {TARGET_SIZE} (rule 1) and need {MIN_PAIRS} "
         f"pairs (rule 5). Regenerate with "
-        f"`python analysis/rq02_permutation_null/permutation_null.py --pool {pool}`.",
+        f"`python analysis/rq02_permutation_null/permutation_null.py --pool {pool}`. {floor}",
         f"![DA-size against its null]({stage}/{pool}/{NAME}_both_axes.png)",
         "Each entry reads: observed pooled DA-size / pooled null mean [2.5 %, 97.5 %] / share of cells above their own "
         f"null at BH q < {Q:g} (number of tasks).",
         md_table(["pairs", "population", *SMALL_SIZES], rows),
-        f"Tables: `{NAME}_per_task_both_axes.csv` (every cell's DA, null mean, null p95, p and q) and "
+        f"Tables: `{NAME}_per_task_both_axes.csv` (every cell's DA, families, null mean, null p95, p and q) and "
         f"`{NAME}_both_axes.csv` (the pooled lines)."])
     replace_block(PERMUTATION_NULL / "README.md", "permutation-null", body, f"permutation_null.py --pool {pool}")
 
