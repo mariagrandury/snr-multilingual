@@ -25,13 +25,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from analysis import paths  # noqa: E402
 from analysis.grids import paper_name  # noqa: E402
 from analysis.utils import benchmark_family  # noqa: E402
+from build_site_data import num as _r  # noqa: E402
 
 ALL = "pretraining/predictivity_seeds"
 SIZES = ["90M", "175M", "350M", "600M", "1B", "1.7B"]
-
-
-def _r(x, d=4):
-    return None if pd.isna(x) else round(float(x), d)
 
 
 def _cells(df: pd.DataFrame) -> pd.DataFrame:

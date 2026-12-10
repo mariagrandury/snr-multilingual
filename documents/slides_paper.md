@@ -16,6 +16,7 @@ authors:
   - name: "María Grandury"
   - name: "Angelika Romanou"
   - name: "Éléonore Hasler"
+  - name: "Catherine Arnett"
   - name: Clara Meister
   - name: "Antoine Bosselut"
 ---

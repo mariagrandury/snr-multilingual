@@ -2,13 +2,17 @@
 
 Static documents:
 
-- snr_paper.pdf: Paper presenting the original Signal-to-Noise framework that inspired this project, it is only focused on English and we want to extend it to multilingual benchmarks.
-- snr_preliminary.pdf: Thesis of one member of the team with preliminary results about this project, the code used for this report is under "preliminary_analysis/".
-- research_proposal.pdf: Motivation and research plan for the project.
+- snr_allenai_pretraining_english_paper.pdf: Paper presenting the original Signal-to-Noise framework that inspired this project, it is only focused on English and we want to extend it to multilingual benchmarks.
+- snr_multilingual_preliminary.pdf: Thesis of one member of the team with preliminary results about this project, the code used for this report is under "preliminary_analysis/".
+- research_proposal_{detailed,high_level}.pdf: Motivation and research plan for the project.
+- paper_submission_arr.pdf: The paper as submitted to ARR.
+- snr_predictivity_report.pdf: The predictivity-sweep report, rebuilt by `scripts/refresh_analysis.sh`.
+- slides_pitch_rqs_202609.pdf: The September 2026 pitch of the research questions.
 
 Slides (Work in progress):
 
 - slides.md: Source to generate slides using slidev with the scholarly theme.
+- slides_paper.md: The paper's talk, same theme.
 
 ## Research-question compendium
 
@@ -16,13 +20,14 @@ Slides (Work in progress):
 every RQ: the seven of the original programme, the seven asked of the
 instruments, and five proposals. Each entry carries the question, a one-line
 answer, the setup and formulas with links to the script that produced them, the
-detailed numbers, and follow-ups. Figures are inlined as data URIs so the file
-opens standalone in a browser and needs nothing from `public/`.
+detailed numbers, and follow-ups. The source loads its figures from `public/`
+by relative path; `python3 scripts/inline_artifact.py` (from the repo root) writes a copy with them
+inlined as data URIs to `documents/build/research-questions.html` (gitignored).
 
 It is also published as an artifact:
 <https://claude.ai/code/artifact/b8dbd107-ef4f-4f57-852b-84ab7e011419>.
-Re-publishing the same file path updates that URL. The file has no
-`<html>`/`<body>` wrapper because the artifact host supplies one; browsers
+Publish that inlined copy; re-publishing the same file path updates that URL.
+The file has no `<html>`/`<body>` wrapper because the artifact host supplies one; browsers
 supply it too, so opening the file directly works.
 
 ## Keeping all of it current
@@ -83,7 +88,3 @@ python3 fig_from_analysis.py    # after src/signal-and-noise/analysis/report_fig
 Per-language figures cover `configs/languages.json` `groups.trained`, the 50
 languages of the L50 mixture. `groups.main` is the older 12-language set the
 earlier decks used.
-
-inform eval design decisions, check if correlation with dadat source, preprocessing pipeline, etc
-
-recommended taxonomy

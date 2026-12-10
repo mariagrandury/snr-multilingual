@@ -29,11 +29,13 @@ import pandas as pd
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src/signal-and-noise"))
 sys.path.insert(0, str(REPO / "src"))
+sys.path.insert(0, str(REPO / "scripts"))
 from analysis import paths  # noqa: E402
 from analysis.grids import paper_name  # noqa: E402
 from analysis.rq00_gate_and_curves.above_random import load_mask  # noqa: E402
 from analysis.rq04_surrogates.snr_definition_postprocess import _VARIANT_FAMILY  # noqa: E402
 from analysis.utils import BBPB, TARGET_SIZE, assign_language, benchmark_family, passes_gate  # noqa: E402
+from build_site_data import num as _r  # noqa: E402
 
 PRED = "pretraining/predictivity"
 PROXIES = ["90M", "175M", "350M", "600M", "1B"]
@@ -41,10 +43,6 @@ SNR_REF = "snr__rel_std__ckpt_rel"   # Figure 4's "SNR, relative std"
 MIN_CLUSTERS = 10
 SCORING = {"benchmark tasks": "pooled", "benchmark accuracy": "accuracy", "benchmark bBPB": "bBPB",
            "per-language bits per byte": "BPB"}
-
-
-def _r(x, d=4):
-    return None if pd.isna(x) else round(float(x), d)
 
 
 def build() -> dict:

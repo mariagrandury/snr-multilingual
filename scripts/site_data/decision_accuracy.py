@@ -20,19 +20,15 @@ import numpy as np
 import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
-for p in (REPO / "src/signal-and-noise", REPO):
+for p in (REPO / "src/signal-and-noise", REPO, REPO / "scripts"):
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 from analysis import paths  # noqa: E402
+from build_site_data import rows as _rows  # noqa: E402
 
 PRED = "pretraining/predictivity"
 DATA = {"A": "list A", "AT3": "list A, T = 3", "B": "list B", "ZH": "Chinese as 2nd language",
         "ES": "Spanish as 2nd language", "DCLMP": "DCLM without edu filter", "FWEB": "FineWeb English"}
-
-
-def _rows(df: pd.DataFrame) -> list[dict]:
-    return [{k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()
-             if not (isinstance(v, float) and v != v)} for r in df.to_dict("records")]
 
 
 def _label(r) -> str:

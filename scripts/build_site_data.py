@@ -47,6 +47,11 @@ def rows(df: pd.DataFrame) -> list[dict]:
             for r in df.to_dict("records")]
 
 
+def num(x, d: int = 4):
+    """x rounded to d digits, None for NaN or None."""
+    return None if pd.isna(x) else round(float(x), d)
+
+
 def table(df: pd.DataFrame) -> dict:
     """Columnar form for the large tables (keys are most of a record's bytes)."""
     df = df.round(4).astype(object).where(df.notna(), None)

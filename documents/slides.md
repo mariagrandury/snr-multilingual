@@ -842,7 +842,7 @@ icon: "📉"
 - **Language count**: 5.2× the seed noise, a real axis
 - **Data scheme** (A vs B): 2.2× on loss, marginal
 - **Model depth** (deep vs shallow): **1.2×** on the aggregate loss, close to measuring the same model twice
-- On *single* tasks the depth effect is about the same (median **1.3×**, 30 % of 4,562 cells above 2×). It separates models *somewhere*, just not on the headline metric
+- On *single* tasks the depth effect is about the same (median **1.3×**, 30 % of 4,648 cells above 2×). It separates models *somewhere*, just not on the headline metric
 - Depth takes **half the grid**, and it buys a per-task effect we would have to hunt for
 
 <!--

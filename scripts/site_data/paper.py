@@ -25,13 +25,9 @@ sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(REPO / "scripts"))
 from analysis import paths  # noqa: E402
 from analysis.grids import paper_name  # noqa: E402
-from build_site_data import merge_extra  # noqa: E402
+from build_site_data import merge_extra, num as _r  # noqa: E402
 
 FORMATS = {"rf_": "RF", "rfgm_": "LLM-RF"}
-
-
-def _r(x, d=4):
-    return None if pd.isna(x) else round(float(x), d)
 
 
 def _format(bench: str) -> tuple[str, str]:

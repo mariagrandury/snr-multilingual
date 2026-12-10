@@ -160,7 +160,10 @@ the sitemap's `<lastmod>`, and no data file carries a build or report date.
 The text of `index.md` and of the three Findings pages is the paper's
 (abstract, the sections' Summary boxes, contributions, sections 4.1–6), so it
 follows the paper, not the analysis: when the paper's wording or numbers
-change, copy them over. After the figures are regenerated, re-check the
+change, copy them over. Until the camera-ready is final, the site's paper
+references (figure and table numbers, copied text, counts) are the ARR
+submission's (`568d0b93`); `documents/paper/reviews/camera_ready_fixes.md`
+lists what changes then. After the figures are regenerated, re-check the
 other hand-written numbers (no data file feeds them yet): the ladder counts
 in `ladder.md` (218 runs), `recommend.md`, and the archived pages in
 `findings_all/`. The 2026-10-10 sweep logged every such number with its
