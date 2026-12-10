@@ -595,6 +595,15 @@ second guard, each sbatch is preceded by `squeue -h -n <job>`.
   task from the group, rebuilding the harness wheel, or repairing a dataset;
   it frees the held tasks for one pass only.
 
+  Conversions have the same cap (since 2026-12-10). Each iter a convert job
+  fails appends a line (`<time> job=<id> rc=<rc>`) to
+  `<staging>/<cell>/iter_<N>/.hf_failed`; once an iter without `.hf_complete`
+  has `--max-attempts` of them, the watcher leaves it out of the cell's next
+  conversion and lists it in `auto_eval_errors.json` under `(conversion)`.
+  `--retry-held` frees it for one pass too. The convert job itself now exits
+  non-zero when any iter failed, so `sacct` shows it `FAILED`; it used to
+  exit 0 whatever happened.
+
   Every `launch_trainings.py cscs` run **starts this watcher in the
   background** — one for the whole grid, every ladder and scheme (a pass every 30 min, log under
   `.../Megatron-LM/logs/auto_evals/`) unless one is already running, so

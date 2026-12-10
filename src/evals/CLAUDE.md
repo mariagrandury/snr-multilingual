@@ -294,6 +294,10 @@ task through a real `TaskManager` before launching — do that:
   rows (cultural_bench_easy has one `None` option), it *replaces* the
   inherited `process_docs` rather than adding one, or the 19 countries
   merge into a single task.
+  The include points at the **source checkout**, not the wheel, so
+  `git -C $HARNESS_SRC pull` changes these 107 twins at once (a
+  `HARNESS_SRC` override does not redirect them): treat a pull as a
+  re-evaluation event for those families.
 - **INCLUDE v2 reads its parquet directly.** `include-results/include-128`
   has four cached revisions here, two of them partial; the hub resolves to
   one revision while the prepared dataset cache sits under another, so all

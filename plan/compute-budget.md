@@ -396,9 +396,12 @@ size × language-setting × seed, scratch → full D = 100·N budget).
 - Steady-state compute only; excludes cold-start, save-iter overhead, and queue
   wait. 56 runs: the grid gained the 1.7B@L2 cell and ×3 seeds at L2 on the
   175M and 600M columns.
-- **The grid is now 185 runs** (2026-09-22: both architectures, eight data
-  schemes, per-size seed triples, replicates deep only — `launch_trainings.py`;
-  it peaked at 191 before the untrained shallow replicates were dropped). The
+- **The grid was 185 runs on 2026-09-22**, the count this budget is costed on
+  (both architectures, eight data schemes, per-size seed triples, replicates
+  deep only — `launch_trainings.py`; it peaked at 191 before the untrained
+  shallow replicates were dropped). The current count, and how it got there,
+  is the generated block and the note under it in
+  `small-to-large-predictivity-training-plan.md`. The
   **first 173** of those are the **~25,150 node-hours** steady-state (~26,600 by
   wall clock, 81% of it at 1B and 1.7B) that the cost table below is computed
   on.

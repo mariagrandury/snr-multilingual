@@ -85,8 +85,14 @@ the 1.7B row gained L=2, taking the grid from 52 to 56. The 2026-09-10 changes
 above kept the scheme-A deep grid at 56 cells — L100's ×3 rows came out, the
 1.7B row gained L15 and L50, the 1B column gained ×3 at L50 — and took the
 whole sweep, over every scheme and the architectures each is trained in, to
-191 runs. It is 185 since 2026-09-22 — 173 after the untrained shallow replicates
-and the 1B ×3 at L50 were dropped again.)
+186 runs (2026-09-11). The whole-sweep count then went 190–191 with the 3B rung
+(2026-09-20); 173 when the untrained shallow replicates and the 1B ×3 at L50
+were dropped, then 185 with the 12 DCLMP/FWEB cells (both 2026-09-22); 186
+with L2-ES run to 1.7B, then 180 when BT3 was retired (both 2026-09-23); 183
+with 3B at L30 and L50 (2026-09-30); 201 with the swiglu ladder (2026-10-05);
+219 with the muon ladder (2026-10-08); 218 when 3B B-L30 was dropped
+(2026-10-09). The current count is the generated block above, not this
+history.)
 
 ## Intervention axis (the design choice under test)
 

@@ -41,7 +41,7 @@
 set -uo pipefail
 
 LOGS=${LOGS:-/iopsstor/scratch/cscs/mariagrandury/data-mix-small/Megatron-LM/logs}
-CAP=${CAP:-/capstor/store/cscs/swissai/infra01}
+CAP=${CAP:-/capstor/store/cscs/swissai/infra01/msnr}
 DRY=${DRY:-0}
 
 # The whole durable record of the sweep, not just the evals. The two training

@@ -165,7 +165,9 @@ rule for the whole 175M rung. It now calls `cell_schedule`, as do
 
 `README.md`, `CLAUDE.md` and `plan/small-to-large-predictivity-training-plan.md`
 describe a ladder with one global batch. The generated blocks do not move (the
-grid moved 186 -> 180 with BT3's retirement, so they were regenerated), plus
+grid moved 186 -> 180 with BT3's retirement on 2026-09-23, so they were
+regenerated; the current count is the generated block in
+`small-to-large-predictivity-training-plan.md`), plus
 the prose: the sizes table, the cell-name
 grammar, and the `90M-rung-anomaly.md` cross-reference, which should now say the
 anomaly is fixed rather than open.

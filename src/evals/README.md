@@ -26,6 +26,9 @@ Build out-of-tree: `pip install <dir>` writes `build/` **inside** the source,
 so concurrent jobs delete each other's files mid-copy. Nothing checks that the
 newest wheel matches the checkout — skip the rebuild and jobs keep installing
 the old code, which is what `harness_src_commit` in `job.json` is for.
+A pull also changes the 107 `rf_*` twins that `include:` an original YAML
+by absolute path into `$HARNESS_SRC` (not the wheel) the moment it lands, so
+treat it as a re-evaluation event for those families.
 
 ## What this produces
 

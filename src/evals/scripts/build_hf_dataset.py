@@ -87,6 +87,8 @@ METRIC_FIELDS = (
     "exact_match_stderr",
     "f1",
     "f1_stderr",
+    "mcc",  # the 10 mela_* tasks pin it in tasks.json
+    "mcc_stderr",
     "pass_at_1",
     "perplexity",
     "perplexity_stderr",
@@ -966,7 +968,7 @@ per-instance predictions.
 | `arch` | str | Model depth: `deep` (baseline) or `shallow` (the model-depth intervention); a `swiglu` run is `deep` — predictivity only |
 | `activation` | str | `xielu` (baseline) or `swiglu` (the activation intervention: deep's shape, SwiGLU instead of XIELU) — predictivity only |
 | `optimizer` | str | `ademamix` — predictivity only |
-| `primary_score` | float | Headline metric — `acc` if available else `exact_match` |
+| `primary_score` | float | Headline metric — the task's `metric` pinned in `configs/tasks.json` (`acc_norm`, `f1`, `mcc`, ...), else the first of `acc`, `exact_match`, `pass@1`, `f1` it reports |
 | `primary_metric` | str | Name of the primary metric |
 | `metrics` | dict | All numeric metric variants reported for the task |
 | `num_instances` | int | Number of effective evaluation samples |

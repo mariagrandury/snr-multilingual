@@ -70,9 +70,10 @@ The `msnr-*` trees sit under `msnr/` (moved 2026-09-21).
 ## Known gaps (in priority order)
 
 1. The capstor eval-log mirror is **manual** — anything evaluated since the
-   last `mirror_eval_logs.sbatch` run exists only on swept scratch. Its
-   `CAP` default is still `infra01/`, not `infra01/msnr/`, so unless `CAP` is
-   passed it writes the three mirrors one level above the trees listed here.
+   last `mirror_eval_logs.sbatch` run exists only on swept scratch. (Its
+   `CAP` default was `infra01/` until 2026-12-10, one level above the trees
+   listed here; it is now `infra01/msnr/`, so mirrors written by an earlier run
+   without `CAP` sit under `infra01/msnr-*`.)
 2. Hub model pushes are **manual** (`push-snr.py`); until run, capstor holds
    the only durable copy of the converted checkpoints — and the `msnr` /
    `msnr-data` orgs must exist on the Hub before the first push (org

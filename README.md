@@ -13,7 +13,7 @@ Two generations of models have gone through it:
 | grid | models | languages | status |
 |---|---|---|---|
 | **36-model sweep** (2026-04…06) | 4 sizes (175M–1B) × 3 FineWeb-Edu/FineWeb2 mixtures × 3 seeds, 86 tasks, plus a06 / HF references to 70B | 12 | complete; results kept as history in the RQ READMEs |
-| **Predictivity ladder** (current) | 7 sizes (90M–3B non-embedding; 3B at L8/L15 only) × 6 language settings (L = 1 … 50) × deep/shallow × seven data schemes (A, AT3, B, ZH, ES, DCLMP, FWEB) × seeds, each size at 5× Chinchilla, per-language BPB + the `auto` benchmark group (16 benchmarks, 494 registered tasks; each cell is evaluated on the tasks in the languages it trains on) | 50 | ≤ 600M trained and evaluated; 1B/1.7B training ([`plan/`](plan/)) |
+| **Predictivity ladder** (current) | 7 sizes (90M–3B non-embedding; 3B only at the few cells listed in [`plan/3b_models.md`](plan/3b_models.md)) × 6 language settings (L = 1 … 50) × deep/shallow/swiglu/muon × seven data schemes (A, AT3, B, ZH, ES, DCLMP, FWEB) × seeds, each size at 5× Chinchilla, per-language BPB + the `auto` benchmark group in [`configs/tasks.json`](configs/tasks.json) (each cell is evaluated on the tasks in the languages it trains on) | 50 | see the generated grid and progress figures in [`plan/small-to-large-predictivity-training-plan.md`](plan/small-to-large-predictivity-training-plan.md) and [`src/pretrain/ladder_report.md`](src/pretrain/ladder_report.md) |
 
 ## The question, in the ladder's terms
 
@@ -28,8 +28,8 @@ late checkpoints or seeds), whether the resulting SNR predicts *decision
 accuracy* (does a small model or an early checkpoint rank the variants like
 the reference?), and — new with the ladder — which proxy size is reliable at
 each L ([`rq05`](src/signal-and-noise/analysis/rq05_design_decisions/)). The
-paper's five questions ([`documents/paper/`](documents/paper/)) are rq01, rq04,
-rq05 and rq06, whose figures are copied into `documents/paper/figures/`.
+paper ([`documents/paper/`](documents/paper/)) copies the RQ figures it uses
+into `documents/paper/figures/`.
 
 **Source of truth.** Every analysis reads one file: the wide per-checkpoint
 table `ladder_report.csv` that
