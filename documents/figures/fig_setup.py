@@ -171,7 +171,7 @@ def effect_vs_seed_noise(out):
     ax.legend(handles=[Line2D([], [], color=S.MUTED, ls="--", label="1x, the same as re-rolling the seed"),
                        Line2D([], [], color=S.GRID, ls=":", label="2x, where an axis starts to separate")],
               frameon=False, fontsize=8.5, labelcolor=S.MUTED, loc="lower right")
-    S.title(fig, "Only the language axis clears the seed noise floor", y=1.06)
+    S.title(fig, "Only the language axis clears the seed noise by a wide margin", y=1.06)
     S.save(fig, out / "effect_vs_seed_noise.png")
     return rows
 

@@ -103,7 +103,7 @@ def reliable(pooled: pd.DataFrame, ref: str) -> tuple[set, pd.DataFrame]:
 
 def panels(by_axis, pooled, keep, ref):
     """paper_rq2.scoring_panels without the scoring split: DA-size per design
-    axis and pooled, DA-ckpt and DA-goal over the mono-axis pairs."""
+    axis and pooled, DA-ckpt and DA-goal (the paper's DA-target) over the mono-axis pairs."""
     reading = {k: {**v, "reference": ref if v["reference"] else None} for k, v in by_L.READINGS.items()}
     pooled, trans = pooled[pooled["task"].isin(keep)], by_axis[by_axis["task"].isin(keep) & (by_axis["frac"] == 1.0)]
 
@@ -123,12 +123,20 @@ def draw_row(ax3, size, ckpt, goal, ref, legend=True):
     P.TARGET_SIZE = ref                                   # the hollow self-reference point and the line set
     P.SMALL_SIZES = [s for s in SIZES if U.NON_EMB[s] < U.NON_EMB[ref]]
     rows = [P._scale_lines(ax3[0], size),
-            P._run_lines(ax3[1], ckpt, "ckpt", "DA-ckpt (reference is the final checkpoint of the same size)", legend),
-            P._run_lines(ax3[2], goal, "goal", f"DA-goal (reference is the final checkpoint of {ref})", False)]
-    ax3[0].set_ylabel(f"DA-size (reference is the final checkpoint of {ref})")
-    for ax in ax3:
-        ax.set_ylim(*P.YLIM); ax.grid(color=S.GRID, lw=.6); S.clean(ax)
-    return pd.concat(rows, ignore_index=True).assign(reference=ref)
+            P._run_lines(ax3[1], ckpt, "ckpt", "DA-ckpt", legend),
+            P._run_lines(ax3[2], goal, "goal", "DA-target", False)]
+    for ax, name, x in zip(ax3, ("DA-size", "DA-ckpt", "DA-target"), ("Model size", "Proxy training tokens", "Proxy training tokens")):
+        ax.set_ylabel(name); ax.set_xlabel(x); ax.grid(color=S.GRID, lw=.6); S.clean(ax)   # paper_rq2's labels; the caption names the reference
+    drawn = pd.concat(rows, ignore_index=True).assign(reference=ref)
+    set_ylim(ax3, drawn)
+    return drawn
+
+
+def set_ylim(axes, drawn):
+    """paper_rq2's rq2 scale: YLIM_RQ2, lowered to the lowest drawn value when a line goes below it."""
+    lo = min(P.YLIM_RQ2[0], np.floor(drawn[[c for c in ("da", P.Y_SIZE) if c in drawn]].min().min() * 20) / 20)
+    for ax in np.ravel(axes):
+        ax.set_ylim(lo, P.YLIM_RQ2[1])
 
 
 def draw(size, ckpt, goal, ref, path):
@@ -177,6 +185,7 @@ if __name__ == "__main__":
           f"({sum(t.startswith('bbpb_') for t in both)} bBPB twins)")
     fig, ax = plt.subplots(2, 3, figsize=(13.5, 8.0), sharey=True)
     out = [draw_row(ax[i], *panels(*tabs[ref], both, ref), ref, legend=(i == 0)) for i, ref in enumerate(("3B", "1.7B"))]
+    set_ylim(ax, pd.concat(out, ignore_index=True))   # sharey: one scale for both rows
     fig.tight_layout()
     pd.concat(out, ignore_index=True).to_csv(DATA / "rq2_3b_compare.csv", index=False)
     fig.savefig(HERE / "rq2_3b_compare.png", dpi=200)

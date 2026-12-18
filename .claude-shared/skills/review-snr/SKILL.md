@@ -200,7 +200,7 @@ Write it in the chat (not to a file unless asked). Structure:
 ## 5. Mark the reviewed state — last, after every fix
 
 ```bash
-bash /iopsstor/scratch/cscs/mariagrandury/Projects/snr-multilingual/.claude-shared/hooks/review-snr-gate.sh --mark
+bash "$(git rev-parse --show-toplevel)"/.claude-shared/hooks/review-snr-gate.sh --mark
 ```
 
 This fingerprints the pending tree (tracked changes vs HEAD + untracked file

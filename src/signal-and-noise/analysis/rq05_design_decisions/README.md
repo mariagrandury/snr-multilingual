@@ -117,7 +117,7 @@ GitHub: [da_all_lines_mono_axis_paper.png](https://github.com/mariagrandury/snr-
   5–50 languages (5, 6 and 26 for the language lists at L8, L15, L30).
 - **Effect at the reference.** Per intervention and L, the median |Δ| at
   the reference in per-task seed standard deviations (the seed sd of the
-  baseline deep data-A cells with replicates). It answers "is there a decision
+  baseline deep data-A cells with replicates, seed 1904 included; the decisive-pair threshold of [rq02_decisive_pairs](../rq02_decisive_pairs/README.md) uses a pooled sd without seed 1904 instead). It answers "is there a decision
   to make?". Two other reads that this folder used to carry now live with their
   themes: the scaling-law error in the scaling analysis (`scaling_law_error.py`),
   and the effect against seed and checkpoint noise per cell in the noise-and-SNR

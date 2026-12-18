@@ -1,0 +1,105 @@
+%\clearpage
+
+\subsection{The Population Behind Each Reported Decision Accuracy}
+\label{app:da_populations}
+
+\paragraph{Each DA we quote is computed on one population.} The values of decision accuracy in \S\ref{sec:rq2} and in these appendices differ in four ways: whether the tasks are selected by their own DA (median DA-size or DA-ckpt at least 0.66, Appendix~\ref{app:ranking-agreement}), the scoring rule, the pairs (single-axis or every pair of configurations), and whether a pair tied on both sides counts as agreement (Eq.~\ref{eq:decision-accuracy}) or as a miss. Table~\ref{tab:da_populations} lists them. In every row, we rank the seed-1904 runs against the final 1.7B checkpoint, except for DA-ckpt, where we compare each proxy with its own final checkpoint, and for the 3B row.
+
+\paragraph{Every DA is higher with the selection.} We select on DA itself, so DA on the selected tasks is optimistic by construction. On the same single-axis pairs without the selection, DA-size is 0.54--0.57 instead of 0.59--0.61, DA-target of the 90M--1B checkpoints 0.53--0.59 instead of 0.58--0.64, and temperature 0.60--0.63 instead of 0.72--0.75. DA-ckpt still rises without the selection, from 0.56--0.61 at the first tenth of each run to 0.77--0.88 at the ninth (0.62--0.68 to 0.83--0.92 with it). The rise of Figure~\ref{fig:rq2}b therefore persists without the selection, while its level depends on it.
+% source: src/signal-and-noise/analysis/rq02_decision_accuracy/pretraining/predictivity/scale_convergence_da_size_transformation_mono_axis.csv vs scale_convergence_da_size_transformation_above_66_either_mono_axis.csv (scale_convergence.py; population 'all benchmarks', column reliability, 90M-1B; groups 'all pairs' and 'temperature (T=1 vs T=3)')
+% source: src/signal-and-noise/analysis/rq02_decision_accuracy/pretraining/predictivity/rq2_da_all_mono_axis.csv vs rq2_da_all_above_66_either_transformation_mono_axis.csv (rq2 figure driver, by_L.py; panels DA-ckpt at frac 0.1 and 0.9 over 90M-1.7B, DA-goal over 90M-1B at every tenth; group 'all benchmarks' / 'all pairs')
+
+% source: Table rows: see the source lines above; Summary rows from src/signal-and-noise/analysis/rq02_decisive_pairs/pretraining/predictivity/review/reference_noise_decomposition_da_size_both_axes.csv (review_reference_noise.py); multi-axis row from rq02_decision_accuracy/pretraining/predictivity/scale_convergence_da_size_multi_axes.csv (scale_convergence.py); 3B row from rq10_size_generalisation/pretraining/predictivity/review/full_grid_3b_vs_1.7B.csv (review_full_grid.py, accuracy, shared, single-axis); >3 SD row from Table tab:da_ref_noise
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llllllll}
+\toprule
+Quoted in & Reading & Selection & Scoring & Pairs & Both-side tie & Tasks & DA \\
+\midrule
+Fig.~\ref{fig:rq2}a, \S\ref{sec:rq2_p2} & DA-size, 90M--1B & DA $\ge$ 0.66 & acc.\ + bBPB & single-axis (77) & agree & 705--734 & 0.59--0.61 \\
+App.~\ref{app:da_populations} & DA-size, 90M--1B & none & acc.\ + bBPB & single-axis (77) & agree & 1,274--1,461 & 0.54--0.57 \\
+Fig.~\ref{fig:rq2}a, \S\ref{sec:rq2_p2} & DA-size, temperature & DA $\ge$ 0.66 & acc.\ + bBPB & single-axis (4) & agree & 468--481 & 0.72--0.75 \\
+App.~\ref{app:da_populations} & DA-size, temperature & none & acc.\ + bBPB & single-axis (4) & agree & 966--1,117 & 0.60--0.63 \\
+Fig.~\ref{fig:rq2}b, \S\ref{sec:rq2_p1} & DA-ckpt, 10\% $\to$ 90\% & DA $\ge$ 0.66 & acc.\ + bBPB & single-axis (77) & agree & 705--745 & 0.62--0.68 $\to$ 0.83--0.92 \\
+App.~\ref{app:da_populations} & DA-ckpt, 10\% $\to$ 90\% & none & acc.\ + bBPB & single-axis (77) & agree & 1,288--1,506 & 0.56--0.61 $\to$ 0.77--0.88 \\
+Fig.~\ref{fig:rq2}c, \S\ref{sec:rq2_p3} & DA-target, 90M--1B & DA $\ge$ 0.66 & acc.\ + bBPB & single-axis (77) & agree & 705--734 & 0.58--0.64 \\
+App.~\ref{app:da_populations} & DA-target, 90M--1B & none & acc.\ + bBPB & single-axis (77) & agree & 1,274--1,461 & 0.53--0.59 \\
+\S\ref{sec:rq2} Summary & DA-size, 90M--1B & none & accuracy & single-axis and all & agree & 364--549 & 0.50--0.56 \\
+\S\ref{sec:rq2} Summary & DA-size, 90M--1B & none & per-language BPB & single-axis and all & agree & 50 languages & 0.79--0.93 (600M single-axis: 0.63) \\
+\S\ref{sec:rq2} Summary, Tab.~\ref{tab:da_ref_noise} & DA-size, gap $>$ 3 seed SDs & none & accuracy, item-level & single-axis / all & agree & $\le$ 475 & 0.77 / 0.83 \\
+App.~\ref{app:rq02_decision_accuracy} & DA-size, 90M--1B & none & acc.\ + bBPB & all (496) & agree & 1,274--1,461 & 0.57--0.58 \\
+\S\ref{sec:rq2_p3}, App.~\ref{app:rq10_size_generalisation} & DA-size vs 1.7B or 3B & none & accuracy & single-axis (9) & miss & 429 & 0.50 \\
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Populations behind the decision accuracies we quote.} Selection: the tasks kept by their own median DA-size or DA-ckpt (Appendix~\ref{app:ranking-agreement}), or none (every task above chance at the proxy and at the reference). Pairs: configuration pairs per size (in parentheses). ``All'' is every pair of configurations. Both-side tie: how a pair tied at the proxy and at the reference counts. DA-size pools the decisions over tasks (pair-weighted). DA-ckpt and DA-target average over tasks. The 3B row covers the six configurations trained at 3B.}
+\label{tab:da_populations}
+\end{table*}
+
+\paragraph{The design axes have 3 to 45 pairs each, and per-language BPB agrees with the reference on most axes, including depth and activation.} At every proxy size, the single-axis pairs split into 45 language-count, 12 data-scheme, 10 depth, 4 temperature, 3 optimizer and 3 activation pairs (77 in all). The language-count pairs therefore make up most of the line over all pairs, and the temperature, optimizer and activation lines have too few pairs for us to rank them against the others. Without the selection, on accuracy and bBPB, DA-size is 0.55--0.58 for language count, 0.60--0.63 for temperature, 0.49--0.53 for the data scheme, 0.47--0.55 for depth, 0.49--0.55 for activation and 0.44--0.56 for the optimizer. A language's held-out BPB could follow its share of the training mixture, which the language-count, temperature and scheme axes change. Per-language BPB agrees with the reference on those axes (0.83--0.88, 0.95--0.99 and 0.88--1.00), and also on depth (0.90--0.97, except 0.70 at 350M and 0.06 at 600M) and activation (0.96--1.00, except 0.38 at 600M), which leave the mixture unchanged. On the optimizer, the pairs are ordered opposite to the reference (0.08--0.13). The high agreement of per-language BPB is therefore not confined to the axes that change the mixture. It is not uniform across axes either.
+% source: src/signal-and-noise/analysis/rq02_decision_accuracy/pretraining/predictivity/arr/da_size_table_pairs_per_axis_mono.csv (auto_da_size_table.py); per-axis DA: scale_convergence_da_size_transformation_mono_axis.csv (scale_convergence.py; populations 'all benchmarks' and 'bpb', column reliability, 90M-1B)
+
+\subsection{Decision Accuracy Across Sizes, Answer Formats and Scoring}
+\label{app:rq02_decision_accuracy}
+
+We measure DA-size, the share of design pairs ordered the same way at a proxy's final checkpoint (90M--1B) as at the 1.7B reference, on the seed-1904 runs of every language setting, ladder and data build, over every pair of configurations (multi-axis). The tasks are the benchmark tasks above chance at the proxy and at 1.7B with at least three pairs, their bBPB versions (the bits-per-byte of the gold answer on the same items) and the BPB of the 50 trained languages.
+
+\paragraph{With accuracy and bBPB, DA-size is close to chance at every proxy size.} Pooled over pairs, DA-size is 0.58, 0.57, 0.58, 0.58 and 0.58 from 90M to 1B. With per-language BPB, it is 0.94, 0.94, 0.89, 0.74 and 0.92, and with the macro average of BPB over languages 0.95--0.98.
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/app_rq06_cross_task_hellaswag.png}
+\caption{\textbf{On HellaSwag, the proxy rankings of the languages trained together in the $K=8$ list agree with each other's 1.7B ranking, while the English ranking does not.} DA-size of the ranking on the HellaSwag task of one language at the proxy (rows) against the 1.7B ranking on another language (columns), averaged over 90M--1B. The diagonal is the task's own DA-size. Single-axis pairs of the seed-1904 runs, at least three per size, each task above chance where we evaluate it. We evaluate the languages in no training list (\eg Basque) on the scheme-A runs, which cover every language. Colour centred at 0.5.}
+\label{fig:app_rq06_cross_task_hellaswag}
+\end{figure}
+
+\paragraph{Where accuracy is at chance, the DA of bBPB is above chance.} Where accuracy is at chance at the proxy, the DA of bBPB against the 1.7B bBPB is still 0.60--0.63, above accuracy on the same tasks (0.46--0.50) but far below BPB (Figure~\ref{fig:app_rq02_bbpb_acc_gate}). On the tasks with reliable rankings, the DA-size of accuracy increases with proxy size (from 0.56 at 90M to 0.69 at 1B), while that of bBPB stays at 0.60--0.65 at every size (Figure~\ref{fig:app_rq02_bbpb}).
+
+\paragraph{Proxy bBPB agrees with the reference accuracy more often than proxy accuracy.} Above, we compare bBPB with its own value at 1.7B, an easier target than the reference's accuracy. Against the 1.7B accuracy, on the 360--542 tasks where both readings are defined (multi-axis pairs), the proxy's bBPB agrees more often than the proxy's accuracy: by $+0.10$ at 90M, $+0.06$ at 175M and 350M, $+0.05$ at 600M and $+0.03$ at 1B. bBPB is the better proxy on 57--71\% of these tasks (Wilcoxon $p < 10^{-7}$ at every size). The gain is largest at the smallest proxy, where accuracy is closest to chance.
+
+%\paragraph{Selecting the reliable tasks inflates DA-size by 0.01--0.02.} Figure~\ref{fig:rq2} keeps the tasks whose median DA-size or median DA-ckpt is at least 0.66 and then reads DA on them, so part of its level could come from the selection. Table~\ref{tab:app_rq02_selection} separates the two. Without the filter, every task above chance at the proxy and at 1.7B (1,274--1,461 tasks) gives a single-axis DA-size of 0.55--0.59. To remove the selection effect, we split the design pairs at random into two halves, stratified by design axis, choose the reliable tasks on one half and read DA-size on the other, and then swap the halves (40 splits). This cross-fitted DA-size is 0.57--0.60, against 0.58--0.61 when the tasks are chosen and read on the same half. The selection itself therefore adds 0.01--0.02. The rest of the gap to Figure~\ref{fig:rq2} (0.60--0.64) comes from reading DA on half of the pairs. The tasks that rank reliably out of sample still rank only modestly above the unfiltered population.
+
+%\paragraph{The lead of temperature rests on four pairs.} The design axes of Figure~\ref{fig:rq2}a differ widely in how many single-axis pairs they hold (Table~\ref{tab:app_rq02_axis_pairs}). Temperature leads at every proxy size, and the 90\% leave-one-family-out jackknife band of its pooled DA-size stays above 0.69, above the bands of every other axis. However, it rests on four pairs. Activation and optimizer have three pairs each, too few families for a band, so their lines cannot be ranked against the others. Language count, with 27 pairs, dominates the line over all pairs.
+
+%\paragraph{Two seeds of the same designs do not agree more than proxy and reference.} The 1.7B reference is trained at a single seed, so part of the disagreement between proxy and reference may be seed noise rather than scale. The replicate seeds measure this ceiling where at least three pairs of replicated designs exist: English at 175M, 600M and 1B and Russian at 1B, on the deep configurations. Ranking the same designs from two seeds at one size and comparing the two rankings (test--retest) gives 0.59--0.65 at 175M, 0.61--0.62 at 600M and 0.53--0.60 at 1B on English, and 0.75--0.83 on Russian (Table~\ref{tab:app_rq02_seed}). The proxy's DA-size against the 1.7B reference falls in the same range at each of its three seeds. On English, two seeds therefore rank the same designs about as differently as a proxy and the reference do. These rows give the scale of seed noise on a few designs and languages, not an interval for the pooled lines.
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figures/app_rq02_bbpb_acc_gate.png}
+\caption{\textbf{Where accuracy is at chance at the proxy, the DA of bBPB against the 1.7B bBPB stays above chance, though far below that of per-language BPB.} DA-size against the 1.7B final checkpoint on multi-axis pairs, for the tasks above chance at the proxy (left), at chance at the proxy (middle) and at chance at every size (right). Blue: accuracy against the 1.7B accuracy (no threshold at the proxy). Orange: the proxy's bBPB against the 1.7B accuracy. Green: bBPB against the 1.7B bBPB. Black tick: the macro average of per-language BPB on the same 406 pairs (those with per-item scores). Dashed: 0.5.}
+\label{fig:app_rq02_bbpb_acc_gate}
+\end{figure*}
+
+\begin{figure*}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figures/app_rq02_bbpb.png}
+\caption{\textbf{On accuracy, DA-size against the 1.7B reference increases with proxy size, while on bBPB it does not.} Figure~\ref{fig:rq2} split by scoring, on the same single-axis pairs and task selection: accuracy, including the RF and LLM-RF versions (top), and bBPB, ranked against its own value at the reference (bottom). Left: DA-size, all pairs (black) and one line per design axis. Middle: DA-ckpt. Right: DA-target. A hollow marker is 1 by construction (a ranking compared with itself).}
+\label{fig:app_rq02_bbpb}
+\end{figure*}
+
+
+%\clearpage
+\subsection{Decision Accuracy Against the Training Tokens of the Language}
+\label{app:rq02_da_vs_train_tokens}
+
+We measure the DA-target of per-language BPB, the share of design pairs ordered the same way at a checkpoint as at the final 1.7B checkpoint, against the tokens of that language the checkpoint has seen. We use every data build at seed 1904: the proxies 90M--1B at each evaluated tenth of their run. Each of the 50 trained languages gives one task, its BPB. Its pairs are the pairs of configurations trained on it, with at least three pairs per language. Each value is the mean over languages at one size and checkpoint.
+
+%\paragraph{The 600M outlier comes from two design axes at one seed.} We attribute the disagreements of the 600M BPB with the 1.7B BPB to design axes, counting the (design pair, trained language) comparisons whose sign differs at the two sizes. On single-axis pairs, 95\% of the 600M depth comparisons and 83\% of the activation comparisons flip, against 4--27\% and 4--13\% at the other proxy sizes. The 600M depth pairs are also the only pairs that are not size-matched: the 600M shallow model has 3.7\% more non-embedding parameters than the deep one. On multi-axis pairs with the depth held fixed, 9--15\% of the comparisons flip at every proxy size, 14\% at 600M, so the 600M proxy is no outlier on these decisions. The depth flips also depend on the seed. With the deep 600M model at its two other seeds, the $K=50$ depth comparisons flip in 43 and 15 of 50 languages, against 50 of 50 at seed 1904.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/app_rq02_da_goal_multi_axes_bpb.png}
+\caption{\textbf{Mean DA-target over the BPB of the 50 trained languages against the tokens of the language seen by the checkpoint.} One line per proxy size and one marker per evaluated tenth. Bars give the standard error over languages, and the dotted line marks 0.75.}
+\label{fig:app_rq02_da_vs_train_tokens}
+\end{figure*}
+
+
+\subsection{Language Transfer Example}
+\label{app:rq06_language_transfer}
+
+We compare the ranking of the design variants on the HellaSwag task of one language at each proxy size with the 1.7B ranking on the HellaSwag task of another language, on the single-axis pairs of the seed-1904 runs.
+
+\paragraph{On HellaSwag, the rankings of languages trained together agree with each other's reference rankings.} For German, Spanish, French and Italian, the four European languages of the $K=8$ list, the proxy ranking in one language agrees with the 1.7B ranking in another at 0.78 on average, almost as high as with its own (0.79). The English ranking agrees with those of the other languages at only 0.45 (Figure~\ref{fig:app_rq06_cross_task_hellaswag}).

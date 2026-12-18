@@ -1,10 +1,15 @@
-"""One-time bootstrap: build configs/models.json, configs/tasks.json and
-configs/hf_wandb.json from the existing models_*.txt / tasks_*.txt files in
+"""Historical bootstrap of configs/models.json, configs/tasks.json and
+configs/hf_wandb.json from the 36-sweep models_*.txt / tasks_*.txt files in
 src/evals/configs/signal_to_ratio/.
 
-After this runs, the JSONs are the source of truth — this script is
-kept for traceability and re-run only when the canonical data below
-changes (it's faithful: a re-run reproduces the JSONs exactly).
+It is NOT the source of truth any more and a re-run does NOT reproduce the
+JSONs: models.json is maintained by src/pretrain/sync_models_json.py (the
+predictivity cells), tasks.json by the task generators in src/evals/scripts/
+(add_harness_tasks, make_rf_tasks, make_include_v2_tasks, make_cloze_tasks,
+derive_task_options), and hf_wandb.json by hand. Writing this script's output
+would replace them with the stale 36-sweep content. So by default it only
+builds in memory and prints, per file, what a write would add, remove and
+change; it writes only with --write. Kept for traceability.
 
 models.json schema (per model):
   source, family, size, params, [hyperparams_key, mix_en, mix_fw2, seed],
@@ -17,6 +22,7 @@ where <phase> ∈ {pretraining, midtraining, posttraining}. checkpoints holds
 
 from __future__ import annotations
 
+import argparse
 import json
 import re
 from pathlib import Path
@@ -1213,28 +1219,42 @@ def build_models() -> dict:
     return {"models": models, "pools": POOLS, "sources": SOURCES, "snr": SNR}
 
 
+def _diff_summary(name: str, new: dict) -> None:
+    """Per top-level key of configs/<name>, how many entries a write would
+    add, remove and change (a scalar key counts as one changed entry)."""
+    path = CONFIGS / name
+    old = json.loads(path.read_text()) if path.exists() else {}
+    parts = []
+    for key in sorted(set(old) | set(new)):
+        o, n = old.get(key), new.get(key)
+        if isinstance(o, dict) and isinstance(n, dict):
+            added = len(n.keys() - o.keys())
+            removed = len(o.keys() - n.keys())
+            changed = sum(o[k] != n[k] for k in o.keys() & n.keys())
+        else:
+            added, removed, changed = int(o is None), int(n is None), int(None not in (o, n) and o != n)
+        if added or removed or changed:
+            parts.append(f"{key}: +{added} -{removed} ~{changed}")
+    print(f"configs/{name}: " + ("; ".join(parts) if parts else "identical"))
+
+
 def main():
-    models_json = build_models()
-    models = models_json["models"]
+    p = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    p.add_argument("--write", action="store_true",
+                   help="overwrite the three configs/*.json (default: print a diff summary only)")
+    args = p.parse_args()
 
-    CONFIGS.mkdir(parents=True, exist_ok=True)
-    (CONFIGS / "models.json").write_text(
-        json.dumps(models_json, indent=2, ensure_ascii=True) + "\n"
-    )
-    print(f"Wrote configs/models.json — {len(models)} models, "
-          f"{len(POOLS)} pools, {len(SOURCES)} sources")
-
-    (CONFIGS / "hf_wandb.json").write_text(
-        json.dumps(HF_WANDB, indent=2) + "\n"
-    )
-    print(f"Wrote configs/hf_wandb.json — repo {HF_WANDB['repo_id']}")
-
-    tasks_json = build_tasks_json()
-    (CONFIGS / "tasks.json").write_text(
-        json.dumps(tasks_json, indent=2) + "\n"
-    )
-    print(f"Wrote configs/tasks.json — {len(tasks_json['tasks'])} tasks, "
-          f"{len(tasks_json['groups'])} groups")
+    outputs = {"models.json": build_models(), "hf_wandb.json": HF_WANDB,
+               "tasks.json": build_tasks_json()}
+    for name, data in outputs.items():
+        if not args.write:
+            _diff_summary(name, data)
+            continue
+        CONFIGS.mkdir(parents=True, exist_ok=True)
+        (CONFIGS / name).write_text(json.dumps(data, indent=2) + "\n")
+        print(f"Wrote configs/{name}")
+    if not args.write:
+        print("Nothing written; pass --write to overwrite (see the module docstring first).")
 
 
 if __name__ == "__main__":

@@ -23,14 +23,13 @@ Two parallel tracks at any given time:
    via [`scripts/push_all_results.py --name $NAME --eval-duration $DURATION`](scripts/push_all_results.py)
    (per-model curve, one step per ckpt — see "W&B layout" below).
 
-2. **Pretraining of half-finished custom models** (separate repo at
-   `/iopsstor/scratch/cscs/mariagrandury/snr-multilingual/src/pretrain`).
+2. **Pretraining of half-finished custom models** (`src/pretrain/`).
    The full sweep now spans **3 seeds** (28, 1797, 1904) — 36 models total.
    (2026-08: pretraining moved on to the predictivity sweep — launches and
    resumes now go through the idempotent
-   `/iopsstor/scratch/cscs/mariagrandury/snr-multilingual/src/pretrain/launch_trainings.py`;
+   [`../pretrain/launch_trainings.py`](../pretrain/launch_trainings.py);
    the old `launch_resumes.sh` is retired.) Live status comes from
-   [`scripts/pretrain_progress.py`](scripts/pretrain_progress.py) — see
+   [`../pretrain/pretrain_progress.py`](../pretrain/pretrain_progress.py) — see
    "Pretraining infrastructure" below.
 
 Status snapshot anytime:
@@ -77,7 +76,7 @@ The runner [`runners/snr_pretraining_all.sh`](runners/snr_pretraining_all.sh) is
 single-source-of-truth combo: 36 models × 13 iters = 468 cells.
 
 **Half-trained models** — the live picture lives in
-[`scripts/pretrain_progress.py`](scripts/pretrain_progress.py); don't hardcode
+[`../pretrain/pretrain_progress.py`](../pretrain/pretrain_progress.py); don't hardcode
 a snapshot here. As of 2026-05-04 the seed-1904 column is fully done at iter
 50000, most of seed-1797 is done, and seed-28 is mid-resume. Eval jobs that
 target iters not yet on disk fail at Megatron's `--exit-on-missing-checkpoint`
@@ -153,8 +152,8 @@ submissions when re-launching after a partial run.
 ## Task list
 
 [`tasks_pretraining_full.txt`](configs/signal_to_ratio/tasks_pretraining_full.txt)
-— 86 tasks, the dedup union of `tasks_pretraining.txt` (48) and
-`tasks_pretraining_b.txt` (38). The launcher mode `snr-pretraining-full` sets
+— 120 tasks (it began as the 86-task union of two subset lists, no longer
+in the repo). The launcher mode `snr-pretraining-full` sets
 this. **Always launch with `snr-pretraining-full`** unless the user explicitly
 wants a subset.
 
@@ -181,9 +180,10 @@ would be swept into the original family. They ship via
 tasks.json entries carry `metric: acc_norm`, which `results_io.flatten`
 honours through `configs.metric_for` — the W&B series is
 `rf_<task>/acc_norm`, next to the original `<task>/acc`. Watcher side:
-**Since 2026-09-22 the twins are in the `auto` group itself** — the eight
-`rf_*` benchmarks (the first three plus five promoted from `auto_probe`
-on 2026-09-23) and `rfgm_include_base_44` — so an ordinary watcher pass
+**Since 2026-09-22 the twins are in the `auto` group itself** — every `rf_*`
+/ `rfgm_*` entry of `groups.auto` in `configs/tasks.json` (twelve on
+2026-12-09: the first three, more promoted on 2026-09-23 and 2026-10-09) —
+so an ordinary watcher pass
 evaluates them alongside the originals and tops up every existing
 checkpoint with the tasks it is missing (the watcher is per-task
 idempotent, and walltime is priced from the missing tasks). That also
@@ -294,6 +294,10 @@ task through a real `TaskManager` before launching — do that:
   rows (cultural_bench_easy has one `None` option), it *replaces* the
   inherited `process_docs` rather than adding one, or the 19 countries
   merge into a single task.
+  The include points at the **source checkout**, not the wheel, so
+  `git -C $HARNESS_SRC pull` changes these 107 twins at once (a
+  `HARNESS_SRC` override does not redirect them): treat a pull as a
+  re-evaluation event for those families.
 - **INCLUDE v2 reads its parquet directly.** `include-results/include-128`
   has four cached revisions here, two of them partial; the hub resolves to
   one revision while the prepared dataset cache sits under another, so all
@@ -315,7 +319,7 @@ the file changed underneath; use them in any new generator.
 ## The one-liner workflow (idempotent, multi-collaborator-safe)
 
 ```bash
-cd /iopsstor/scratch/cscs/mariagrandury/snr-multilingual/src/evals && git pull && \
+cd /iopsstor/scratch/cscs/mariagrandury/Projects/snr-multilingual/src/evals && git pull && \
 bash scripts/launch_evaluations.sh snr-pretraining-full \
     --script runners/snr_pretraining_all.sh --time 12:00:00
 ```
@@ -425,7 +429,7 @@ Each colleague needs their **own** `HF_TOKEN` and `WANDB_API_KEY` exported
 W&B key needs membership in `mariagrandury-epflnlp` entity.
 
 ```bash
-export HF_TOKEN=<your_hf_token> WANDB_API_KEY=<your_wandb_key> && cd /iopsstor/scratch/cscs/mariagrandury/snr-multilingual/src/evals && git pull && bash scripts/launch_evaluations.sh snr-pretraining-full --script runners/snr_pretraining_all.sh --time 12:00:00
+export HF_TOKEN=<your_hf_token> WANDB_API_KEY=<your_wandb_key> && cd /iopsstor/scratch/cscs/mariagrandury/Projects/snr-multilingual/src/evals && git pull && bash scripts/launch_evaluations.sh snr-pretraining-full --script runners/snr_pretraining_all.sh --time 12:00:00
 ```
 
 ---
@@ -489,10 +493,9 @@ decoder.layers.self_attention.q_layernorm._extra_state/...`. Fix: pass
 (see `evaluate.sbatch`). Real model weights still load — only TE quantization
 metadata is skipped, which is irrelevant for bf16 eval.
 
-The same fix is in the **training** repo's
-`/iopsstor/scratch/cscs/mariagrandury/snr-multilingual/src/pretrain/submit-apertus-data-mix.sh` (we patched it
-when launching the resume jobs). If you regenerate that file from upstream,
-re-apply.
+The same fix is in the training side's
+[`../pretrain/megatron_args.sh`](../pretrain/megatron_args.sh). If you
+regenerate that file from upstream, re-apply.
 
 ### 4. `bash ./scripts/_run_per_task.sh` resolution
 The pyxis container's WORKDIR is `/workspace/vllm`, **not** the repo root. A
@@ -879,8 +882,8 @@ hf download <repo>          # respects $HF_HUB_CACHE from the env
 ---
 
 ### 17. Long-sleeping `nohup` submitters capture the OLD repo path
-`scripts/submit_175M_topup_delayed.sh` (and any similar one-shot delayed
-submitter) does `cd "$(dirname "$0")/.."` then sets
+A one-shot delayed submitter (the May 2026 `submit_175M_topup_delayed.sh`,
+no longer in the repo) did `cd "$(dirname "$0")/.."` then set
 `TASKS_FILE=$PWD/configs/...` early, then `sleep 28800` (8 h) before
 submitting. If the repo is moved or deleted during the sleep window, the
 captured `$PWD` (and therefore `TASKS_FILE`) still points at the old
@@ -989,10 +992,12 @@ Letter-format MCQ (Belebele, Global-MMLU, INCLUDE, MMLU, CSQA, BLEnD,
 CulturalBench) keeps `acc`: its options are one-token letters, so the
 normalisation does nothing useful. So do the tasks that emit no `acc_norm`
 (XCOPA, XStoryCloze, XNLI, PAWS-X, TruthfulQA mc1/mc2, XWinograd — switching
-them needs a re-evaluation), the true/false and yes/no judgements (ToxiGen,
-CulturalBench-hard) and MultiBLiMP (minimal pairs, scored on the whole
-sentence's log-likelihood). The classification read the lm-eval samples
-(the scored continuations) of the 1B and 1.7B deep cells. The W&B series of
+them needs a re-evaluation). The classification read the lm-eval samples
+(the scored continuations) of the 1B and 1.7B deep cells. ToxiGen,
+CulturalBench-hard and MultiBLiMP were first kept on `acc` and moved to
+`acc_norm` on 2026-10-13 (eb47e06b): they emit it, and under `acc`
+CulturalBench-hard's verdicts were a length artefact (0/19 → 19/19 above
+chance). The W&B series of
 a switched task changes name (`hellaswag/acc` → `hellaswag/acc_norm`) from
 the next push on.
 
@@ -1062,29 +1067,17 @@ required.
 
 ---
 
-## Outsourcing to Colab
+## Pretraining infrastructure (`src/pretrain/`)
 
-[`notebooks/snr_eval_colab.ipynb`](notebooks/snr_eval_colab.ipynb) mirrors the
-cluster pipeline on a single A100. It writes results in the same directory
-shape so an `rsync` back to the cluster's `eval_logs` triggers cluster-side
-idempotency (skips Colab-evaluated tasks). 70B doesn't fit on A100 — keep it
-on the cluster.
+`src/pretrain/` is the training submitter. Its memo,
+[`../pretrain/CLAUDE.md`](../pretrain/CLAUDE.md), has the training-side
+gotchas. Quick orientation:
 
----
-
-## Pretraining infrastructure (separate repo)
-
-`/iopsstor/scratch/cscs/mariagrandury/snr-multilingual/src/pretrain/` is
-the training submitter. There's a back-of-house memo over there at
-[`/iopsstor/scratch/cscs/mariagrandury/snr-multilingual/src/pretrain/CLAUDE.md`](/iopsstor/scratch/cscs/mariagrandury/snr-multilingual/src/pretrain/CLAUDE.md);
-read it for the training-side gotchas. Quick orientation:
-
-- `submit-apertus-data-mix.sh` — the sbatch template. Patched with
-  `--dist-ckpt-strictness log_unexpected` (Apr 26) so resumes tolerate older
-  checkpoints' missing TE keys.
-  **Don't revert** the strictness flag without solving the underlying
-  TE/Megatron version skew; **do** drop the reservation line once the
-  reservation expires (currently runs until 11 May 12:00).
+- `launch_pretraining_cscs.sh` + `megatron_args.sh` — the sbatch template
+  and its Megatron arguments. `megatron_args.sh` carries
+  `--dist-ckpt-strictness log_unexpected` so resumes tolerate older
+  checkpoints' missing TE keys. **Don't revert** it without solving the
+  underlying TE/Megatron version skew.
 - `launch_trainings.py` — the idempotent launcher for the **predictivity
   sweep** (2026-08 refactor), one submit per (size × L × seed) on CSCS or
   Azure; re-running skips done/active cells and resumes partial ones with

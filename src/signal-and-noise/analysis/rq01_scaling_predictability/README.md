@@ -71,7 +71,7 @@
 
 *Figure 1's paper version: deep data-A seed-1904 cells, 90M–1.7B, one point
 per task (median over ≥ 2 language settings) of the gated log-N fits and the
-trajectory fits. It also draws the bBPB twins (1029 points, 420 without
+trajectory fits. It also draws the bBPB twins (1107 points, 419 without
 them).*
 
 - **Accuracy scales log-linearly where it is above chance.** The 1417 gated
@@ -79,11 +79,11 @@ them).*
   0.76–0.94). Per-language BPB fits at 1.00 (106 fits, 50 languages) and the
   training loss at 0.98–1.00 at every L. A task's regime is the quadrant of
   figure 1 that its size and training fits place it in, or "declines with
-  size" when its size ρ is negative. Of the 420
+  size" when its size ρ is negative. Of the 419
   accuracy and BPB tasks with a regime, 311 (74 %) are predictable across both
   size and training ([figure 1](#1-scaling-regimes-the-paper-figure)).
 - **The gate decides which benchmarks have a scaling law at all.** Of 988
-  accuracy and BPB tasks, 429 are at chance wherever a fit was possible, and 16
+  accuracy and BPB tasks, 430 are at chance wherever a fit was possible, and 16
   of 54 families lose every task (figures: app_rq00_benchmark_size_curves,
   app_rq00_benchmark_curves), among them Belebele (0/59), INCLUDE (0/36) and
   Global-MMLU (0/29). Global-PIQA parallel keeps 2 of 63. The reformulated
@@ -151,7 +151,7 @@ language settings.* The paper figure for this question is
 
 ![Scaling regimes](pretraining/predictivity_seeds/scaling_regimes.png)
 
-Named variants of the same points: `scaling_regimes_families.png` (one label per family at its median point, `scaling_regimes_families.csv`, with `scaling_regimes_families_paper.png` its bare, square version for the paper), `scaling_regimes_outliers.png` (which adds the tasks that sit in another quadrant than their family's majority and > 0.25 from its median point, `scaling_regimes_outliers.csv`, with `scaling_regimes_outliers_paper.png` its bare, square-panel version for the paper, the label text pulled 45% towards the ink), `scaling_regimes_by_family.png` (panel (b) per family, tasks named by language, with its per-task table and labels next to it, and `_paper.png/.csv` its bare version for the paper's appendix) and `scaling_regimes.html` (hover names and a click-to-highlight legend, for the project site).
+Named variants of the same points: `scaling_regimes_families.png` (one label per family at its median point, `scaling_regimes_families.csv`, with `scaling_regimes_families_paper.png` its bare, square version for the paper), `scaling_regimes_outliers.png` (which adds the tasks that sit in another quadrant than their family's majority and > 0.25 from its median point, `scaling_regimes_outliers.csv`, with `scaling_regimes_outliers_paper.png` its bare, square-panel version for the paper, the label text pulled 45% towards the ink), `scaling_regimes_by_family.png` (panel (b) per family, tasks named by language, with its per-task table and labels next to it; `_paper.png/.csv` is the appendix's one-panel version, each family's tasks enclosed by an outline in its colour), `scaling_regimes_rq1_paper.png` (the paper's rq1: panel (a) in its own colours beside six families in a panel each, from the most concentrated to the most spread, over their kernel density in 95/80/50/25 % bands) and `scaling_regimes.html` (hover names and a click-to-highlight legend, for the project site).
 
 ![Scaling regimes, outliers named](pretraining/predictivity_seeds/scaling_regimes_outliers.png)
 
@@ -160,19 +160,19 @@ Named variants of the same points: `scaling_regimes_families.png` (one label per
 
 **Key findings**
 
-The bullets cover the 420 accuracy and per-language BPB tasks. The 609 bBPB
-points of the figure (1029 in all) have their own bullet, the last one.
+The bullets cover the 419 accuracy and per-language BPB tasks. The 688 bBPB
+points of the figure (1107 in all) have their own bullet, the last one.
 
-- **Scaling is predictable on the tasks that survive the gate.** Of the 420 tasks
-  with a regime, 311 (74 %) are predictable across both size and training, 56
-  across size only, 42 weak in both, none predictable during training only
+- **Scaling is predictable on the tasks that survive the gate.** Of the 419 tasks
+  with a regime, 311 (74 %) are predictable across both size and training, 57
+  across size only, 40 weak in both, none predictable during training only
   and 11 decline with size. These eleven are `rf_bbh_mcq_movie_recommendation`,
   `rf_bbh_mcq_ruin_names`, `truthfulqa-multi_mc1_es`,
   `include_v2_en_arabic_morocco`, `kobest_sentineg` and six NorEval prompts
   (`norec_document_p1`, `norec_document_p4`, `norec_sentence_p4`,
   `noropenbookqa_nno_p1`, `noropenbookqa_nno_p4`, `nortruthfulqa_mc_nob_p4`).
-- **The typical task fits its size law at R² 0.88.** The medians over the 420
-  tasks are R² 0.878 (IQR 0.769–0.945) for the size fit, 0.744 (0.484–0.867)
+- **The typical task fits its size law at R² 0.88.** The medians over the 419
+  tasks are R² 0.878 (IQR 0.769–0.946) for the size fit, 0.745 (0.486–0.867)
   for the trajectory fit and a Spearman ρ with size of 0.971 (0.900–1.000).
   All 30 per-language BPB tasks are predictable across both.
 - **The fit is made on the rungs that already cleared chance.** Of the 179
@@ -188,7 +188,7 @@ points of the figure (1029 in all) have their own bullet, the last one.
   Where 1.7B is at chance, it drops out of the fit. R² is therefore mostly a
   property of the ladder including 1.7B, not a statement about predicting 1.7B
   from below (figure 3 makes that statement).
-- **The reformulated twins widen the population at a slightly weaker fit.** The 420 tasks are 253 originals
+- **The reformulated twins widen the population at a slightly weaker fit.** The 419 tasks are 252 originals
   (30 of them per-language BPB, median size-fit R² 0.901) and 167 twins
   (0.851). The twins are about as often predictable across both (75 % against
   74 %) and more often across size only (17 % against 11 %)
@@ -197,15 +197,15 @@ points of the figure (1029 in all) have their own bullet, the last one.
   and in 469 of the 974 six-rung ones (48 %). The trajectory fit runs over all
   saved points under a WSD decay that is not log-linear in tokens, so part of
   panel (b)'s spread comes from the schedule.
-- **The 609 bBPB twins scale more cleanly still.** 494 (81 %) are predictable
-  across both, 38 across size only, 43 weak in both, 9 during training only
-  and 25 decline with size. Their medians are R² 0.970 (IQR 0.867–0.986) for
-  the size fit and 0.907 (0.621–0.949) for the trajectory fit, on ungated
+- **The 688 bBPB twins scale more cleanly still.** 552 (80 %) are predictable
+  across both, 46 across size only, 51 weak in both, 9 during training only
+  and 30 decline with size. Their medians are R² 0.970 (IQR 0.858–0.985) for
+  the size fit and 0.907 (0.605–0.948) for the trajectory fit, on ungated
   rungs (no chance level).
 
 **Follow-ups**
 
-- The paper panel is crowded (1029 points, 75 families, 37 of them bBPB). In
+- The paper panel is crowded (1107 points, 85 families, 47 of them bBPB). In
   order of preference: (1) draw the accuracy tasks and the bBPB twins in
   separate panels, and the reformulated twins beside the originals (a
   `--twins {all,originals,twins}` switch on `regimes.py`, no new computation).
@@ -231,8 +231,8 @@ GitHub: [scaling_regimes_by_family_paper.png](https://github.com/mariagrandury/s
 ### 2. Survivorship: what the gate and the fit minimum removed
 
 *The same population as figure 1, per family: the tasks the regimes figure
-draws against the two ways a task loses its point.* Figure 1 shows the 420
-accuracy and BPB tasks that have a regime. This figure adds the 568 of 988
+draws against the two ways a task loses its point.* Figure 1 shows the 419
+accuracy and BPB tasks that have a regime. This figure adds the 569 of 988
 that do not.
 
 ![Survivorship](pretraining/predictivity_seeds/scaling_regimes_survivorship.png)
@@ -245,7 +245,7 @@ in every label. It does not replace `regimes.py`, whose table it reads.*
 
 **Key findings**
 
-- **Most accuracy and per-language BPB tasks have no regime.** Of the 988, 429 have no fit at any L
+- **Most accuracy and per-language BPB tasks have no regime.** Of the 988, 430 have no fit at any L
   because they are at chance wherever a fit was possible, and a further 139
   have a fit at a single L and so no median.
 - **Sixteen of the 54 families lose every task.** Six of them have ≥ 17 tasks
@@ -260,8 +260,8 @@ in every label. It does not replace `regimes.py`, whose table it reads.*
   and `include_v2_og` 38/77.
 - **The 20 BPB tasks below the fit minimum are the L50-only languages.** Only
   the L50 mixture trains them (30 of 50 kept), so they have one L setting by construction.
-- **The bBPB families are counted apart.** The CSV and panel also carry the 38
-  bBPB families (816 tasks: 609 in the figure, 207 below the fit minimum, none
+- **The bBPB families are counted apart.** The CSV and panel also carry the 49
+  bBPB families (906 tasks: 688 in the figure, 218 below the fit minimum, none
   gated). The counts above leave them out.
 
 **Follow-ups**
@@ -591,6 +591,9 @@ harness, task set and reference size).
   (`regimes.py`). The `_paper` twins carry the same table as their non-paper
   figure.
 - `…/facts.json`: the numbers the paper quotes (`analyze.py`).
+- `pretraining/predictivity_seeds/review/fit_ci.csv`: the 95 % task-bootstrap intervals of the paper's
+  median size-fit R² (all 419 tasks, per-language BPB, each reformulated letter-format family) and of the share
+  predictable across both (`review_fit_ci.py`, from `scaling_regimes.csv` and `rq1_fits.csv`).
 - `…/scaling_regimes_survivorship.csv`, `.png`: per family, kept, gated and
   below the fit minimum (`regimes_survivorship.py`).
 - `../rq02_decision_accuracy/pretraining/predictivity/scaling_vs_ranking_da_size_multi_axes.{png,csv}`:

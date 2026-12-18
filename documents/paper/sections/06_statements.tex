@@ -1,41 +1,25 @@
-\section*{AI use Statement}
+\section*{Limitations}
 
-Generative AI tools were used for code review, preliminary result visualization, spelling and grammar correction, formatting, and minor language editing of the manuscript. 
+Compute constraints limit the model sizes, language mixtures, and pretraining interventions we test, with comparisons at 3B covering only a subset of configurations. However, the controlled model ladder allows us to study these factors systematically within the available budget.
+%An axis intervention we didn't explore is the tokenizer.
+Within this ladder, most configurations use a single seed, leaving our estimates of decision reliability sensitive to noise in the reference rankings. For about half of the accuracy decisions with item-level 1.7B scores, the reference gap is smaller than its item-level standard error, and proxies are at or just below chance on them (Appendix~\ref{app:da-sensitivity}). Moreover, the above-chance threshold changes the set of tasks included at each scale and complicates comparison, but it prevents near-chance variation from driving the analysis, and we report fixed-population comparisons. 
+
+Our analysis is also limited by multilingual benchmark coverage and validity. Although our training mixtures include up to 50 languages and we made an effort to broaden evaluation coverage, few benchmarks are available for many low- and mid-resource languages. Languages with few benchmarks show no detectable drop in DA, although differences below about 0.25 would go undetected (Appendix~\ref{app:generalisation}). Even where benchmarks exist, web-derived training data may not represent the full range of varieties, domains, and speaker communities within each language. We do not check for benchmark contamination, and model-based reformulation may introduce errors or alter item meaning. To minimize the latter, we manually review the generations in six languages and iterate on the prompt. An LLM judge finds a meaning change in 1.3\% [0.9, 1.8] of 3,060 rewrites sampled across all rewritten languages (95\% intervals resample language tasks; Appendix~\ref{app:rq00_task_reformulation}). Another 1.2\% [0.6, 1.9] keep an option from the original that refers to the others, such as ``all of the above''. The 1.3\% likely underestimates the rate: the judge misses 16 of 306 deliberately broken items, and subtler changes may escape it.
+
+
+\section*{Ethical Considerations}
+
+Training and evaluating the ladder required substantial compute. Controlled pretraining experiments are necessary to separate the effects of design choices, although their environmental cost remains a concern. We release the models and measurements to support reuse and reduce the need to repeat these experiments.
+
+Our models may inherit potential risks from their web-sourced training corpora. We rely on the source datasets' filtering and apply no additional filtering for personal information or offensive content. We also do not perform any safety tuning, so the models may reproduce sensitive information or generate harmful, biased, or misleading content. We release them for research on pretraining and evaluation, with accompanying documentation of intended uses.
+
+Finally, uneven language coverage presents a separate risk: evaluation-driven decisions may favour better-represented languages and communities. Our efforts to broaden coverage were constrained by available data and benchmarks. We therefore document the tested languages, limit our claims to the observed settings, and call for benchmarks in underrepresented languages to support broader assessment.
+
+
+\section*{AI Use Statement}
+
+We used a language model to reformulate benchmark questions and answer options as cloze items, as described in the methodology, and a second language model to check a sample of the reformulations.
+Generative AI tools were also used for code review, preliminary result visualization, spelling and grammar correction, formatting, and minor language editing of the manuscript. 
 They were not used to conceive the methodology, design the experiments, interpret the results, or draft the scientific analysis. 
 All AI-assisted content was reviewed by the authors, who take responsibility for the final manuscript and its scientific claims.
 
-\section*{Limitations}
-
-- even if we still pretrained a \nmodels model ladder, model interventions limited by compute cost
-
-- even if we included up to 50 languages in the pretraining mixtures, the evaluation of the performance on many low-resource languages is limited by the availability of benchmarks covering them
-
-- ladder sizes: our claims are limited not only by the availability of benchmarks but also by the capabilities of multilingual models at these sizes and the curse of multilinguality
-
-- small models only: 90M--1.7B, with a 3B check on six configurations
-
-- limitation of interventions? e.g., one tokenizer for every model and language
-
-- English is half of every multilingual mixture, so only the share of the other languages varies
-
-- single seed for most cells, and one 1.7B reference run per configuration
-
-- many benchmarks are machine translated
-
-- checkpoint noise is read in one window, the last 20\% of training during the cooldown
-
-- ties between letter-format scores in bf16 at small sizes
-
-- the model-based reformulation relies on a proprietary model
-
-- contamination of the pretraining data with benchmark items is not checked
-
-\section*{Ethical Statement}
-
-- acknowledge high compute cost, but we hope this will help the community to take informed decisions, launch useful ablations and avoid wasting compute on noisy evals
-
-- energy use and emissions of the sweep are not estimated
-
-- low-resource languages have fewer benchmarks and less web data, which may not represent their speakers
-
-- release of models trained on web data without safety tuning, for research use only

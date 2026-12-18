@@ -1,0 +1,105 @@
+%\clearpage
+
+\subsection{Sensitivity of Decision Accuracy}
+\label{app:da-sensitivity}
+
+\paragraph{Sensitivity to near-tied reference rankings.}
+Our definition of decision accuracy (DA) requires the ordering of model variants at a proxy point to exactly match their ordering at the reference scale. This strict criterion may overstate decision failures when two variants have nearly identical performance at the reference point, because a small numerical reversal counts the same as a reversal between substantially different variants. We therefore run a sensitivity analysis in which we treat reference-scale differences within a tolerance $\epsilon$ as effective ties. Specifically, when the proxy and reference rankings disagree but the absolute performance gap between the two variants at the reference point is at most $\epsilon$, we count the comparison as ranking-preserving.
+We sweep $\epsilon \in \{0, 0.1, 0.25, 0.5, 1, 2\}$ percentage points, where $\epsilon=0$ is the original DA definition. We keep the set of pairwise comparisons, and so the denominator, fixed across thresholds, so changes in DA come only from reclassifying near-tied ranking reversals.
+
+\begin{table}[ht]
+\centering
+
+\begin{tabular}{rccc}
+\toprule
+$\epsilon$ (pp) &
+\shortstack{Pairs within\\ tolerance\\at reference} &
+\shortstack{Ranking \\ reversals treated \\ as ties} &
+\shortstack{Already\\correct} \\
+\midrule
+0.1  & 357   & 184   & 173   \\
+0.25 & 982   & 436   & 546   \\
+0.5  & 1,949 & 755   & 1,194 \\
+1.0  & 3,268 & 1,099 & 2,169 \\
+2.0  & 4,301 & 1,308 & 2,993 \\
+\bottomrule
+\end{tabular}
+\caption{
+\textbf{Sensitivity of decision accuracy to the reference-gap tolerance $\epsilon$.}
+``Within tolerance'' counts pairs whose absolute performance difference at the reference scale is at most $\epsilon$.
+Only reversed pairs are newly reclassified as correct. Pairs whose rankings already agree remain unchanged.
+}
+\label{tab:da_tolerance}
+\end{table}
+
+\begin{figure}[ht]
+    \centering
+    \includegraphics[width=\linewidth]{figures/da_sensitivity.png}
+    \caption{
+    \textbf{Sensitivity of decision accuracy to near-tied reference rankings.}
+    Left: DA-size across proxy model sizes. Right: DA-checkpoint across training progress for the 350M model.
+    With a larger tolerance $\epsilon$, absolute DA is higher, because small reference-scale ranking reversals count as ties. The shape of the curves is largely unchanged.
+    For DA-size, the curves remain nearly parallel across tolerances, so accounting for near-ties does not lead to stronger convergence with scale.
+    At 1.7B, the reference scale, agreement is perfect by construction.
+    }
+    \label{fig:da_tolerance}
+\end{figure}
+
+Absolute DA increases with the tolerance $\epsilon$ (Figure~\ref{fig:da_tolerance}), so some apparent ranking failures are near-ties at the reference scale. At $\epsilon=0.5$ pp, 755 reversed comparisons are reclassified as correct, 1,099 at $1$ pp and 1,308 at $2$ pp (Table~\ref{tab:da_tolerance}). However, the DA-size curves remain nearly parallel across thresholds, and the number of reclassified comparisons is similar across proxy sizes. With a tolerance, DA mainly shifts upward, and larger proxy models do not become more predictive of the reference ranking. DA-checkpoint has the same upward shift and still increases with training progress. Near-ties thus affect the absolute DA level, and the main conclusion holds: ranking recovery improves with training progress, but not consistently with model size.
+
+\paragraph{Proxies are at chance on decisions within the noise of the reference.}
+The reference is a single 1.7B run, so part of the disagreement can come from noise in the reference itself. We measure this noise in two units and bin each decision by its reference gap in that unit. The \emph{seed SD} is the standard deviation of the score difference between two runs that differ only in seed, pooled over the tasks of each benchmark family and the replicate seeds at 175M, 600M and 1B. The \emph{item SE} is the standard error of the 1.7B gap over the benchmark items,
+$$\mathrm{SE} = \frac{\mathrm{sd}(d_i)}{\sqrt{n}},$$
+where $d_i$ is the difference between the two 1.7B runs on item $i$ of a task with $n$ items. It is the closed-form standard error behind the k-fold benchmark noise of Appendix~\ref{app:measuring-noise}, applied to paired differences. We need item-level 1.7B scores to compute it. These exist for 475 of the 560 accuracy tasks and for every 1.7B run except SwiGLU, Muon and FineWeb, so Table~\ref{tab:da_ref_noise} covers 67\% of the single-axis and 50\% of all accuracy decisions.
+When the reference gap is under one seed SD or item SE, DA-size is at chance or just below it: every reference tie falls in this bin and counts as a miss unless the proxy ties too. Above three, it reaches 0.74--0.83, but only 3--6\% of decisions exceed three seed SDs and 8--11\% three item SEs (Table~\ref{tab:da_ref_noise}). Half of the decisions with item-level scores fall under one item SE. Suppose that each observed gap is the true gap plus normal item noise independent of the proxy, and count a tie as half a correct decision (Table~\ref{tab:da_ref_noise} counts it as a miss). On the decisions with item-level scores, a perfect proxy then reaches a ceiling of 0.68 [0.66, 0.70] on single-axis and 0.70 [0.68, 0.72] on all pairs if each true gap is estimated from its own observed gap. Once the noise is removed from the observed gaps, the ceiling is 0.72 [0.65, 0.78] on single-axis and 0.76 [0.70, 0.79] on all pairs (intervals from 50 resamples of tasks and benchmark families). Item noise alone thus accounts for 58--63\% (within [50, 77]) of the distance between DA and 1. We score the proxy on the same items, so this share is an upper estimate. On all accuracy decisions, including those without item-level scores, the ceiling with the seed SD is 0.62--0.65 (within [0.60, 0.67]) if each true gap is estimated from its own observed gap. Once the noise is removed from the observed gaps, it is 0.54--0.57 (per proxy size within [0.53, 0.61]). Seed noise of that size would then explain nearly all of the disagreement (97--106\% per proxy size, within [91, 113], so the pooled 175M--1B seed SD may overstate the noise at 1.7B), or 72--82\% (within [63, 90]) with per-task seed SDs. We cannot check this at 1.7B, which has no replicate seeds. On bBPB, where the item SE is small relative to the seed SD, item noise accounts for only 15--18\% (within [11, 22]) of that distance.
+% source: rq02_decisive_pairs/pretraining/predictivity/review/reference_kfold_ceiling_da_size_both_axes.csv (size all, noise kfold: ceiling_deconv_lo/hi, share_explained_deconv_lo/hi) and reference_noise_decomposition_da_size_both_axes.csv (accuracy rows: share_explained_deconv_family/task with _lo/_hi), review_reference_kfold.py / review_reference_noise.py
+
+\paragraph{Averaging three seeds raises DA-size on the English-share ladder at 175M and 600M.} On that ladder (Appendix~\ref{app:generalisation}), we train three seeds per configuration. Averaging the two seeds scored with a single inference backend, at both proxy and reference, changes DA-size by +0.03 [$-$0.05, +0.12], +0.04 [$-$0.07, +0.15] and +0.07 [0.00, 0.16] at 175M, 350M and 600M (intervals resample benchmark families and the seed of the single-seed runs). Averaging the reference alone changes DA-size by +0.02 [$-$0.03, +0.09], +0.02 [$-$0.05, +0.10] and +0.04 [$-$0.04, +0.14] with two seeds, and by +0.03 [$-$0.01, +0.07], +0.02 [$-$0.03, +0.08] and +0.06 [0.00, 0.12] with three. With the third seed added, partly scored with a second backend, the change is +0.07 [0.03, 0.12], +0.02 [$-$0.07, +0.10] and +0.11 [0.04, 0.19] at 175M, 350M and 600M.
+
+\begin{table}[ht]
+\centering
+\small
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+& \multicolumn{2}{c}{Seed SD} & \multicolumn{2}{c}{Item SE} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Gap & Single-axis & All & Single-axis & All \\
+\midrule
+$<1$  & 0.48 {\scriptsize[0.46, 0.51]} & 0.51 {\scriptsize[0.48, 0.53]} & 0.46 {\scriptsize[0.44, 0.49]} & 0.47 {\scriptsize[0.46, 0.49]} \\
+1--2  & 0.55 {\scriptsize[0.51, 0.59]} & 0.58 {\scriptsize[0.54, 0.61]} & 0.53 {\scriptsize[0.49, 0.57]} & 0.56 {\scriptsize[0.53, 0.59]} \\
+2--3  & 0.63 {\scriptsize[0.54, 0.70]} & 0.65 {\scriptsize[0.60, 0.70]} & 0.59 {\scriptsize[0.52, 0.65]} & 0.63 {\scriptsize[0.59, 0.68]} \\
+$>3$  & 0.77 {\scriptsize[0.62, 0.88]} & 0.83 {\scriptsize[0.75, 0.90]} & 0.74 {\scriptsize[0.64, 0.82]} & 0.80 {\scriptsize[0.73, 0.86]} \\
+\bottomrule
+\end{tabular}}
+\caption{\textbf{DA-size by the reference gap in units of reference noise.} Accuracy decisions of 90M--1B proxies against the 1.7B reference, pooled over proxy sizes, restricted to decisions with item-level 1.7B scores. A tie at the proxy or at the reference, but not at both, counts as a miss. Brackets give 95\% two-way cluster-bootstrap intervals over tasks and configurations.}
+\label{tab:da_ref_noise}
+\end{table}
+
+\paragraph{With a single task, much of the attainable gain is lost, and clear decisions are few.}
+In DA, every reversal counts equally, although a single decision can matter a lot: with an optimized mixture, a 1B model matches the default mixture trained for about 48\% more steps \citep{ye_data_2025}. We therefore also weight each decision $d$ by its reference gap $\Delta_d$, in percentage points (pp) of 1.7B accuracy. The cost of a decision is
+$$c_d = |\Delta_d| \cdot \mathbf{1}[\text{wrong}_d] + \tfrac{1}{2}\,|\Delta_d| \cdot \mathbf{1}[\text{tie}_d],$$
+where $\text{wrong}_d$ means that the pair is ordered differently at the proxy and at the reference, and $\text{tie}_d$ that both configurations have the same score at the proxy. The share of the attainable gain lost is
+$$\frac{\sum_d c_d}{\sum_d |\Delta_d|},$$
+which is 0 when every decision agrees and 0.5 for random choices.
+When the decision rests on a single task, 90M--1B proxies lose 0.72--0.76 pp per decision on all pairs (95\% intervals within [0.59, 0.91]), or 39--42\% of the attainable gain (within [35, 47]). On single-axis pairs they lose 0.68--0.74 pp (within [0.57, 0.89]), or 45--47\% (within [38, 52]). Few decisions are large: only 10--15\% of pairs differ by more than two seed SDs at 1.7B (within [8, 20]), and such a pair is reversed at the proxy in 2.9--4.9\% of all decisions (within [2.0, 6.4]). When the decision rests on the mean accuracy over the tasks above chance at the proxy, 175M--1B proxies lose 0.05--0.10 pp per decision over all pairs (within [0.04, 0.30]), 7--14\% of the gain (within [4, 37]). At 90M they lose 60\% [23, 74] of it, because a few tasks are above chance at 90M but not at 1.7B. Intervals resample tasks and configurations.
+
+\paragraph{Categorizing changes in intervention effects.}
+With decision accuracy, we measure whether the ordering of model variants is preserved from a proxy point to the reference point, but we cannot distinguish qualitatively different ways in which pairwise differences can evolve. In particular, two variants may remain similarly close at both proxy and reference, an apparent proxy-scale difference may disappear at the reference, or a difference may emerge only at larger scale or later in training. To characterize these cases directly, we compare the absolute performance gap between each pair of variants at the proxy and at the reference. We use a practical tolerance of $\epsilon=0.5$ percentage points and treat pairs with an absolute gap of at most $\epsilon$ as ties. This gives four categories. In \emph{tie--tie}, the variants remain within the tolerance at both the proxy and the reference. In \emph{difference--tie}, a proxy-scale difference disappears at the reference. In \emph{tie--difference}, a difference emerges only at the reference. In \emph{difference--difference}, the variants remain separated by more than $\epsilon$ at both. We compute these categories using the same pairwise comparisons, filtering, and proxy/reference definitions as in the DA analysis, separately across model sizes and training checkpoints.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{figures/da_categories.png}
+    \caption{
+    \textbf{Evolution of pairwise intervention effects from proxy to reference.}
+    We categorize each pairwise comparison according to whether the absolute performance gap between the two variants is within a tolerance of $\epsilon=0.5$ percentage points at the proxy and at the reference.
+    In \emph{tie--tie}, the variants remain within the tolerance at both. In \emph{difference--tie}, a proxy-scale difference disappears at the reference. In \emph{tie--difference}, a difference emerges only at the reference. In \emph{difference--difference}, the variants remain separated at both.
+    Left: category fractions across proxy model sizes relative to the 1.7B reference model.
+    Right: category fractions across training checkpoints for the 350M model relative to its final checkpoint.
+    }
+    \label{fig:effect_categories}
+\end{figure}
+
+
+With larger and later proxies, we can tell more reliably whether an intervention remains consequential at the reference point (Figure~\ref{fig:effect_categories}). For DA-size, \emph{tie--difference} cases decrease with model size while \emph{difference--difference} cases increase, so fewer of the effects that persist at 1.7B go undetected at larger proxies. \emph{Difference--tie} remains comparatively stable: some proxy-scale differences still disappear at the reference. The same pattern appears across training checkpoints, where \emph{tie--difference} decreases and \emph{difference--difference} increases with training progress. This suggests that, even when exact ranking recovery remains weak, larger models and later checkpoints give a better indication of whether an intervention will matter at the reference point.

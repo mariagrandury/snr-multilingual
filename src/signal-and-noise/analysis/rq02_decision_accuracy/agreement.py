@@ -40,7 +40,7 @@ mono-axis pairs (rule 15): the current rule; a tied pair counting one half
 (= (1 + tau_a) / 2); the pairs the reference ties dropped; and the pairs whose
 reference gap exceeds K x the task's reference checkpoint noise (rule 4,
 `utils.checkpoint_noise` on the 80-100 % window, mean over the 1.7B runs) or
-K x sqrt(2) x its seed sd (rq05's `seed_sd`, rq02_decisive_pairs' threshold),
+K x sqrt(2) x its seed sd (rq05's `seed_sd`; rq02_decisive_pairs reads `utils.replicate_seed_sd`),
 K in (1, 2). A cell needs MIN_PAIRS kept pairs (rule 5). Means over tasks,
 per population (accuracy, the bBPB twins, both, per-language BPB), on each
 variant's own cells and on the cells every variant defines (rule 13):
@@ -446,7 +446,7 @@ def equivalence(d: pd.DataFrame, out_dir: Path) -> None:
     t = sens[sens["statistic"] == "tau_b"]
     same = 1 - t["flip_vs_da"].sum() / t["cells"].sum()
     lines = ["\\begin{tabular}{l" + "r" * (len(sizes) + 3) + "}", "\\toprule",
-             f" & \\multicolumn{{{len(sizes) + 1}}}{{c}}{{Pearson $r$ across cells}} & Spearman & Same \\\\",
+             f" & \\multicolumn{{{len(sizes) + 1}}}{{c}}{{Pearson $r$ across values}} & Spearman & Same \\\\",
              f"\\cmidrule(lr){{2-{len(sizes) + 2}}}",
              "Statistics & All & " + " & ".join(sizes) + " & All & verdict \\\\", "\\midrule"]
     for x, y in CORR_PAIRS:

@@ -1,0 +1,57 @@
+\section{Generalization}
+\label{app:generalisation}
+
+We test whether the main findings hold with a larger reference, with larger public models, under a different training recipe, and in languages with few benchmarks. Table~\ref{tab:generalisation} summarizes the results.
+
+% provenance (src/signal-and-noise/analysis/rq10_size_generalisation/, outputs in pretraining/predictivity/review/): 3B DA-size and DA-target from review_full_grid.py (full_grid_3b_vs_1.7B.csv; DA-target over the nine evaluated tenths, rule 3, since 2026-12-10: -0.007 [-0.020, +0.004], the submission read five), matched ratio from the same script (matched_ratio_3b_vs_1.7B.csv); gap medians and ratio from review_gap_scale.py (gap_scale.csv); reliable families from review_reliable_families.py (reliable_families_out_of_sample.csv, which regenerates the 3B interval as [0.09, 0.15]; reviews/camera_ready_fixes.md, 'App. G numbers after the 2026-12-08 port'); 3B gate row: review_scale_definitions.py (scale_definitions_gate.csv, the current gate, intervals over benchmark families resampled); the submission printed 66% -> 83%, 612 -> 778 of 933 (ledger arr-review-numbers.md L19)
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lll}
+\toprule
+Check & Comparison & Result \\
+\midrule
+3B reference & Tasks above chance, 1.7B $\to$ 3B (6 configurations) & 64\% [48, 79] $\to$ 83\% [75, 91] (600 $\to$ 783 of 938) \\
+& DA-size, 3B $-$ 1.7B reference, matched size ratio & +0.00 [$-$0.02, +0.02] \\
+& DA-target, 3B $-$ 1.7B reference & $-$0.01 [$-$0.02, +0.00] \\
+& Median gap between configurations, 3B / 1.7B & $\times$0.94 [0.72, 1.37] \\
+& Reliable families (chosen without 3B) $-$ others, against 3B & +0.12 [0.09, 0.15] \\
+\midrule
+Public models & Tasks above chance, 11 models of 7--70B (40--72 of 74 tasks) & 88--99\% [75, 100] (1.7B: 64\% [45, 83]) \\
+\midrule
+English-share ladder & DA-size change with proxy size, 175M $\to$ 600M (fixed tasks) & +0.03 [$-$0.03, +0.10] \\
+& Tasks above chance, 175M $\to$ 1B & +8.7 pp [1.0, 18.0] \\
+& Rank correlation of 9 families by DA with our ladder, both against 1B & $\rho = 0.70$ [0.53, 0.88] \\
+\midrule
+Coverage & DA-size at 1B, high- $-$ low-coverage languages & +0.09 [$-$0.08, +0.23] \\
+\bottomrule
+\end{tabular}}
+\caption{\textbf{Generalization checks.} Accuracy tasks and single-axis pairs unless stated. Brackets give 95\% bootstrap intervals that resample tasks (3B), benchmark families (public models and English-share ladder, except the rank correlation, which resamples tasks within the fixed families), or languages and configurations (coverage). The 3B intervals, except the gap ratio's, do not resample the six configurations, so changes below about 0.15 cannot be ruled out.}
+\label{tab:generalisation}
+\end{table*}
+
+\paragraph{With a 3B reference, more tasks are measurable, and agreement is not detectably higher.}
+\label{app:rq10_size_generalisation}
+We extend six deep configurations to 3B at seed 1904 (scheme A at $K \in \{8, 15, 30, 50\}$ and scheme B at $K \in \{8, 15\}$) and compare the 3B and 1.7B references on the same decisions. More tasks pass the threshold at 3B, mostly letter-format Belebele, Global-MMLU and INCLUDE tasks (Figure~\ref{fig:app_rq00_chance_shared}), but ranking agreement is not detectably higher. On identical single-axis decisions, 90M--1B proxies reach an accuracy DA-size of 0.50 against either reference (95\% intervals within [0.48, 0.52]; intervals resample tasks). On per-language BPB they reach 0.77 [0.70, 0.83] against 3B and 0.80 [0.74, 0.86] against 1.7B (difference $-$0.03 [$-$0.11, +0.02]). Here, unlike Eq.~\ref{eq:decision-accuracy}, a tie on both sides counts as a miss (0.4--0.5\% of accuracy decisions, both references alike). At a matched proxy-to-reference size ratio (90M--1B against 1.7B, 175M--1.7B against 3B), the accuracy difference stays +0.00 [$-$0.02, +0.02], and the 1.7B proxy itself reaches 0.51 [0.49, 0.54] against 3B (single-axis pairs). Figure~\ref{fig:app_rq2_3b_compare} shows the same at every checkpoint. The gaps between configurations may explain this. Their median stays at 0.63--0.78 pp from 90M to 3B (95\% intervals within [0.50, 1.02], resampling tasks and configurations; 3B against 1.7B: $\times$0.94 [0.72, 1.37]), so the decisions are not detectably clearer at the larger reference. The benchmark families selected as reliable against 1.7B without the 3B runs (ARC, Global-MMLU, HellaSwag, LAMBADA, M-MMLU, MMMLU and XStoryCloze) keep their advantage against 3B as a group, although ARC, LAMBADA and XStoryCloze have no detectable advantage on their own. Both references share the configurations and proxies, so this check is not independent of the selection.
+
+\paragraph{Most tasks are measurable on public models.}
+We evaluate 11 public base models of 7--70B from five families (Gemma~3, Qwen3, OLMo~2, OLMo~3 and Apertus; \citealp{gemma_team_gemma_2025,yang_qwen3_2025,olmo_2_olmo_2024,olmo_olmo_2025,apertus_apertus_2025}) on the tasks they share with our ladder (40--72 of 74 per model), in the original answer formats.
+Each is above chance on 88--99\% of the tasks we scored it on (95\% intervals within [75, 100]), against 64\% [45, 83] for our 1.7B models on all 74 tasks (benchmark families resampled). Smaller models of the same families (1--1.7B, 72 tasks each) range from 65\% [49, 80] (Gemma~3 1B) to 93\% [85, 98] (Qwen3 1.7B). These models differ from ours in data, token count and architecture at once. With them, we see that measurability keeps rising with scale in a broad sense, but we cannot tell whether ranking agreement does.
+
+\paragraph{The scale trends and benchmark ordering are consistent on a ladder that varies the English share.}
+We pretrain a separate ladder of 36 models, the English-share ladder: 30\%, 60\% or 90\% English, 175M to 1B parameters, and three seeds per configuration, one of them partly scored with the Megatron-LM evaluation backend instead of vLLM (one 175M checkpoint scored with both differs detectably on none of 68 tasks). Its reference is 1B. The only decision on it is the English share: three configurations, so three pairs per size and seed. We trained it on FineWeb-Edu and FineWeb2-HQ data, with 103B tokens at every size, and evaluated it with a different harness version, so we compare it with our ladder as a replication and never pool the two. From 175M to 600M on a fixed task set, DA-size does not detectably rise (Table~\ref{tab:generalisation}; ours, against 1B: $-$0.01 [$-$0.05, +0.02]). The share of tasks above chance rises from 175M to 1B (ours: 13.3 pp [6.0, 22.0]), and letter-format tasks stay at chance on both ladders. With 175M and 350M proxies against 1B on both ladders, benchmark families rank similarly by DA-size: $\rho = 0.70$ [0.53, 0.88] over nine families (tasks resampled within the fixed families; 0.57--0.95 leaving one family out). HellaSwag and ARC are among the three most reliable on both, and XNLI and XCOPA among the three least. Against our 1.7B reference, with 350M and 600M proxies (similar size ratios), the correlation is 0.54 [0.25, 0.75] over ten families (0.37--0.85 leaving one family out). The English-share decision of that ladder tends to reach a higher DA-size than the single-axis decisions of our ladder, with the same proxies and the 1B reference. It reaches 0.66--0.72 (intervals within [0.50, 0.83], not resampling its three configurations), against 0.53--0.54 on ours (within [0.48, 0.61]), a difference of +0.12 [$-$0.05, +0.27], +0.19 [0.06, 0.31] and +0.18 [0.04, 0.31] at 175M, 350M and 600M (the two ladders resampled independently). A higher value would be consistent with its configurations differing more. At 175M--1B their median gap is 1.8--2.2 single-run seed standard deviations (within [1.3, 3.5], benchmark families resampled), against 1.2--1.4 on the single-axis decisions of our ladder (175M, 600M and 1B, the sizes with replicate seeds, within [1.1, 1.6], tasks and configurations resampled). Both intervals hold the seed SD fixed. % source: src/signal-and-noise/analysis/rq02_decision_accuracy/pretraining/predictivity/review/english_share_replication_da_size_trend_both_axes.csv (sweep '36-sweep - ladder', all gated, mono-axis, ref 1B) and english_share_replication_effect.csv (review_english_share_replication.py); ladder gap: rq10_size_generalisation/pretraining/predictivity/review/scale_trend_effect_vs_seed_sd_both_axes.csv (review_scale_trend.py; block ladder, fixed, accuracy, mono-axis)
+This unit is the standard deviation of one run's score, not the seed SD of a difference in Appendix~\ref{app:da-sensitivity}.
+
+% provenance: coverage values from src/signal-and-noise/analysis/rq02_decision_accuracy/review_coverage_split.py (pretraining/predictivity/review/coverage_split_da_size_mono_axis.csv, accuracy, per task)
+\paragraph{DA-size is not detectably lower in languages with few benchmarks.}
+We compare the 11 trained languages with at most six benchmarks against the 11 with at least 13, on the same decisions: the four single-axis pairs among the $K=50$ configurations, which are trained on every language. With 1B proxies on accuracy, DA-size is 0.49 [0.40, 0.64] in the low-coverage group and 0.58 [0.49, 0.70] in the high-coverage group (Table~\ref{tab:generalisation}). The difference also stays within noise with 600M proxies ($-$0.02 [$-$0.14, +0.10]) and with a different split ($\le$8 against $\ge$10 benchmarks, +0.07 [$-$0.06, +0.17]). Coverage is confounded with training data, since the low-coverage languages are mostly the lowest-resource ones. With only four pairs, differences below about 0.25 would go undetected. Per-language benchmark counts are on the project page \textbf{[TODO: confirm upload]}.
+
+% provenance: figures/rq2_3b_compare.png from documents/paper/figures/make_rq2_3b.py, which reads a frozen ladder frame of the six 3B configurations from the 2026-10-11 report (src/signal-and-noise/data/rq2_3b/frame6.pkl, git-ignored), not the report the other figures read; its caption counts (553 tasks, 394 bBPB) are recomputed from rq2_3b*_reliability.csv there
+\begin{figure*}[tp]
+\centering
+\includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figures/rq2_3b_compare.png}
+\caption{\textbf{Against a 3B reference, decision accuracy is no higher than against the 1.7B one.} Figure~\ref{fig:rq2} on the six configurations trained at 3B, against the 3B (top) and the 1.7B (bottom) final checkpoints. Both rows use the nine single-axis pairs of these configurations and the 553 tasks that pass the median-DA selection of Figure~\ref{fig:rq2} under both references (394 of them bBPB, which the $K=30$ 3B model lacks), so they differ in the reference alone. \textbf{(a)} DA-size. Only the language-count axis has three or more pairs. \textbf{(b)} DA-ckpt, which does not depend on the reference. \textbf{(c)} DA-target.}
+\label{fig:app_rq2_3b_compare}
+\end{figure*}

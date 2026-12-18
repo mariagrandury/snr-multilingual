@@ -24,9 +24,9 @@ the proxy and at 1.7B (the gate).
 
 ## Key finding
 
-**Snapshot:** ladder report 2026-10-10 04:31 (acc_norm on the cloze-format
-originals), outputs of the 2026-10-10 refresh (detrended checkpoint noise),
-prose re-read 2026-10-10, on the pool above. Every number below is
+**Snapshot:** tables committed on 2026-10-11 (5b59bd31; acc_norm on the
+cloze-format originals, detrended checkpoint noise), Key finding re-read
+against them on 2026-12-09, on the pool above. Every number below is
 read from the CSV beside the figure it describes.
 
 ![Scale convergence, overall](pretraining/predictivity/scale_convergence_da_size_multi_axes.png)
@@ -35,19 +35,19 @@ read from the CSV beside the figure it describes.
 ([figure 1](#1-the-full-population-a-smaller-model-is-close-to-chance)).*
 
 - **A smaller fully trained model ranks the design variants close to
-  chance.** On benchmark accuracy alone, DA-size is 0.51, 0.53, 0.52, 0.54 and
-  0.56 from 90M to 1B (mean over 359–553 gated tasks,
+  chance.** On benchmark accuracy alone, DA-size is 0.51, 0.53, 0.53, 0.54 and
+  0.56 from 90M to 1B (mean over 368–555 gated tasks,
   `da_size_definition_sensitivity_multi_axes.csv`), and no proxy comes near the
   0.90 threshold (table: app_rq02_definition_sensitivity).
 - **The pooled line in the figure adds the bBPB twins at every size and is
-  flat.** It reads 0.59, 0.57, 0.58, 0.58, 0.58 (90 % jackknife ± 0.02–0.03)
-  over 1175–1369 tasks, all 816 twins among them at every size. A bBPB twin
+  flat.** It reads 0.58, 0.57, 0.58, 0.58, 0.58 (90 % jackknife ± 0.02)
+  over 1274–1461 tasks, all 906 twins among them at every size. A bBPB twin
   scores the same benchmark items by the bits per byte of the gold answer.
   Because every size has all of them, the task count now moves with the gate
   alone.
 - **Bits per byte ranks like the reference and accuracy does not.** Per-language
-  BPB reads 0.95, 0.95, 0.91, 0.73, 0.92 from 90M to 1B (mean over 50
-  per-language tasks) and `bpb_macro` 0.94–0.97 (figure: app_rq02_bbpb_acc_gate).
+  BPB reads 0.94, 0.94, 0.89, 0.74, 0.92 from 90M to 1B (mean over 50
+  per-language tasks) and `bpb_macro` 0.95–0.98 (figure: app_rq02_bbpb_acc_gate).
   The bBPB twins sit in between. From a proxy's final checkpoint they predict
   the 1.7B accuracy ranking at 0.58–0.60, which is +0.12 over accuracy at 90M
   and +0.03 at 1B.
@@ -108,7 +108,7 @@ A facet pair shares one table: `<name>_by_benchmark_<pair set>.png` and
 **Setup.**
 - **Measured.** We measure DA-size, the share of design pairs that a proxy's final checkpoint (90M–1B) orders like the 1.7B reference's.
 - **Models and pairs.** We use the seed-1904 runs of every language setting, ladder and data build. A pair differs on one design axis or several.
-- **Tasks.** The tasks are the benchmark tasks above chance at the proxy and at 1.7B with at least three comparable pairs, their bBPB twins (the gold answer's bits per byte on the same items, figure: app_rq02_bbpb), and the per-language BPB of the 50 trained languages.
+- **Tasks.** The tasks are the benchmark tasks above chance at the proxy and at 1.7B with at least three comparable pairs, their bBPB twins (the gold answer's bits per byte on the same items) (figure: app_rq02_bbpb), and the per-language BPB of the 50 trained languages.
 - **How.** A line divides matching by comparable decisions, summed over its tasks.
 - **Breakdowns.** We map DA per benchmark and language (figures: app_rq02_da_by_language, app_rq02_da_size_by_language_per_proxy). We pick, out of sample, the tasks with median DA-size or DA-ckpt ≥ 0.66 (figures: app_rq02_rq2_crossfit, app_rq02_decision_accuracy_crossfit). We compare the proxies with the agreement of two seeds of one design (figure: app_rq02_seed_uncertainty).
 
@@ -2320,3 +2320,16 @@ Key findings:
 Follow-ups:
 
 - **A fixed population per panel of the full figures.** The `by_L` and per-axis figures have the same moving task sets.
+
+## ARR review scripts
+
+Each answers one reviewer question; the paper and the ledger (`documents/paper/reviews/details/arr-review-numbers.md`) quote them. All run in the "ARR review" pass of `run_all_predictivity.sh` and write to `pretraining/predictivity/review/`.
+
+- `review_regret.py`: what a wrong proxy decision costs at the 1.7B reference, in accuracy points or % of bBPB/BPB (`regret_*`).
+- `review_cost.py`: what a proxy costs, what its wrong decisions cost, and when it pays; reuses `review_regret.py`'s population (`cost_*`).
+- `review_coverage.py`: DA-size by resource tier and benchmark coverage, for the low-resource languages (`coverage_*`, except the split below).
+- `review_coverage_split.py`: languages with few against many benchmarks on the same decisions, and the tiers regrouped by scheme B (App. G; `coverage_split_*`, `pairs_per_task_quantiles_1B.csv`).
+- `review_english_share.py`: decision accuracy on the 36-model English-share sweep, another recipe and harness, never pooled with the ladder (`english_share_*` without `replication`).
+- `review_english_share_replication.py`: the ladder's findings read the same way on that sweep, side by side (`english_share_replication_*`; the trend table's `36-sweep - ladder` rows are the difference at the same proxy and 1B reference, the two sweeps' family bootstraps drawn independently, and the effect table carries a family-bootstrap interval of its median).
+- `review_early_small_ci.py`: the 95 % task-bootstrap interval of every DA-ckpt and DA-goal point of the paper figure, and of the per-language BPB DA-goal line (`early_small_da_all_ci_both_axes.csv`, from `by_L._summary`, whose `lo`/`hi` every early-small table now carries).
+- `review_finals_effect.py`: how much `utils.finals` keeping non-final bBPB rows moves the paper's DA-size table (`finals_effect*`).

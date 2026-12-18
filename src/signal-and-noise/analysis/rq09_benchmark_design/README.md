@@ -175,7 +175,11 @@ table while 1.7B is missing):
 - **Phase B: item lengths.** [length_features.py](length_features.py) pulls
   100 English/default items per family from each benchmark's HF dataset and
   computes character-length statistics for the context and the options,
-  which we correlate with SNR.
+  which we correlate with SNR. Its outputs, `length_features.csv` and
+  `sample_items.json`, come from a one-off network pull: no driver step runs
+  it (it streams the HF datasets), so a refresh never rewrites them and
+  `scripts/refresh_analysis.sh` exempts them from the orphan list. Re-run it
+  by hand from `src/signal-and-noise` to change them.
 
 **Mechanism (a hypothesis).** We hypothesize that reliability depends on the
 *answer space* rather than on curation. A benchmark would be sharper when the
@@ -316,6 +320,90 @@ Follow-ups:
 - The per-language ranking restricted to languages with at least five tasks, since several extremes rest on very few tasks (Bosnian 1, Slovenian 3, Malayalam 4).
 - The per-language ranking within one family with wide coverage (`rfgm_belebele`, 59 tasks), to separate a language effect from the set of benchmarks a language happens to have.
 
+## Benchmark agreement: within a benchmark and across benchmarks (review, third pass)
+
+Pool `predictivity` finals (seed 1904, every ladder and data build, 90M–1.7B), from the review pickle of the driver's ARR lane, snapshot: the 2026-12-08 pickle; [review3_benchmark_agreement.py](review3_benchmark_agreement.py). Mono-axis design pairs (77), trained languages, parent tasks, gated at the size read (rule 1), ≥ 3 shared pairs per task pair (rule 5). Two tasks *agree* on a design pair when the signs of their score gaps match (2 × agreement − 1 is Kendall's τ up to ties). Intervals: 95 %, two-way cluster bootstrap over benchmark bases (a benchmark with its twins; for cross-benchmark readings the target's base) and design pairs; a single benchmark's interval resamples design pairs only. Pooled values weight each benchmark equally. The English-text families (INCLUDE v2 EN, CulturalBench, BLEnD) are kept in the within reading only.
+
+![Within- against between-benchmark agreement](pretraining/predictivity/review3/review3_within_vs_between_agreement_mono_axis.png)
+
+Key findings (`review3_agreement_summary_mono_axis.csv`, `review3_within_benchmark_agreement_mono_axis.csv`):
+
+- **The language versions of an accuracy benchmark agree barely more than two benchmarks of one language do.** At 1.7B, within 0.57 [0.52, 0.63] against between 0.53 [0.50, 0.57] (difference +0.04 [−0.02, +0.09], 26 benchmarks); over the proxies 0.53 against 0.51 (+0.01 [−0.04, +0.06]). The same items scored by another formulation or as bBPB (twins) agree at 0.59 [0.54, 0.64]: accuracy noise alone caps agreement near 0.6.
+- **Scored as bits per byte, the same benchmarks are internally consistent.** bBPB within 0.70 [0.66, 0.75] against between 0.57 (+0.13 [+0.09, +0.17], 29 benchmarks), and per-language BPB 0.84 [0.77, 0.92] across its 50 languages (+0.24 [+0.16, +0.32] over accuracy tasks of the same language). ARC: accuracy 0.54 [0.50, 0.58], bBPB 0.67 [0.62, 0.73]; Global-MMLU RF 0.63 → bBPB 0.72.
+- **HellaSwag is the one internally consistent accuracy benchmark with many languages:** 0.80 [0.72, 0.87] at 1.7B over 26 languages (+0.20 [+0.12, +0.28] over between), rising from 0.57 at 90M to 0.73 at 1B. LAMBADA (0.68, 5 languages) and PAWS-X (0.66, 5) follow. Belebele RF (0.52, 49 languages), the INCLUDE twins (0.47–0.49), MultiBLiMP (0.49, 34) and Global PIQA parallel (0.45, 7) sit at or below chance.
+- **Format does not make an accuracy benchmark consistent:** original format 0.59 [0.52, 0.68], RF (cloze) 0.53 [0.41, 0.62], LLM-RF 0.49 [0.45, 0.52] at 1.7B. The original-format group is not the letter MCQs, which the gate removes (original Belebele has 3 languages above chance at 1.7B and agrees at 0.33 across them; original Global-MMLU has no two). The commonly used seven: within 0.62 [0.52, 0.76], between 0.56.
+
+GitHub: [review3_within_vs_between_agreement_mono_axis.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_within_vs_between_agreement_mono_axis.png) · [review3_within_vs_between_agreement_mono_axis.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_within_vs_between_agreement_mono_axis.csv) · [review3_agreement_summary_mono_axis.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_agreement_summary_mono_axis.csv) · [review3_within_benchmark_agreement_mono_axis.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_within_benchmark_agreement_mono_axis.csv)
+
+Follow-ups:
+
+- A seed-null agreement (two seeds of one design on two languages) on the replicate cells, to read 0.57 against what noise alone gives.
+- Within agreement restricted to the high-resource languages, since the language count goes with lower agreement (below).
+
+The figure above leaves open whether a benchmark's proxy ranking predicts *another* benchmark at the reference, which is what a practitioner who evaluates on one benchmark and ships on another relies on.
+
+![Cross-benchmark DA-size over the commonly used benchmarks](pretraining/predictivity/review3/review3_cross_benchmark_da_size_common_mono_axis.png)
+
+![Predictors against the targets' own DA-size](pretraining/predictivity/review3/review3_predictor_da_size_mono_axis.png)
+
+Key findings (`review3_cross_benchmark_da_size_summary_mono_axis.csv`, `_by_language_`, `_predictors_`, `_matrix_mono_axis.csv`; DA-size, no reliability filter, mono-axis pairs, X gated at the proxy and Y at 1.7B, same language):
+
+- **On every gated accuracy target, the target's own DA-size is 0.53 [0.49, 0.57] (90M–1B pooled), and another accuracy benchmark of the same language does no better than chance**: 0.50 [0.48, 0.52] (−0.03 [−0.06, 0.00] against own). The same holds at every proxy (own 0.52–0.54, other 0.49–0.51).
+- **Per-language BPB at a proxy predicts the 1.7B accuracy rankings better than the benchmarks predict themselves**: 0.58 [0.54, 0.63], +0.05 [+0.01, +0.09] over the targets' own DA-size on the same cells, at every proxy but 600M (+0.06 at 90M–175M, +0.02 at 600M). On the commonly used targets: BPB 0.63 [0.56, 0.70] against own 0.57 [0.51, 0.64].
+- **HellaSwag is the best accuracy predictor of other benchmarks**: 0.58 [0.54, 0.62] on 34 targets, +0.05 [+0.01, +0.08] over their own DA-size; its bBPB twin +0.04 [0.00, +0.08]. In the matrix, HellaSwag and BPB predict MMLU RF (0.68, 0.69) and Global-MMLU RF (0.66, 0.66) better than these predict themselves (0.59, 0.57). Belebele RF predicts itself worse than chance (0.48, 49 languages), and BPB reaches 0.57 on it.
+- **Some benchmarks rank the designs against the others**: BBH (MCQ) 0.39 [0.35, 0.43], TruthfulQA-Multi (MC1) 0.43 [0.38, 0.47], TokSuite 0.44 [0.42, 0.47], ACP-Bench (MCQ) RF 0.45 [0.43, 0.47], Global PIQA parallel 0.46 [0.43, 0.50] on 17–30 targets. Most of these are English-only, so they meet the other benchmarks in English alone.
+- **No language stands out** (`_by_language_`): other minus own is within ±0.05 of zero in 37 of the 49 languages, with intervals of ±0.1–0.4 outside the high-resource ones; English −0.04 [−0.08, −0.01] and Spanish −0.05 [−0.10, −0.00] are the only intervals that exclude 0.
+- **The conclusions survive the two target filters** (`review3_cross_benchmark_da_size_{summary,predictors}_by_target_filter_mono_axis.csv`, 90M–1B pooled). Above chance at the proxy as well as at 1.7B (37 targets, 50 languages): own 0.53 [0.49, 0.57], another accuracy benchmark 0.50 [0.48, 0.52] (−0.03 [−0.06, −0.00]), per-language BPB 0.59 [0.55, 0.64] (+0.07 [+0.02, +0.10]), HellaSwag +0.07 [+0.03, +0.10] on 31 targets. On the paper's `above_66_either` targets (21 targets, 43 languages; mono-axis reliability, above chance at proxy and 1.7B): own 0.61 [0.54, 0.68], another accuracy benchmark 0.54 [0.50, 0.58] (−0.07 [−0.13, −0.02]), per-language BPB 0.67 [0.61, 0.74] (+0.06 [−0.01, +0.13]), HellaSwag 0.68 [0.62, 0.74] on 15 targets (+0.08 [+0.04, +0.12]), its bBPB twin +0.06 [+0.02, +0.11].
+- **What changes under the filter:** BPB's lead keeps its size (+0.05 → +0.06) but its interval now includes 0. The filter selects targets on their own DA-size (CLAUDE.md #17), which lifts own (0.53 → 0.61) and not the cross readings, so it is stacked against the predictors. Another benchmark moves off chance (0.54), still below own. HellaSwag's lead is the reading that holds under every target set.
+
+GitHub: [review3_cross_benchmark_da_size_common_mono_axis.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_cross_benchmark_da_size_common_mono_axis.png) · [review3_cross_benchmark_da_size_common_mono_axis.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_cross_benchmark_da_size_common_mono_axis.csv) · [review3_predictor_da_size_mono_axis.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_predictor_da_size_mono_axis.png) · [review3_predictor_da_size_mono_axis.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_predictor_da_size_mono_axis.csv) · [review3_cross_benchmark_da_size_summary_mono_axis.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_cross_benchmark_da_size_summary_mono_axis.csv) · [review3_cross_benchmark_da_size_matrix_mono_axis.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_cross_benchmark_da_size_matrix_mono_axis.csv) · [review3_cross_benchmark_da_size_summary_by_target_filter_mono_axis.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_cross_benchmark_da_size_summary_by_target_filter_mono_axis.csv) · [review3_cross_benchmark_da_size_predictors_by_target_filter_mono_axis.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_cross_benchmark_da_size_predictors_by_target_filter_mono_axis.csv)
+
+Follow-ups:
+
+- A selection-free version of the reliable targets (chosen on half the design pairs, read on the other half), which would remove the filter's bias toward own.
+- Per-language BPB at a proxy against bBPB targets at 1.7B, which would separate "BPB is less noisy" from "BPB measures what the benchmarks measure".
+
+The two readings above are drawn as the two proposed appendix tables, every scoring side by side (accuracy, bBPB, per-language BPB); each cell is the estimate with its 95 % interval, * where the interval excludes 0.5 (an agreement) or 0 (a difference).
+
+![Agreement by scoring](pretraining/predictivity/review3/review3_agreement_by_scoring_heatmap_mono_axis.png)
+
+![Cross-benchmark DA-size by target scoring and target filter](pretraining/predictivity/review3/review3_cross_benchmark_da_size_by_target_heatmap_mono_axis.png)
+
+Key findings (`review3_agreement_by_scoring_heatmap_mono_axis.csv`, `review3_cross_benchmark_da_size_by_target_heatmap_mono_axis.csv`, `review3_cross_benchmark_da_size_summary_by_target_scoring_mono_axis.csv`):
+
+- **The scoring decides consistency.** Within-benchmark agreement at 1.7B: accuracy 0.57 [0.52, 0.63], bBPB 0.70 [0.66, 0.75], per-language BPB 0.84 [0.77, 0.92]; within minus between +0.04 [−0.02, +0.09], +0.13 [+0.09, +0.17], +0.24 [+0.16, +0.32]. Over the proxies accuracy falls to 0.53 [0.46, 0.59] while bBPB (0.70) and BPB (0.82) hold.
+- **Own DA-size by target scoring** (90M–1B): accuracy 0.53 [0.49, 0.57], bBPB 0.59 [0.55, 0.63], per-language BPB 0.82 [0.75, 0.88]. Another accuracy benchmark is at chance on accuracy and bBPB targets (0.50, 0.51) and 0.57 [0.55, 0.58] on BPB targets.
+- **Per-language BPB and HellaSwag beat the targets' own DA-size on accuracy targets only.** On bBPB targets per-language BPB ties own (0.00 [−0.03, +0.03]) and HellaSwag too (−0.01 [−0.05, +0.02]); on BPB targets nothing beats own (HellaSwag −0.06 [−0.10, −0.01]). So the BPB lead is a statement about how noisy accuracy is, not about BPB measuring the benchmarks better.
+
+GitHub: [review3_agreement_by_scoring_heatmap_mono_axis.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_agreement_by_scoring_heatmap_mono_axis.png) · [review3_agreement_by_scoring_heatmap_mono_axis.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_agreement_by_scoring_heatmap_mono_axis.csv) · [review3_cross_benchmark_da_size_by_target_heatmap_mono_axis.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_cross_benchmark_da_size_by_target_heatmap_mono_axis.png) · [review3_cross_benchmark_da_size_by_target_heatmap_mono_axis.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_cross_benchmark_da_size_by_target_heatmap_mono_axis.csv) · paper versions (bare, `style.save_paper`): [review3_agreement_by_scoring_heatmap_mono_axis_paper.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_agreement_by_scoring_heatmap_mono_axis_paper.png), [review3_cross_benchmark_da_size_by_target_heatmap_mono_axis_paper.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_cross_benchmark_da_size_by_target_heatmap_mono_axis_paper.png), [review3_cross_benchmark_da_size_common_mono_axis_paper.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_cross_benchmark_da_size_common_mono_axis_paper.png), [review3_within_vs_between_agreement_mono_axis_paper.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_within_vs_between_agreement_mono_axis_paper.png)
+
+At the level of single tasks (each benchmark × language task the unit, 95 % interval over design pairs) and grouped by script and category (each benchmark weighted equally, interval over benchmarks and design pairs):
+
+![By script](pretraining/predictivity/review3/review3_group_agreement_da_all_by_script_mono_axis.png)
+
+![By category](pretraining/predictivity/review3/review3_group_agreement_da_all_by_category_mono_axis.png)
+
+Key findings (`review3_task_agreement_da_all_mono_axis.csv`, `review3_group_agreement_da_all_mono_axis.csv`):
+
+- **Tasks that disagree with their own benchmark.** Of 416 accuracy tasks with ≥ 200 compared pairs at 1.7B, 109 agree with their benchmark's other languages above chance and 27 below it. The lowest are MultiBLiMP Swedish 0.16 [0.09, 0.26] and Danish 0.20 [0.10, 0.31], CulturalBench-easy RF Japan 0.29 [0.23, 0.35], Belebele LLM-RF Malay 0.29 [0.09, 0.43] and INCLUDE v2 (EN) Spanish-Jamaica 0.32 [0.23, 0.40]; the highest are the HellaSwag tasks (Indonesian, Dutch, Vietnamese 0.88 [0.83, 0.94]).
+- **Best and worst single-task cross-predictors** (the task at the proxies against every other accuracy benchmark of its language at 1.7B, ≥ 300 pairs). Median 0.50 for accuracy tasks (49 of 330 above chance, 66 below), 0.53 for bBPB (187 of 560 above, 43 below), 0.57 for per-language BPB (17 of 29 above, none below). The best are Russian and Indonesian: BPB Russian 0.68 [0.63, 0.72], XStoryCloze-ru bBPB 0.68, HellaSwag-ru 0.66 [0.62, 0.70]. The worst are the NoReC sentence tasks (0.23–0.31) and MultiBLiMP Swedish/Danish (0.20, 0.23), which rank the designs against the other Norwegian/Scandinavian benchmarks.
+- **By script the scoring ordering holds in all 15 scripts**: within at 1.7B bBPB > accuracy in every script (accuracy 0.44 Tamil to 0.57 Malayalam, bBPB 0.62–0.71, BPB 0.79–0.93). No script stands out on accuracy once the interval is read; romanized tasks (`_Latn` of non-Latin languages) are second lowest (0.47, after Tamil 0.44).
+- **By category (accuracy):** reading comprehension is the least consistent (within 0.45 [0.43, 0.51], own DA-size 0.48 [0.46, 0.51]), knowledge sits at 0.59 / 0.53, commonsense 0.60 / 0.54, and reasoning (BBH, ACP-Bench: own 0.44 [0.41, 0.46]) and sentiment (NoReC: 0.40 [0.37, 0.43]) are below chance. Most categories hold one to three benchmarks, so a category is mostly its benchmarks.
+
+GitHub: [review3_group_agreement_da_all_by_script_mono_axis.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_group_agreement_da_all_by_script_mono_axis.png) · [review3_group_agreement_da_all_by_category_mono_axis.png](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_group_agreement_da_all_by_category_mono_axis.png) · [review3_group_agreement_da_all_mono_axis.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_group_agreement_da_all_mono_axis.csv) · [review3_task_agreement_da_all_mono_axis.csv](https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis/rq09_benchmark_design/pretraining/predictivity/review3/review3_task_agreement_da_all_mono_axis.csv)
+
+Follow-ups:
+
+- A seed null at task level (the replicate cells), to tell a task that disagrees from a task that is only noisy.
+
+Characteristics (`review3_characteristics_agreement_mono_axis.csv`; Spearman ρ over accuracy benchmarks, 95 % bootstrap over benchmarks, descriptive: the characteristics are confounded):
+
+- **Item count is the only characteristic that orders both agreement readings**: within agreement ρ = 0.55 [0.13, 0.87] at 1.7B and 0.83 [0.65, 0.92] over the proxies (26–27 benchmarks), own DA-size 0.62 [0.36, 0.80], DA-size reached from other benchmarks 0.63 [0.37, 0.81].
+- **Translated against native construction does not raise consistency**: ρ = −0.17 [−0.61, +0.31] at 1.7B; over the proxies the source (translated from English) reads −0.39 [−0.71, −0.06], the one other interval that excludes 0. Option count, passage, domain and task type (skill: +0.17 [−0.29, +0.56]) do not. Task format cannot be tested (one lettered family with values).
+- **Benchmarks covering more languages are less consistent at 1.7B** (ρ = −0.45 [−0.74, −0.05]); the language count does not order DA-size. A consistent benchmark tends to be a better proxy (ρ with own DA-size 0.36 [−0.07, +0.74], 23 benchmarks), not significantly.
+
+Limitations: seed 1904 only (no seed null for agreement); pooled ratios weight a benchmark's comparisons by its shared design pairs, and English carries most cross-benchmark cells for the English-only benchmarks; many single-benchmark values rest on two to five languages; the unfiltered "other" readings mix near-chance targets; the target-filter tables read the same quantities on targets above chance at both sizes and on the `above_66_either` targets.
+
 ## TODO
 
 - [ ] Bootstrap CIs on the per-family SNR medians and on each Kruskal–Wallis H.
@@ -350,6 +438,12 @@ Follow-ups:
   against later-added benchmarks (both tables the paper prints).
 - `…/snr_per_family_ranked_paper_horizontal.png/.csv`: the family ranking with the families along x, the
   appendix page's headline figure ([analyze.py](analyze.py) `--paper`).
+- `…/review3/review3_*_mono_axis.csv/.png`: from [review3_benchmark_agreement.py](review3_benchmark_agreement.py)
+  (driver, ARR review lane), the within- and between-benchmark agreement, the cross-benchmark DA-size
+  (summary, per language, per predictor, the full predictor x target matrix, the commonly used set) and the
+  characteristics of both; the two table heatmaps (`review3_agreement_by_scoring_heatmap`, `review3_cross_benchmark_da_size_by_target_heatmap`), the
+  task-level table (`review3_task_agreement_da_all`), the language/script/category table and heatmaps (`review3_group_agreement_da_all*`),
+  the target-scoring and target-filter tables, and `_paper` twins of the heatmaps, the common matrix and the within/between figure.
 
 ## Extensions from other sweeps
 

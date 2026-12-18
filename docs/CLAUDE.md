@@ -55,7 +55,7 @@ Tabs of the MkDocs side:
   Benchmarks table reads `configs/multilingual_benchmarks.csv`, which the
   same hook publishes as `interactive/data/benchmarks.csv`. Its `in_paper`
   column (`analysed`, `screened` or empty, drawn as 🔬, 🔍 or -) says whether
-  the paper analyses the benchmark or only screened it (its Table 6): a row
+  the paper analyses the benchmark or only screened it (the submission's Table 6): a row
   is analysed when one of its harness tasks belongs to a benchmark of the
   `auto` group of `configs/tasks.json` (or its RF/LLM-RF version), screened
   when it belongs to `auto_probe` or `discarded`.
@@ -69,26 +69,60 @@ Tabs of the MkDocs side:
   both. The search plugin is off (`plugins: []`) until they are meant to be
   public: its box and index would expose them.
 
+Paper figure and table numbers in this file are the ARR submission's
+(`documents/paper_submission_arr.pdf`), which the site mirrors; the current
+paper numbers several appendix floats one or two higher.
+
 The Findings pages draw the paper's four main-text figures with the views of
 `interactive/views/paper.js` (`paperRq0`–`paperRq3`) from `paper_rq*.json`,
 which `scripts/site_data/paper.py` builds from the very tables the paper
 figures are drawn from; the Measurability page also shows the token-threshold
-table of `gate.js` (the paper's Table 7). A view that draws one panel of a
+table of `gate.js` (the submission's Table 7). A view that draws one panel of a
 paper figure reads it from the div: `data-viz="paperRq1" data-panel="a"` (or
 `"b"`) for Figure 2a/2b, `data-viz="paperRq2" data-panel="size"` (`"ckpt"`,
 `"target"`) for Figure 3a/3b/3c, each panel under the subsection it
 illustrates. Figures are centered in their box (`row()` in `paper.js`).
+The Findings pages also carry views from the archived pages, rewritten to open
+on the paper's appendix figure (submission numbering: `firstSize` Fig. 6, `reformulation` Fig. 7,
+`llmRewrite`, `gateMarginCalc`, `scalingCurves` Figs. 9–10 from
+`scaling_paper/*.json`, `englishRegimes` Fig. 11; `daChannels` Fig. 16,
+`ltCross` Fig. 15; `surrogatesVariants`
+Fig. 19, `surrogatesBench`, `surrogatesScoring` Fig. 20), with the paper's
+names; Table 4 (near ties) is the submission's Table 9 typed in, as no table of the
+pipeline holds it. `mkdocs_hooks.on_post_page` puts a `<noscript>` note in
+every chart box for readers without JavaScript. The page text is the paper's
+main text, word for word; the formal definition of the above-chance threshold
+(App. D.1) sits in a collapsed box on the Measurability page.
 Every figure opens on the paper's view (its task filter, formats and panels)
-and offers the other settings as buttons. Headings keep the paper's subsection
+and offers the other settings as buttons, except the two panels of paper
+Figure 2 (site Figures 10 and 11), which open on every task with bBPB, one dot
+per task, every benchmark, the paper's view one click away, and three that
+open on the slides' version: Figure 6 (`firstSize`, `data-panel="languages-x"`:
+languages on x, original versions only), Figure 13 (`englishRegimes`,
+`data-panel="r2"`: the paper's scatter, no Show switch) and Figure 18
+(`ltCross`, `data-open="family"`: the family view, its switch kept). Headings keep the paper's subsection
 titles, numbered 1.x–3.x for its Sections 4–6 (the Findings landing page says
 so). Figures and tables are numbered in site order (Home, Model ladder,
-Findings 1–3, Recommender, Benchmarks: Table 1 notation … Table 6 catalogue,
-Figure 1 mixtures … Figure 10 surrogates), each caption carries an anchor
-(`{ #figure-N }` / `{ #table-N }`), and a caption ends with "This figure/table
-corresponds to … from the paper." only when it has a paper counterpart. A new
-figure or table shifts the numbers after it: renumber the captions and the
-in-text references. The Access table and the Benchmarks Columns legend are not
-numbered. What is still open is in
+Findings 1–3, Recommender, Benchmarks: Table 1 notation … Table 7 catalogue,
+Figure 1 mixtures … Figure 22 surrogates by scoring). A chart's caption is
+not page text: it lives on its box, `<div class="viz" data-viz=… id="figure-N"
+data-caption="Figure N: Title." data-text="…" data-paper="Figure 3a">`, and
+`caption()` in `app.js` draws it inside the box as the title, the text, the
+view's own description (its last paragraph note, which follows the buttons)
+and "This figure corresponds to … from the paper." when `data-paper` is set.
+So `data-text` holds only what the view does not say. `mkdocs_hooks.py` puts
+the same caption in the box's `<noscript>` for readers without JavaScript.
+The markdown tables (Tables 1, 3, 4) keep a markdown caption with a
+`{ #table-N }` anchor. A new figure or table shifts the numbers after it:
+renumber the captions and the in-text references. The Access table and the
+Benchmarks Columns legend are not numbered. `interactive/views/slides.js`
+holds the drafts made for the slides (`ladderAxes`, `benchmarksConsidered`
+from `scripts/site_data/benchmarks_considered.py`, `evalFormats`, whose
+`data-panel="detailed"` version reads the option scores that
+`scripts/eval_formats_example.py` computes with a small public model and
+needs torch, so the site build does not run it). `mkdocs.yml` loads the file:
+the Model ladder page draws `ladderAxes` (Figure 2, its `data-panel="sizes"`
+layout) and `evalFormats` (Figure 3); `benchmarksConsidered` is on no page. What is still open is in
 `plan/website.md`. The rest of this section describes the archived pages in
 `findings_all/`: a page there reads its RQ's main JSON plus the JSON of its additional
 views (`scripts/site_data/<page>.py`, often several files, e.g.
@@ -130,7 +164,10 @@ the sitemap's `<lastmod>`, and no data file carries a build or report date.
 The text of `index.md` and of the three Findings pages is the paper's
 (abstract, the sections' Summary boxes, contributions, sections 4.1–6), so it
 follows the paper, not the analysis: when the paper's wording or numbers
-change, copy them over. After the figures are regenerated, re-check the
+change, copy them over. Until the camera-ready is final, the site's paper
+references (figure and table numbers, copied text, counts) are the ARR
+submission's (`568d0b93`); `documents/paper/reviews/camera_ready_fixes.md`
+lists what changes then. After the figures are regenerated, re-check the
 other hand-written numbers (no data file feeds them yet): the ladder counts
 in `ladder.md` (218 runs), `recommend.md`, and the archived pages in
 `findings_all/`. The 2026-10-10 sweep logged every such number with its

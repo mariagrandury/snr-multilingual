@@ -56,7 +56,7 @@ mpl.rcParams.update(S.RC)
 
 def transfer(fin: pd.DataFrame) -> pd.DataFrame:
     g0 = fin[(fin["seed"] == GRID_SEED) & (fin["ladder"] == "deep") & (fin["data"] == "A")
-             & (fin["kind"] == "bpb") & (fin["task"] != "bpb_macro") & (fin["size"] != LADDER_SIZES[0])]
+             & (fin["kind"] == "bpb") & (fin["task"] != "bpb_macro")]
     rows = []
     for L, g in g0.groupby("L"):
         piv = g.pivot_table(index="task", columns="size", values="primary_score")
@@ -117,7 +117,7 @@ def plot_transfer(t: pd.DataFrame, agg: pd.DataFrame, out_dir: Path) -> None:
     a1.plot(lim, lim, color=S.MUTED, lw=.8, ls="--")
     a1.set_xscale("log"); a1.set_yscale("log"); a1.set_xlim(lim); a1.set_ylim(lim)
     a1.set_xlabel("observed bits per byte at the reference"); a1.set_ylabel("predicted from one rung + pooled exponent")
-    a1.set_title(f"(b) one {LADDER_SIZES[1]} measurement, every language", loc="left")
+    a1.set_title(f"(b) one {LADDER_SIZES[0]} measurement, every language", loc="left")
     a1.legend(frameon=False, loc="upper left"); a1.grid(color=S.GRID, lw=.6); a1.set_axisbelow(True); S.clean(a1)
     fig.subplots_adjust(wspace=.4)
     S.save_figure(fig, out_dir, "rq5_transfer")
@@ -175,10 +175,10 @@ def generate_readme(pool: str, out_dir: Path, t: pd.DataFrame, agg: pd.DataFrame
                 continue
             k1, kmax = g.iloc[0], g.iloc[-1]
             bullets.append(
-                f"- **{lab[:1].upper()}{lab[1:]} languages ({int(k1.n)} (L, language) cases).** One {LADDER_SIZES[1]} rung "
+                f"- **{lab[:1].upper()}{lab[1:]} languages ({int(k1.n)} (L, language) cases).** One {LADDER_SIZES[0]} rung "
                 f"plus the pooled exponent predicts the reference within {fmt(100 * k1.transfer, 1)} % (median). "
                 f"With every proxy rung, the median error is {fmt(100 * kmax.transfer, 1)} % for the transferred "
-                f"exponent, {fmt(100 * kmax.own, 1)} % for the language's own fit and {fmt(100 * kmax.last, 1)} % for "
+                f"exponent, {fmt(100 * kmax.own, 1)} % for the language's own fit and {fmt(100 * kmax['last'], 1)} % for "
                 "the largest proxy's BPB taken as is.")
         ap = t.groupby("L")["alpha_pooled"].first()
         bullets.append("- **Pooled exponent α by L.** " + ", ".join(f"L{L} {fmt(v, 3)}" for L, v in ap.items()) + ".")

@@ -1,6 +1,6 @@
 \begin{tabular}{llrccccccrr}
 \toprule
- & & & \multicolumn{6}{c}{Training tokens of the language for 50\% / 90\% of the cells above chance} & & \\
+ & & & \multicolumn{6}{c}{Training tokens of the language for 50\% / 90\% of the evaluations above chance} & & \\
 \cmidrule(lr){4-9}
 Benchmark & Format & Lang. & 90M & 175M & 350M & 600M & 1B & 1.7B & Margin & Items \\
 \midrule
@@ -14,10 +14,10 @@ Belebele & Original & 48 & $>$4.6B & $>$8.8B & $>$17B & $>$30B & $>$47B & $>$84B
 \addlinespace
 BLEnD & Original & 3 & $>$4.6B & $>$8.8B & $>$17B & $>$30B & $>$47B & $>$84B & 0.032 & 500 \\
 \addlinespace
-CulturalBench-easy$^\dagger$ & Original & 7 & $\leq$3.1M / $>$4.6B & $>$8.8B & $>$17B & $>$30B & $>$47B & $>$84B & 0.138 & 32 \\
+CulturalBench-easy & Original & 7 & $\leq$3.1M / $>$4.6B & $>$8.8B & $>$17B & $>$30B & $>$47B & $>$84B & 0.138 & 32 \\
  & RF & 7 & $>$4.6B & $>$8.8B & $>$17B & $>$30B & $>$47B & $>$84B & 0.142 & 32 \\
 \addlinespace
-CulturalBench-hard$^\dagger$ & Original & 7 & $>$4.6B & $>$8.8B & $>$17B & $>$30B & $>$47B & $>$84B & 0.077 & 130 \\
+CulturalBench-hard & Original & 7 & $>$4.6B & $>$8.8B & $>$17B & $>$30B & $>$47B & $>$84B & 0.077 & 130 \\
 \addlinespace
 Global PIQA (parallel) & Original & 45 & $>$4.6B & $>$8.8B & $>$17B & $>$30B & $>$47B & 17B / $>$84B & 0.070 & 103 \\
 \addlinespace
@@ -30,7 +30,7 @@ INCLUDE & Original & 36 & $>$4.6B & $>$8.8B & $>$17B & $>$30B & $>$47B & $>$84B 
  & RF & 36 & 1.3B / $>$4.6B & 1.1B / $>$8.8B & 730M / 12B & 400M / 8.1B & 310M / 7.7B & 150M / 4.9B & 0.032 & 548 \\
  & LLM-RF & 36 & 750M / $>$4.6B & 520M / $>$8.8B & 430M / $>$17B & 250M / 13B & 180M / 10B & 79M / 4.9B & 0.032 & 546 \\
 \addlinespace
-INCLUDE v2 RF (EN)$^\dagger$ & RF & 42 & $\leq$440K / $>$4.6B & $\leq$860K / $>$8.8B & $\leq$1.7M / $>$17B & $\leq$3M / $>$30B & $\leq$4.6M / $>$47B & $\leq$8.2M / $>$84B & 0.024 & 886 \\
+INCLUDE v2 RF (EN) & RF & 42 & $\leq$440K / $>$4.6B & $\leq$860K / $>$8.8B & $\leq$1.7M / $>$17B & $\leq$3M / $>$30B & $\leq$4.6M / $>$47B & $\leq$8.2M / $>$84B & 0.024 & 886 \\
 \addlinespace
 INCLUDE v2 RF (OG) & RF & 42 & 880M / $>$4.6B & 880M / $>$8.8B & 510M / $>$17B & 310M / $>$30B & 200M / $>$47B & 92M / $>$84B & 0.024 & 886 \\
 \addlinespace

@@ -15,8 +15,9 @@ Two steps, cleanly separated:
    the evaluated-checkpoint snapshot is version-controlled.
 2. **Launch** with the standard `launch_evaluations.sh --script …` entry point.
    The new `snr-pretraining` / `snr-midtraining` / `snr-posttraining` modes set
-   `TASKS` to the right `tasks_*.txt` (pretraining and midtraining share
-   `tasks_pretraining.txt` — both are base-model evaluations) and switch the
+   `TASKS` to the right `tasks_*.txt` (`snr-pretraining` and
+   `snr-pretraining-full` both read `tasks_pretraining_full.txt`,
+   `snr-midtraining` reads `tasks_midtraining.txt`) and switch the
    W&B defaults to `mariagrandury-epflnlp/snr-experiments`. `snr-posttraining`
    additionally defaults `APPLY_CHAT_TEMPLATE=true` because the task set
    (ifeval, humaneval_instruct, …) requires a chat template on Instruct/SFT
@@ -111,7 +112,7 @@ bash scripts/launch_evaluations.sh snr-pretraining-full \
 ```
 
 `snr-pretraining-full` uses [tasks_pretraining_full.txt](tasks_pretraining_full.txt)
-(the dedup union of `tasks_pretraining.txt` + `tasks_pretraining_b.txt`)
+(120 tasks; it began as the union of two subset lists, no longer in the repo)
 and `runners/snr_pretraining_all.sh` enumerates the same 10 iters
 (2000, 6000, 12000, 18000, 22000, 28000, 34000, 38000, 44000, 50000)
 across every `apertus-{175M,350M,600M,1B}-fwEdu{30,60,90}` checkpoint.

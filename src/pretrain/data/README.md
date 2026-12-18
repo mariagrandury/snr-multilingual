@@ -14,7 +14,7 @@ which settings each one builds and at what sampling temperature all come from
   that scheme defines. A scheme with an `english` corpus in the registry
   (DCLMP, FWEB — the edu-filter axis at L=1) builds its own English instead of
   sharing scheme A's, and records which corpus in `<prefix>.source`. The temperature and every token target are derived from the
-  grid (92 B where a 1.7B trains, 52 B where the largest rung is 1B), so there
+  grid (165 B where a 3B trains, 92 B where the largest rung is 1.7B), so there
   is no `--temperature` flag. A finished build records its language list and
   temperature in `<prefix>.languages` and is refused if either has since
   changed — give the new scheme its own `--output_dir` instead of overwriting.

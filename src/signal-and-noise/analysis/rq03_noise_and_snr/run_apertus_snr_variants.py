@@ -43,8 +43,8 @@ meaningless values on bits per byte and the loss.
 Decision accuracy is not computed here: rq02 `compute_da.py` writes
 `da_all_per_task_both_axes.csv` first and this script joins its columns in front of the SNR
 ones. The pool's models come from `analysis.utils.build_snr_pool` (parent
-tasks and trained languages only, 90M dropped); there is no seed or external
-model option.
+tasks and trained languages only); there is no seed or external model
+option.
 
 `snr_variants_definitions.csv` carries each aggregator's title and formula.
 The `signal_xlabel` / `noise_xlabel` strings of AGGREGATION_FUNCTIONS are

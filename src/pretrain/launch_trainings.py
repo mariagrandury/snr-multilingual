@@ -59,8 +59,8 @@ Usage:
     python launch_trainings.py azure [filters]        # `source azure/env.sh` first
 
 Filters (both platforms): --arch {deep,shallow}, --activation {xielu,swiglu},
---optimizer {ademamix,muon}, --scheme {A,AT3,B,ZH,ES}, --size 350M[,175M,...],
---langs L, --seed N, --dry-run.
+--optimizer {ademamix,muon}, --scheme {A,AT3,B,ZH,ES,DCLMP,FWEB},
+--size 350M[,175M,...], --langs L, --seed N, --dry-run.
 
 Diagnostic overrides (CSCS only). Each needs a --size/--langs/--seed filter,
 turns the auto-eval watcher off and forces a diag- run name, so no grid cell
@@ -1384,7 +1384,9 @@ def main() -> None:
                              "L15, L30 and L50 as the temperature intervention, "
                              "which exists only at T=3), B (diversity-first "
                              "lists at L in {8, 15, 30}), ZH / ES (L2 with "
-                             "Chinese / Spanish instead of Russian). Each "
+                             "Chinese / Spanish instead of Russian), DCLMP / "
+                             "FWEB (L1 with DCLM minus the edu filter / "
+                             "FineWeb as the English). Each "
                              "reads its own <data_dir>/<subdir> and carries "
                              "its own name label, so schemes never collide.")
     parser.add_argument("--size", metavar="SIZES",

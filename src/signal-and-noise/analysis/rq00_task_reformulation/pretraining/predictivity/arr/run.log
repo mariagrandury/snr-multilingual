@@ -1,0 +1,4 @@
+  File "/Users/mariagrandury/Projects/epfl/snr-multilingual/src/signal-and-noise/analysis/rq00_task_reformulation/arr_reformulation_validity.py", line 150
+    print("
+          ^
+SyntaxError: unterminated string literal (detected at line 150)

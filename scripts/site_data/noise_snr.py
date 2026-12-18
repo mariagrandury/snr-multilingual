@@ -20,17 +20,15 @@ import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src/signal-and-noise"))
+sys.path.insert(0, str(REPO / "scripts"))
 from analysis import paths  # noqa: E402
 from analysis.grids import paper_name  # noqa: E402
 from analysis.utils import BBPB, assign_language, benchmark_family  # noqa: E402
+from build_site_data import num as _r  # noqa: E402
 
 PRED = "pretraining/predictivity"
 SEEDS = "pretraining/predictivity_seeds"
 SIZES = ["90M", "175M", "350M", "600M", "1B", "1.7B"]
-
-
-def _r(x, d=5):
-    return None if pd.isna(x) else round(float(x), d)
 
 
 def kind(task: str) -> str:
@@ -53,7 +51,7 @@ def build() -> dict:
             if pd.isna(snr) or snr <= 0:
                 continue
             det, raw = r.get(f"ckpt_noise_detrended_{s}"), r.get(f"ckpt_noise_raw_{s}")
-            rows.append([idx[r["task"]], s, _r(r[f"signal_rel_std_{s}"]), _r(r[f"noise_rel_std_{s}"]),
+            rows.append([idx[r["task"]], s, _r(r[f"signal_rel_std_{s}"], 5), _r(r[f"noise_rel_std_{s}"], 5),
                          _r(raw / det if det and not pd.isna(raw) else None, 4),
                          _r(r.get(f"decision_acc_size_{s}"), 3)])
     out = {"noise_snr_map": dict(

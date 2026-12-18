@@ -4,100 +4,116 @@
    {
     "trained": false,
     "k": 1,
-    "transfer": 0.05,
+    "transfer": 0.06,
+    "own": NaN,
+    "last": 0.324,
+    "n": 494
+   },
+   {
+    "trained": false,
+    "k": 2,
+    "transfer": 0.054,
     "own": NaN,
     "last": 0.248,
     "n": 494
    },
    {
     "trained": false,
-    "k": 2,
-    "transfer": 0.043,
-    "own": NaN,
+    "k": 3,
+    "transfer": 0.049,
+    "own": 0.078,
     "last": 0.188,
     "n": 494
    },
    {
     "trained": false,
-    "k": 3,
-    "transfer": 0.037,
-    "own": 0.048,
+    "k": 4,
+    "transfer": 0.043,
+    "own": 0.054,
     "last": 0.121,
     "n": 494
    },
    {
     "trained": false,
-    "k": 4,
-    "transfer": 0.031,
-    "own": 0.027,
+    "k": 5,
+    "transfer": 0.038,
+    "own": 0.035,
     "last": 0.066,
     "n": 494
    },
    {
     "trained": true,
     "k": 1,
-    "transfer": 0.044,
+    "transfer": 0.062,
+    "own": NaN,
+    "last": 0.419,
+    "n": 106
+   },
+   {
+    "trained": true,
+    "k": 2,
+    "transfer": 0.058,
     "own": NaN,
     "last": 0.326,
     "n": 106
    },
    {
     "trained": true,
-    "k": 2,
-    "transfer": 0.053,
-    "own": NaN,
+    "k": 3,
+    "transfer": 0.063,
+    "own": 0.077,
     "last": 0.257,
     "n": 106
    },
    {
     "trained": true,
-    "k": 3,
-    "transfer": 0.047,
-    "own": 0.039,
+    "k": 4,
+    "transfer": 0.058,
+    "own": 0.044,
     "last": 0.161,
     "n": 106
    },
    {
     "trained": true,
-    "k": 4,
-    "transfer": 0.039,
-    "own": 0.015,
+    "k": 5,
+    "transfer": 0.049,
+    "own": 0.023,
     "last": 0.076,
     "n": 106
    }
   ],
   "alpha_pooled_by_L": {
-   "1": 0.09,
+   "1": 0.087,
    "2": 0.096,
-   "8": 0.096,
-   "15": 0.094,
-   "30": 0.106,
-   "50": 0.117
+   "8": 0.09,
+   "15": 0.091,
+   "30": 0.102,
+   "50": 0.11
   },
   "alpha_own_spread_by_L": {
    "1": {
-    "median": 0.09,
+    "median": 0.087,
     "std": 0.026
    },
    "2": {
-    "median": 0.097,
-    "std": 0.038
+    "median": 0.096,
+    "std": 0.057
    },
    "8": {
-    "median": 0.097,
-    "std": 0.043
+    "median": 0.09,
+    "std": 0.057
    },
    "15": {
-    "median": 0.096,
-    "std": 0.039
+    "median": 0.092,
+    "std": 0.033
    },
    "30": {
-    "median": 0.106,
-    "std": 0.035
+    "median": 0.103,
+    "std": 0.042
    },
    "50": {
-    "median": 0.117,
-    "std": 0.039
+    "median": 0.111,
+    "std": 0.035
    }
   },
   "n_languages": 100,

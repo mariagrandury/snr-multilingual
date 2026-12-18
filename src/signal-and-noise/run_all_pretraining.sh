@@ -78,8 +78,11 @@ run $PY analysis/rq08_subset_selection/analyze_per_sample_d.py
 echo "############################## above-random gate + acc-vs-flops (top-N) #############"
 # above_random writes the per-pool gate reports (seeds_28_1797_1904 /
 # custom_swissai_hf / external) that run_apertus's README generator reads —
-# run it first.
-run $PY analysis/rq00_gate_and_curves/above_random.py
+# run it first. Never without --only: the default also rewrites the ladder's
+# `predictivity` gate mask, which every ladder analysis reads.
+for pool in seeds_28_1797_1904 custom_swissai_hf external; do
+  run $PY analysis/rq00_gate_and_curves/above_random.py --only "$pool"
+done
 run $PY analysis/rq00_gate_and_curves/run_apertus.py --pool seeds_28_1797_1904
 run $PY analysis/rq00_gate_and_curves/run_apertus.py --pool custom_swissai_hf
 

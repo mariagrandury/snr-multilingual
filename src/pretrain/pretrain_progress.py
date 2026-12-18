@@ -474,7 +474,7 @@ def eval_counts(root: Path, logs_root: Path | None = None,
                                         ae.eval_languages(L, scheme, all_languages)))
 
     cells: dict[tuple[str, int], dict] = {}
-    for size in EVAL_SIZES:              # 90M trains but is not evaluated: a blank column
+    for size in EVAL_SIZES:
         for L in SIZE_LANG_SETTINGS[size]:
             # Due checkpoints are a property of the schedule, not of what is on
             # disk, so every cell gets a planned budget — including the ones
@@ -519,7 +519,7 @@ def eval_counts(root: Path, logs_root: Path | None = None,
     grid = {exp_name(c["size"], c["L"], a, c["seed"], c["scheme"])
             for a in HYPERPARAMS for c in predictivity_cells(ladder=a)
             if a in ladders_for(c["scheme"], c["size"], c["L"])
-            and c["size"] in EVAL_SIZES}    # 90M trains but is not evaluated
+            and c["size"] in EVAL_SIZES}
     for entry in sorted(root.iterdir()) if root.is_dir() else []:
         m = NAME_RE.match(entry.name)
         if not m:

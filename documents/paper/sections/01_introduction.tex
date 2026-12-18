@@ -1,47 +1,47 @@
 \section{Introduction}
 \label{sec:introduction}
 
-Modern language model development increasingly relies on smaller proxy models and intermediate training checkpoints to guide decisions about data mixtures, architectures, tokenizers, and other training choices.
-This practice relies on the assumption that smaller training runs are predictive of larger training runs. 
+Modern language model development relies on smaller proxy models and intermediate training checkpoints to guide decisions about data mixtures, architectures, tokenizers, and other training choices.
+This practice rests on the assumption that measured performance of smaller training runs is predictive of the performance of larger training runs. 
+The decisions at stake are large: data-mixture choices move a 1B model's accuracy on a single task by up to 14.6 percentage points \citep{liu_regmix_2025}. Proxies trained at standard learning rates can also select data recipes that cost the larger model more than 0.25 in validation loss \citep{wang_can_2026}.
 % For the results of these smaller training runs to guide training at scale, they must lead to making the same decisions as if the run had been performed with a fully trained larger model.
 %If an evaluation allows us to make such decisions, 
-This property of an evaluation configuration is its \emph{decision reliability}, \ie it results in the same decisions as if the ablations had been done on models of the target scale. Without this, small-scale ablations are not meaningful. %<maybe some brief argument of why determining this is important>. %and understanding the conditions under which
+This predictive property of an \emph{evaluation configuration}, a benchmark task together with an answer format and a scoring rule, is its \emph{decision reliability} (\ie, whether decisions at small scale would be the same as those taken for models of the reference scale). %Without it, a comparison at the proxy selects a candidate by noise or by an effect that does not hold at the target scale. %, and the developer pays the full cost of the proxy runs for no information or for the wrong answer. %<maybe some brief argument of why determining this is important>. %and understanding the conditions under which
 %A comparison read from a score at chance selects a candidate by noise, potentially leading to suboptimal decisions at the full cost of all these proxy runs.
 
-Various aspects of decision reliability have been previously studied in the monolingual setting \citep{magnusson_datadecide_2025}, where empirically small proxy models provide good signal about which design choices are best at scale.
-However, the multilingual language modelling setting introduces a host of new factors that could interact with the conditions under which decision reliability can be expected. 
-Languages vary in training mixture allocation, tokenization cost, and scaling behaviour \citep{petrov_language_2023, ahia_all_2023,muenninghoff_data_constrained_2023}. Cross-lingual transfer and interference dynamics further couple decisions across languages, meaning that adding data for one language can help or hurt others depending on model capacity and language similarity \citep{chang-etal-2024-multilinguality, longpre_atlas_2026}. 
+While decision reliability has been previously studied \citep{magnusson_datadecide_2025}, these works only conducted experiments in English settings. %  that small proxy models could provide signal about which design choices were best at scale.
+However, multilingual language modelling introduces a host of interacting (and potentially confounding) factors that influence conclusions of decision reliability. 
+First, languages vary in training mixture allocation, tokenization cost, and scaling behaviour \citep{petrov_language_2023, ahia_all_2023,he2025scaling}. Second, cross-lingual transfer and interference dynamics further couple decisions across languages, meaning that adding data for one language can help or hurt others depending on model capacity and language similarity \citep{chang-etal-2024-multilinguality, longpre_atlas_2026}. 
 %The token budget of a proxy run is also divided among its languages: while a total token budget may look large, languages receiving small fractions of the share can easily be undertrained. 
-Empirical evidence from prior work shows that decision reliability for the multilingual setting may require different conditions: many multilingual language--benchmark pairs are known to exhibit little measurable signal at small scales, with performance often remaining near chance or floor levels \citeneeded{}. 
-Together, this suggests that decision reliability findings in monolingual settings cannot be transferred directly to multilingual settings, warranting their own investigation. 
+%Empirical evidence from prior work shows that decision reliability for the multilingual setting may require different conditions: 
+Finally, many multilingual language--benchmark pairs are known to exhibit little measurable signal at small scales, with performance often remaining near chance or floor levels \citep{penedo_fineweb2_2025,kydlicek_finetasks_2024}. 
+These challenges suggest that decision reliability findings in monolingual settings may not transfer directly to multilingual settings. % warranting their own investigation. 
 
 
-%As a result, a benchmark that provides a reliable training signal for one language or scale may be uninformative for another, making the use of proxy runs for multilingual language model development questionable.%\CL{whether an evaluation of a language is usable at a proxy point depends on the training tokens of that language, a quantity that model size alone does not determine}.
-
-
-
-%In our own sweep, task accuracy exceeds the chance level in 1.1\% of Belebele's language--size cells over the six sizes from 90M to 1.7B non-embedding parameters, in 4.1\% for Global-MMLU, and in 100\% for HellaSwag. 
-
-This study provides such an investigation. We set out three questions, in the order a developer should ask them when deciding on their evaluation configuration.
+In this work, we investigate decision reliability in multilingual settings.
+% This study provides such an investigation. 
+% We set out three questions, in the order a developer should ask them when designing their ablation configurations.
 %First, what is the appropriate model size and training token count at which an evaluation provides signal (\S\ref{sec:rq1})? 
-First, at which model sizes and training-token counts can we expect an evaluation to produce a score distinguishable from noise (\S\ref{sec:rq1})? 
+First, as decision reliability requires dependable benchmark measurements, we explore which minimal model sizes and training-token counts produce evaluation scores distinguishable from chance across a suite of common benchmarks (\S\ref{sec:rq1}).
 %For accuracy tasks, we apply the chance threshold above\clara{not defined above anymore}. For per-language bits per byte, which has no chance level, we test whether the score changes consistently with model size and with training tokens.
-Second, at which proxy model sizes and training token counts does the ranking of the proxy agree with the ranking of the fully trained target model (\S\ref{sec:rq2})?
-Third, which statistics computed from the proxy runs alone are predictive of this decision reliability, such that a developer can estimate how well they can trust their proxy evaluation configuration without training the target model (\S\ref{sec:rq3})?
+Second, we investigate at which proxy model sizes and per-language training token counts the ranking of proxy models agrees with the ranking of fully trained target models (\S\ref{sec:rq2}).
+Finally, we identify which statistics computed from the proxy runs alone are predictive of this decision reliability, such that a developer can estimate how much to trust a proxy evaluation configuration without needing to train the target model (\S\ref{sec:rq3}).
 
-To answer these questions, we pretrain a controlled \textbf{multilingual language scaling ladder}, spanning model sizes, training checkpoints, language mixtures, design interventions, and seed replicates. We evaluate all on \nbenchmarktasks benchmark-language tasks.\footnote{We will release all \nmodels pretrained models, intermediate checkpoints, and their evaluation results upon publication.}
-These benchmarks span different answer formats and scoring protocols, including answer-letter and full-choice evaluation with log-probability- and BPB-based scoring. 
-We find that \TODO{[fill in with finding per question.]} 
+To support these investigations, we pretrain a controlled multilingual language scaling ladder, spanning model sizes, language mixtures, and architecture design axes. We evaluate \nmodels models on up to \ntasksconsidered benchmark-language tasks and perform an analysis of decision reliability. We assess ranking agreement between proxies and the reference across model size and language training tokens, and search for cheap surrogates for ranking agreement across multilingual regimes.
+We find that per-language training tokens, answer format and proxy size determine whether a benchmark is measurable. 
+Reformatting questions as cloze items makes Belebele, Global-MMLU and INCLUDE scores measurable where accuracy when using their original letter formats stays at chance. Once above chance, task accuracy scales predictably across model size and training checkpoints. Ranking agreement with the reference stays near chance for accuracy, is higher for gold-answer bits per byte (bBPB) and highest for per-language bits per byte on held-out text, and is bounded by noise in the single-seed reference.
+However, statistics computed from the proxy runs alone, which prior work uses to predict ranking agreement in monolingual settings, correlate only moderately with ranking agreement on our ladder, and not detectably better on its English benchmarks. We convert the measurements into the per-benchmark guide released with this paper.
+%We find that predictable benchmark performance does not guarantee reliable pretraining decisions. Once above chance, multilingual benchmark scores often scale smoothly, yet smaller models preserve the ranking of training choices only inconsistently. Increasing proxy size does not consistently resolve this problem within our ladder. Evaluation design also matters: cloze reformulation makes letter-format benchmarks measurable at smaller scales, and likelihood-based scoring generally preserves rankings more reliably than accuracy. Early-checkpoint ranking stability and some signal-to-noise measures help anticipate agreement, but their usefulness varies across benchmarks.
+In summary, our contributions are:
 %All results and findings are presented as interative visualizations to serve as guide
-
-We make the following main contributions:
-
-\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=0pt]
-    \item A controlled 
-    \item \TODO{\textbf{Per-language minimum token counts for multilingual evaluations}: a table reporting, per benchmark family and answer format, the training tokens of a language at which the evaluation passes the chance test. %, together with item reformulations that raise the passing language subsets at 1.7B from 5 to 86 of 105 for Belebele (\S\ref{sec:rq1}).
+\begin{itemize}[leftmargin=*,itemsep=0pt,topsep=2pt]
+    \item An \textbf{open controlled multilingual scaling ladder} together with evaluation measurements.\footnote{All artifacts will be publicly released upon publication.} 
+    \item A \textbf{guide to evaluation configuration} for multilingual ablations. For each benchmark and answer format, we identify the per-language training-token thresholds at which training configurations pass the above-chance filter, a precondition for decision reliability.\footnote{
+    % Link made available upon publication.
+    \url{https://scaling-reliability.netlify.app}
     }
-    \footnote{\TODO{Link to interactive table.}}
+    %{\textbf{Per-language minimum token counts for multilingual evaluations}: a table reporting, per benchmark family and answer format, the training tokens of a language at which the evaluation passes the chance test. %, together with item reformulations that raise the passing language subsets at 1.7B from 5 to 86 of 105 for Belebele (\S\ref{subsec:rq0}).}
     % Replaced bullet kept for reference:
     % \item A methodological \textbf{framework for characterizing multilingual evaluations} for model-development decisions, measuring how predictably benchmarks scale across model size and training progress, and how early they recover the decisions made at larger scale.
-    \item An \textbf{analysis of decision reliability}: ranking agreement of proxy points against the 1.7B target along model size, training fraction, and training tokens of the language (\S\ref{sec:rq2}), and a comparison of cheap surrogates for ranking agreement across multilingual regimes (\S\ref{sec:rq3}).
+    \item An \textbf{analysis of general trends in decision reliability} to inform multilingual ablation design, including recommendations on task filtering, reformatting, and scoring. 
 \end{itemize}

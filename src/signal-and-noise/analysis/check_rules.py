@@ -34,7 +34,7 @@ checks, by rule:
       not say which DA and which pair set. Advisory, not counted: what it
       lists today are orphans (no writer left), which rule 17 leaves to the user.
 
-Rules 1, 4, 8, 9, 11 and 13 need the code, not the tables; the review skill
+Rules 1, 4, 8, 9, 11, 13, 14, 15 and 19 need the code, not the tables; the review skill
 reads them off the diff.
 
     python analysis/check_rules.py [--root analysis] [--quiet] [--names]
@@ -59,8 +59,9 @@ from analysis.utils import (ANALYSIS_SIZES, AXES_SUFFIX, BBPB, EVAL_SIZES, FRAC_
 
 # Rule 10, derived from the constants, never spelled out, so that moving
 # TARGET_SIZE moves the check: every evaluated size past the reference — 3B
-# today. The loader drops it at utils.py:249 unless a caller passes
-# above_reference, which only the size-generalization RQ may do. (90M was in
+# today. The loader drops it in utils.build_snr_pool unless a caller passes
+# above_reference, which the size-generalization RQ does (and rq15 for its
+# flagged version (ii), rule 10). (90M was in
 # this list while its batch-504 runs diverged; since the 2026-09-23 retrain
 # at batch 84 it is the ladder's first rung.)
 FORBIDDEN_SIZES = tuple(s for s in EVAL_SIZES if s not in ANALYSIS_SIZES)
@@ -72,7 +73,8 @@ SHARED_TABLES = {"da_size_vs_da_ckpt_reliable_tasks_": "da_all_reliable_tasks_bo
                  "benchmark_curves_paper": "benchmark_curves"}   # the bare copy of a 700k-row curve table
 # folders allowed to break a rule, by rule number, each with its reason:
 #  6  rq08 reads the sub-benchmarks by design; rq07 compares against AllenAI's own task names
-#  2  rq06 is the untrained-language question; the rq00 gate must cover every task
+#  2  rq06 is the untrained-language question; the rq00 gate must cover every task; rq15's
+#     a4_transfer.csv is the ATLAS transfer question (untrained targets by design, A4 only)
 #  7  the rq00 gate tables list every task, the aggregates included (they are not per-language tables)
 # 12  rq00's score-curve viewers (~200 grids), rq07, rq08 and rq09 predate the convention and are
 #     not yet converted (listed in RULES.md as open work); the 36-sweep pools are frozen (CLAUDE.md)
@@ -81,6 +83,9 @@ SHARED_TABLES = {"da_size_vs_da_ckpt_reliable_tasks_": "da_all_reliable_tasks_bo
 #     is somebody else's model, not this ladder's rung, and the rule is about this ladder.
 #     rq10 is the size-generalization RQ — the one analysis of OUR sweep that passes
 #     above_reference=True, so its tables carry the 3B rung by design.
+#     rq15 (the ATLAS comparison) runs every fit a second time on 90M-3B, flagged `version = ii` /
+#     `with_3b`, by the user's decision of 2026-12-07; its 90M-1.7B rows are the primary ones. It is
+#     not exempt: `RULE10_FLAGGED` checks it row by row, 3B allowed only in flagged rows.
 #     above_random_external_models.csv lists the public base models by those external buckets.
 #     The probe screen reads its candidates at utils.PROBE_SIZES (600M, 1B, 1.7B, 3B; probe.sh's
 #     --above-reference gate): rq00's "all considered" tables and probe_survivors carry a 3B
@@ -89,7 +94,7 @@ EXEMPT = {10: ("custom_swissai_hf", "external", "rq10_size_generalisation", "abo
                "gate_pass_counts_all_considered.csv", "first_size_share_all_considered_paper.csv",
                "gate_screened_verdicts_all_considered.csv", "probe_survivors.csv"),
           6: ("rq08_subset_selection", "rq07_external_frameworks"),
-          2: ("rq06_language_transfer", "rq00_gate_and_curves"),
+          2: ("rq06_language_transfer", "rq00_gate_and_curves", "a4_transfer.csv"),
           7: ("rq00_gate_and_curves",),
           18: ("regimes.py",),
           12: ("rq07_external_frameworks", "rq08_subset_selection", "rq09_benchmark_design",
@@ -99,6 +104,22 @@ EXEMPT = {10: ("custom_swissai_hf", "external", "rq10_size_generalisation", "abo
 
 def _exempt(path: Path, rule: int) -> bool:
     return any(part in path.parts for part in EXEMPT.get(rule, ()))
+
+
+# Rule 10, row-level: these folders may carry a size above the reference only in the rows they flag as
+# the 90M-3B version (`with_3b` true, or a `version` naming (ii): "ii", "ii-i", "(ii) - (i)").
+RULE10_FLAGGED = ("rq15_atlas_comparison",)
+
+
+def _rule10_flagged_rows(path: Path, df: pd.DataFrame) -> pd.Series:
+    """True on the rows a RULE10_FLAGGED folder declares as its 3B version; all False elsewhere."""
+    flag = pd.Series(False, index=df.index)
+    if any(part in path.parts for part in RULE10_FLAGGED):
+        if "with_3b" in df.columns:
+            flag |= df["with_3b"].astype(str).str.lower().eq("true")
+        if "version" in df.columns:
+            flag |= df["version"].astype(str).str.contains("ii", regex=False)
+    return flag
 
 
 LFS_POINTER = b"version https://git-lfs.github.com/spec/v1"
@@ -127,12 +148,14 @@ def check_csv(path: Path) -> list[str]:
     out = []
     # rule 10 — both halves: below the ladder and above the reference
     if not _exempt(path, 10):
+        rest = df[~_rule10_flagged_rows(path, df)]
+        by_row = any(part in path.parts for part in RULE10_FLAGGED)     # a size column there: empty off the flagged rows
         for size in FORBIDDEN_SIZES:
             pat = re.compile(rf"(^|_){re.escape(size)}(_|$)")
-            if any(pat.search(c) for c in df.columns):
+            if any(pat.search(c) and (not by_row or rest[c].notna().any()) for c in df.columns):
                 out.append(f"rule 10: a {size} column")
             for c in SIZE_COLS:
-                if c in df.columns and (df[c].astype(str) == size).any():
+                if c in df.columns and (rest[c].astype(str) == size).any():
                     out.append(f"rule 10: {size} in column {c}")
     # rule 7
     for c in ("language", "lang"):
@@ -273,7 +296,7 @@ def check_generators(root: Path, repo: Path) -> list[str]:
     return out
 
 
-_PAPER = re.compile(r"""["'][^"'\n]*_paper""")                     # a string literal naming a `_paper` artifact
+_PAPER = re.compile(r"""["'][^"'\s]*_paper""")                     # a path literal naming a `_paper` artifact (no space: not prose)
 _SAVE = re.compile(r"\b(save|save_figure|savefig)\(")
 
 
@@ -288,7 +311,8 @@ def check_paper_writers(root: Path) -> list[str]:
         if py.name in ("check_rules.py", "style.py") or _exempt(py, 18):
             continue
         src = py.read_text()
-        if not (_PAPER.search(src) and _SAVE.search(src)):
+        written = re.sub(r"\bread_\w*\([^()]*\)", "", src)       # a `_paper` table it reads is no write
+        if not (_PAPER.search(written) and _SAVE.search(src)):
             continue
         rel = py.relative_to(root)
         if "save_paper(" not in src:

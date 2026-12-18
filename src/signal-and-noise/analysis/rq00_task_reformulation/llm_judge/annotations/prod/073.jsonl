@@ -1,0 +1,40 @@
+{"uid":"p02920","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Identical question and options."}
+{"uid":"p02921","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Faithful completion of the same question."}
+{"uid":"p02922","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":true,"cue":true,"answer_b":3,"score":1,"reason":"Only the correct option gains the extra detail 'on the ship' (fuel leak), a minor cue."}
+{"uid":"p02923","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same question and options in completion form."}
+{"uid":"p02924","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same passage, question and options."}
+{"uid":"p02925","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same question and options."}
+{"uid":"p02926","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Identical already-completion item."}
+{"uid":"p02927","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same question rephrased as completion."}
+{"uid":"p02928","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same content, options kept."}
+{"uid":"p02929","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same passage and negated question; options unchanged."}
+{"uid":"p02930","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Shared condition moved into the stem, options keep their meaning."}
+{"uid":"p02931","missing_info":true,"option_reference":false,"broken_form":false,"changed_content":true,"cue":false,"answer_b":0,"score":0,"reason":"B's stem is about a film nomination unrelated to the rugby passage and A's question."}
+{"uid":"p02932","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same passage, question and options."}
+{"uid":"p02933","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same passage and question as completion."}
+{"uid":"p02934","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same passage and negated question."}
+{"uid":"p02935","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same passage, negation and options."}
+{"uid":"p02936","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same question and options."}
+{"uid":"p02937","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Statements kept in stem, options list the same letters."}
+{"uid":"p02938","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same question and options."}
+{"uid":"p02939","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same question and options."}
+{"uid":"p02940","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":true,"cue":false,"answer_b":4,"score":1,"reason":"Positive-confirmation framing is dropped from the stem and moved into only the first option, a minor change keeping the same answer."}
+{"uid":"p02941","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same passage and question, radar remains correct."}
+{"uid":"p02942","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same passage and options."}
+{"uid":"p02943","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same passage and question as completion."}
+{"uid":"p02944","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same passage and negated question."}
+{"uid":"p02945","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same passage and options."}
+{"uid":"p02946","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same stem, only tense of verbs adjusted."}
+{"uid":"p02947","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Identical stem and options; neither shows the described study."}
+{"uid":"p02948","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same stem and options."}
+{"uid":"p02949","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Question turned into completion with same options."}
+{"uid":"p02950","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same passage, question and options."}
+{"uid":"p02951","missing_info":true,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":0,"score":0,"reason":"B drops the passage that says Wilson worked for OHA, so the answer is not derivable."}
+{"uid":"p02952","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"A's truncated question is completed consistently with the same options."}
+{"uid":"p02953","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same question and options."}
+{"uid":"p02954","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":0,"score":2,"reason":"Same as A; material and object modeling are both plausible, but B is faithful."}
+{"uid":"p02955","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"Same physics question and options."}
+{"uid":"p02956","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":3,"score":2,"reason":"Same passage and options."}
+{"uid":"p02957","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":4,"score":2,"reason":"The reference to options one and two is replaced by their explicit content, preserving meaning."}
+{"uid":"p02958","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":1,"score":2,"reason":"Same passage and options."}
+{"uid":"p02959","missing_info":false,"option_reference":false,"broken_form":false,"changed_content":false,"cue":false,"answer_b":2,"score":2,"reason":"Same question and options."}

@@ -159,23 +159,29 @@ rule for the whole 175M rung. It now calls `cell_schedule`, as do
   the grid once at startup and holds them in memory. Restart it after the
   rename, or it will keep evaluating the old names and ignoring the new ones.
 
-`EVAL_SIZES` still excludes 90M (`launch_trainings.py:178`) — see step 5.
+`EVAL_SIZES` excluded 90M until step 5 (done 2026-09-25).
 
 ### 4. `src/pretrain/` docs
 
 `README.md`, `CLAUDE.md` and `plan/small-to-large-predictivity-training-plan.md`
 describe a ladder with one global batch. The generated blocks do not move (the
-grid moved 186 -> 180 with BT3's retirement, so they were regenerated), plus
+grid moved 186 -> 180 with BT3's retirement on 2026-09-23, so they were
+regenerated; the current count is the generated block in
+`small-to-large-predictivity-training-plan.md`), plus
 the prose: the sizes table, the cell-name
 grammar, and the `90M-rung-anomaly.md` cross-reference, which should now say the
 anomaly is fixed rather than open.
 
-### 5. Bringing 90M into the analysis
+### 5. Bringing 90M into the analysis — done 2026-09-25
+
+`EVAL_SIZES = list(LADDER)`, `FORBIDDEN_SIZES` is derived from
+`EVAL_SIZES` and `ANALYSIS_SIZES`, and rule 10 reads "Sizes 90M–1.7B". The
+table below is the state before the change.
 
 Decided in principle on 2026-09-23; it is the largest downstream change and it
 re-opens every published number, so it is staged last and separately.
 
-The 90M rung is excluded in four places, and they are not independent:
+The 90M rung was excluded in four places, and they were not independent:
 
 | where | what it says |
 | --- | --- |

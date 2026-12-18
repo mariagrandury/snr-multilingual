@@ -1,5 +1,10 @@
 """The three correlation tables of app_06_snr_new.tex, from rq04's search outputs.
 
+app_06_snr_new.tex is a dropped appendix: main.tex leaves its \input commented
+out (the compiled surrogates appendix is app_06_surrogates.tex, which has no
+generated block), so this script no longer reaches the paper and the refresh
+does not run it. Run it by hand if that appendix comes back.
+
 Rewrites the block between `% BEGIN generated: surrogate-tables` and its END
 marker: the catalogue statistics and the signal x noise grid against DA-size,
 DA-goal and DA-ckpt (benchmarks, multi-axis pairs, every L), with the ceiling,
@@ -7,8 +12,7 @@ and the DA-size correlations per stratum (proxy size, language tier,
 benchmark, per-language BPB) that the analysis section's stratification
 sentence cites.
 Reads surrogate_correlations.csv, surrogate_definitions.csv and da_all_retest_multi_axes.csv,
-which catalogue.py and search.py write; scripts/refresh_analysis.sh runs this
-after the analysis, so the appendix cannot drift from the tables.
+which catalogue.py and search.py write.
 
     python make_surrogate_tables.py
 """
@@ -18,7 +22,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[3]
 D = ROOT / "src/signal-and-noise/analysis/rq04_surrogates/pretraining/predictivity"
-TEX = ROOT / "documents/paper/sections/app_06_snr_new.tex"   # the surrogates appendix (app_06_snr.tex defines signal and noise)
+TEX = ROOT / "documents/paper/sections/app_06_snr_new.tex"   # the dropped surrogates appendix (not in main.tex)
 c = pd.read_csv(D / "surrogate_correlations.csv", low_memory=False)
 c = c[(c["subset"] == "benchmarks") & (c["subset_type"] == "all") & (c["axes"] == "multi-axis")
       & (c["L"].astype(str) == "all") & (c["metric"] == "da")]

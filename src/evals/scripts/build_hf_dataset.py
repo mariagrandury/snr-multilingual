@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a HF dataset from local eval_logs and push it to epfl-nlp.
+"""Build a HF dataset from local eval_logs and push it to msnr-data/eval-results.
 
 Mirrors the structure of allenai/signal-and-noise: a flat per-suite parquet
 with one row per (model, model_revision, task), aggregate metrics only — no
@@ -24,8 +24,11 @@ Usage:
   # Local eval_logs only — writes parquet to --out-dir, no upload (default)
   python scripts/build_hf_dataset.py --out-dir /tmp/snr-hf-dataset
 
-  # Local + remote multilingual-snr raw/, then upload
-  python scripts/build_hf_dataset.py --include-multilingual-evals \\
+  # Local + remote multilingual-snr raw/, then upload to msnr-data/eval-results
+  python scripts/build_hf_dataset.py --include-multilingual-evals --push
+
+  # The frozen 36-sweep dataset needs its own project as well as its repo
+  python scripts/build_hf_dataset.py --project snr-experiments \\
       --push --repo-id multilingual-snr/multilingual-snr-eval-results
 """
 from __future__ import annotations
@@ -48,6 +51,7 @@ from configs import (  # noqa: E402
     flops_params,
     get_model,
     load_hf_wandb_config,
+    metric_for,
     split_for_source,
     tokens_for,
 )
@@ -65,7 +69,7 @@ ENTITY = _HF_WANDB_CFG["wandb"]["entity"]
 PROJECT = _HF_WANDB_CFG["wandb"]["project"]
 REPO_ID = _HF_WANDB_CFG["repo_id_predictivity"]
 
-# Tasks for which the result file uses these as the "primary" metric (in order).
+# The "primary" metric of a task that pins none in tasks.json (in order).
 PRIMARY_METRIC_PRIORITY = ["acc", "exact_match", "pass@1", "f1"]
 
 
@@ -83,6 +87,8 @@ METRIC_FIELDS = (
     "exact_match_stderr",
     "f1",
     "f1_stderr",
+    "mcc",  # the 10 mela_* tasks pin it in tasks.json
+    "mcc_stderr",
     "pass_at_1",
     "perplexity",
     "perplexity_stderr",
@@ -112,10 +118,17 @@ def normalize_metrics(task_metrics: dict) -> dict[str, float | None]:
     return out
 
 
-def pick_primary(metrics: dict[str, float]) -> tuple[str | None, float | None]:
-    """Choose the headline (primary_score, primary_metric) for a task."""
-    for m in PRIMARY_METRIC_PRIORITY:
-        if m in metrics:
+def pick_primary(task: str, metrics: dict[str, float | None]
+                 ) -> tuple[str | None, float | None]:
+    """Choose the headline (primary_metric, primary_score) for a task: its
+    tasks.json `metric` when pinned (as W&B and ladder_report read it), else
+    the first of PRIMARY_METRIC_PRIORITY it reports. Rebuilding the frozen
+    36-sweep dataset with it moves `primary_score` to acc_norm wherever
+    tasks.json pins acc_norm (the old pick always returned acc)."""
+    pinned = metric_for(task)
+    for m in [pinned] if pinned else PRIMARY_METRIC_PRIORITY:
+        m = m.replace("@", "_at_")
+        if metrics.get(m) is not None:
             return m, metrics[m]
     return None, None
 
@@ -283,7 +296,7 @@ def build_rows(project_dir: Path) -> list[dict]:
             metrics = normalize_metrics(raw_metrics)
             if not metrics:
                 continue
-            primary_metric, primary_score = pick_primary(metrics)
+            primary_metric, primary_score = pick_primary(task, metrics)
 
             rows.append({
                 "split": meta["split"],
@@ -564,7 +577,7 @@ def fetch_multilingual_evals_rows(
             if not isinstance(raw_metrics, dict):
                 continue
             metrics = normalize_metrics(raw_metrics)
-            primary_metric, primary_score = pick_primary(metrics)
+            primary_metric, primary_score = pick_primary(task, metrics)
 
             rows.append({
                 "split": split,
@@ -957,7 +970,7 @@ per-instance predictions.
 | `arch` | str | Model depth: `deep` (baseline) or `shallow` (the model-depth intervention); a `swiglu` run is `deep` — predictivity only |
 | `activation` | str | `xielu` (baseline) or `swiglu` (the activation intervention: deep's shape, SwiGLU instead of XIELU) — predictivity only |
 | `optimizer` | str | `ademamix` — predictivity only |
-| `primary_score` | float | Headline metric — `acc` if available else `exact_match` |
+| `primary_score` | float | Headline metric — the task's `metric` pinned in `configs/tasks.json` (`acc_norm`, `f1`, `mcc`, ...), else the first of `acc`, `exact_match`, `pass@1`, `f1` it reports |
 | `primary_metric` | str | Name of the primary metric |
 | `metrics` | dict | All numeric metric variants reported for the task |
 | `num_instances` | int | Number of effective evaluation samples |

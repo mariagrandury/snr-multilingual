@@ -47,6 +47,10 @@ of each cell:
      failing a held task ends its streak — but a checkpoint whose tasks are
      ALL held is never submitted again, so nothing can ever reset it.
      `--retry-held` is the way back after fixing the cause.
+     Conversions have the same gate: an iter whose convert job failed
+     --max-attempts times (the lines convert-snr.sh appends to
+     <staging>/<cell>/iter_<N>/.hf_failed) is left out of the next
+     conversion and listed in auto_eval_errors.json as `(conversion)`.
   3. HF snapshot staged at <staging>/<cell>/iter_<N>  -> submit ONE eval job
        (src/evals/scripts/evaluate.sbatch, vLLM, BOS, no chat template,
         TP=1 — the ladder's KV-head counts only divide 1 — so one worker per
@@ -726,6 +730,14 @@ def hf_staged(cell: str, it: int, staging: Path) -> bool:
     return (staging / cell / f"iter_{it:07d}" / ".hf_complete").is_file()
 
 
+def convert_failures(cell: str, it: int, staging: Path) -> list[str]:
+    """The failed conversions of one iter, one line each (`<date> job=<id>
+    rc=<rc>`), appended by convert-snr.sh's sbatch loop. Only read while the
+    iter lacks .hf_complete, so a later success ends the streak by itself."""
+    f = staging / cell / f"iter_{it:07d}" / ".hf_failed"
+    return f.read_text().splitlines() if f.is_file() else []
+
+
 def submit_eval(cell: str, it: int, staging: Path, logs_root: Path,
                 task_list: list[str], size: str, dry_run: bool,
                 exclude: set[str] = frozenset(), suffix: str = "") -> bool:
@@ -950,8 +962,8 @@ def one_pass(args, root: Path, staging: Path, logs_root: Path,
     if not args.dry_run:
         path.write_text(json.dumps(errors, indent=2, sort_keys=True) + "\n")
     if errors:
-        print(f"\n{len(errors)} checkpoint(s) with tasks held back after "
-              f"{args.max_attempts} failed evals — "
+        print(f"\n{len(errors)} checkpoint(s) with tasks or conversions held back "
+              f"after {args.max_attempts} failed attempts — "
               + ("(dry-run: not written)" if args.dry_run else f"details in {path}"))
 
 
@@ -1028,6 +1040,19 @@ def one_cell(args, c: dict, cell: str, scheme: str, configs: dict, root: Path,
     # evaluate only the due ones — conversion is the durability step, eval
     # is the expensive one we sample at 1/N.
     to_convert = [it for it in saved if not hf_staged(cell, it, staging)]
+    # The conversion twin of the eval gate below: an iter whose conversion
+    # failed --max-attempts times (a saver that writes no config.json fails
+    # the same way every time) is recorded instead of costing a GPU job per
+    # cell per pass. --retry-held lifts it for one pass, as for evals.
+    convert_held = {}
+    if args.max_attempts and not args.retry_held:
+        for it in to_convert:
+            if len(fails := convert_failures(cell, it, staging)) >= args.max_attempts:
+                convert_held[it] = fails
+                errors[f"{cell}-iter{it}"] = {"(conversion)": {
+                    "attempts": len(fails), "kind": "convert",
+                    "detail": f"{fails[-1]} (logs/slurm/conversion/convert-snr-{cell}-<job>.out/.err)"}}
+        to_convert = [it for it in to_convert if it not in convert_held]
     # A killed job's per-task results, merged the way its own last step would
     # have. Nothing is re-run: the done-test already counts them.
     for it in due:
@@ -1083,7 +1108,8 @@ def one_cell(args, c: dict, cell: str, scheme: str, configs: dict, root: Path,
     status = pending or ("-" if held else f"DONE ({len(due)}/{len(due)})")
     print(f"{cell}: {len(saved)} saved | convert {to_convert or '-'} | "
           f"eval {status}"
-          + (f" | HELD BACK on {sorted(held)}" if held else ""))
+          + (f" | HELD BACK on {sorted(held)}" if held else "")
+          + (f" | CONVERSION HELD on {sorted(convert_held)}" if convert_held else ""))
     for it, tasks in sorted(held.items()):
         reasons = sorted({f"{v['kind']}: {v['detail']}" for v in tasks.values()})
         print(f"    iter {it}: {len(tasks)} task(s) held back — "
@@ -1133,8 +1159,7 @@ def main() -> None:
     p.add_argument("--seed", type=int, help="only cells with this seed")
     p.add_argument("--size", metavar="SIZES",
                    help="only these sizes, comma-separated (e.g. '600M' or "
-                        f"'1B,1.7B'); default {','.join(EVAL_SIZES)} — 90M is "
-                        "off the ladder and not evaluated unless named")
+                        f"'1B,1.7B'); default {','.join(EVAL_SIZES)}")
     p.add_argument("--all-languages", action="store_true",
                    help="evaluate every auto benchmark in every language, not "
                         "only the languages the cell trains on")
@@ -1168,6 +1193,8 @@ def main() -> None:
                         "cache is downloaded and the task retried "
                         "automatically, anything else is held back and "
                         "recorded in <logs-root>/" + ERRORS_JSON +
+                        ". The same cap holds back an iter whose conversion "
+                        "failed N times (its .hf_failed lines)"
                         " (0 = always resubmit, never diagnose)")
     p.add_argument("--retry-held", action="store_true",
                    help="give every held-back task ONE more chance, then go "

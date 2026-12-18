@@ -281,8 +281,10 @@ while IFS=$'\x1f' read -r name status done total remaining active_jobids model s
     # default --export=ALL. Env differs by mode: local apertus needs the
     # swissai tokenizer + BOS; hub models use their OWN tokenizer (NEVER the
     # swissai one — wrong vocab) and pin REVISION (+ tokenizer_revision in
-    # evaluate.sbatch, CLAUDE bug 1).
-    ENVV=(LM_EVAL_BACKEND=vllm TP=$tp PP=$pp
+    # evaluate.sbatch, CLAUDE bug 1). Both need the hub, which evaluate.sbatch
+    # leaves offline by default: the swissai tokenizer does not resolve
+    # offline, and a REVISION pin must reach the hub.
+    ENVV=(LM_EVAL_BACKEND=vllm TP=$tp PP=$pp HF_HUB_OFFLINE=0
           APPLY_CHAT_TEMPLATE=$APPLY_CHAT
           WANDB_ENTITY=mariagrandury-epflnlp WANDB_PROJECT=snr-experiments
           TASKS="$remaining")

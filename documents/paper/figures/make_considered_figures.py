@@ -18,6 +18,8 @@ Outputs, in documents/paper/figures/:
     app_rq00_chance_full_considered_3b.png         language x benchmark: smallest size above chance
     app_rq00_chance_share_considered_3b.png        per benchmark, the share of its languages per size
     app_rq00_chance_share_considered_counts_3b.png the same in languages, in the paper's reading order
+    app_rq00_chance_share_considered_counts_3b_originals.png  the same without the RF / LLM-RF versions and INCLUDE v2
+    app_rq00_chance_share_considered_counts_3b_originals_horizontal.png  the same, bars along the x axis
     app_rq00_chance_reformulation_considered_3b.png  original vs RF / LLM-RF, McNemar per size
 
 Bold benchmark names are cloze-format (every task scores the answer text: the
@@ -163,11 +165,12 @@ key = pd.DataFrame({"s90": -(lv == 0).sum(axis=1) / n_lang, "above": -(lv >= 0).
 counts_order = list(key.sort_values(list(key.columns), kind="stable").index)
 
 
-def draw(absolute: bool, stem: str, order: list = order) -> None:
-    height = 0.17 * len(order) + 0.9
-    fig, ax = plt.subplots(figsize=(5.4, height))
-    tab = G.stack_ax(ax, level, "", levels=SIZES, rows=order, name=name,
-                     xlabel="Number of languages above the chance threshold" if absolute
+def draw(absolute: bool, stem: str, order: list = order, upright: bool = False) -> None:
+    height = 4.4 if upright else 0.17 * len(order) + 0.9
+    fig, ax = plt.subplots(figsize=(0.2 * len(order) + 1.2 if upright else 5.4, height))
+    tab = G.stack_ax(ax, level, "", levels=SIZES, rows=order, name=name, upright=upright,
+                     xlabel=("Languages above\nthe chance threshold" if upright else
+                             "Number of languages above the chance threshold") if absolute
                      else "Share of languages above the chance threshold")
     total = level.reindex(order).notna().sum(axis=1).to_numpy()
     for cont in ax.containers:
@@ -175,17 +178,30 @@ def draw(absolute: bool, stem: str, order: list = order) -> None:
         for i, r in enumerate(cont.patches):
             if colour is not None:
                 r.set_facecolor(colour)
-            if absolute:
+            if absolute and upright:
+                r.set_y(r.get_y() * total[i]); r.set_height(r.get_height() * total[i])
+            elif absolute:
                 r.set_x(r.get_x() * total[i]); r.set_width(r.get_width() * total[i])
     if absolute:
-        ax.set_xlim(0, total.max())
-    for lab, fam in zip(ax.get_yticklabels(), order):
+        (ax.set_ylim if upright else ax.set_xlim)(0, total.max())
+    for lab, fam in zip(ax.get_xticklabels() if upright else ax.get_yticklabels(), order):
         lab.set_fontweight("bold" if cloze.get(fam) else "normal")
-    ax.set_ylim(len(order) - 0.5, -0.5)
+    if upright:
+        ax.tick_params(axis="x", labelrotation=45)
+        plt.setp(ax.get_xticklabels(), ha="right", rotation_mode="anchor")
+    else:
+        ax.set_ylim(len(order) - 0.5, -0.5)
     handles, labels = ax.get_legend_handles_labels()
-    ax.get_legend().remove()
-    fig.legend(handles, labels, fontsize=6, frameon=False, ncol=4, loc="lower center", bbox_to_anchor=(0.5, 0))
-    fig.tight_layout(rect=(0, 0.3 / height, 1, 1))
+    if ax.get_legend():
+        ax.get_legend().remove()
+    if upright:   # inside, top right, with the two label markings as text-only entries
+        blank = plt.Rectangle((0, 0), 0, 0, visible=False)
+        ax.legend(handles + [blank, blank], labels + [r"$\bf{Cloze}$ / Letter", "* screened"], fontsize=7,
+                  frameon=False, ncol=5, loc="upper right")
+        fig.tight_layout()
+    else:
+        fig.legend(handles, labels, fontsize=6, frameon=False, ncol=4, loc="lower center", bbox_to_anchor=(0.5, 0))
+        fig.tight_layout(rect=(0, 0.3 / height, 1, 1))
     out = tab.drop(columns="panel").rename(columns={"row": "benchmark", "col": "level", "value": "share"})
     out["languages"] = out["benchmark"].map(dict(zip(order, total))) * out["share"]
     out["cloze"] = out["benchmark"].map(lambda f: bool(cloze.get(f)))
@@ -195,6 +211,13 @@ def draw(absolute: bool, stem: str, order: list = order) -> None:
 
 draw(False, "app_rq00_chance_share_considered_paper")
 draw(True, "app_rq00_chance_share_considered_counts_paper", counts_order)
+draw(True, "app_rq00_chance_share_considered_counts_originals_paper",
+     [f for f in counts_order if not f.startswith(("rf_", "rfgm_", "include_v2_"))])
+draw(True, "app_rq00_chance_share_considered_counts_originals_horizontal_paper",
+     [f for f in counts_order if not f.startswith(("rf_", "rfgm_", "include_v2_"))], upright=True)
+for suffix in ("originals", "originals_horizontal"):
+    shutil.copy(OUT / f"app_rq00_chance_share_considered_counts_{suffix}_paper.png",
+                FIGURES / f"app_rq00_chance_share_considered_counts_3b_{suffix}.png")
 
 for name in ("chance_full", "chance_share", "chance_share_considered_counts", "chance_reformulation"):
     stem = f"app_rq00_{name}" + ("" if name.endswith("counts") else "_considered")

@@ -18,16 +18,14 @@ import pandas as pd
 
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src/signal-and-noise"))
+sys.path.insert(0, str(REPO / "scripts"))
 from analysis import paths  # noqa: E402
 from analysis.rq06_language_transfer.family_transfer import MIN_VERDICTS  # noqa: E402
+from build_site_data import num as _r  # noqa: E402
 
 ALL = "pretraining/predictivity_seeds"
 PRED = "pretraining/predictivity"
 CELLS = ["L2 A", "L8 A", "L8 B"]      # the cells with untrained-language results (the paper's figures)
-
-
-def _r(x):
-    return None if pd.isna(x) else round(float(x), 4)
 
 
 def _matrix(df: pd.DataFrame, src: str, tgt: str) -> dict:

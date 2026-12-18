@@ -36,7 +36,7 @@ reintroduces the drift this design removed.
 | `launch_pretraining_azure.sh` | `azure/get_megatron.sh` checkout, MBS auto-shrink to GPU count, torchrun |
 | `launch_trainings.py` | **the grid** (`LADDER`, `LANG_SETTINGS`, `DATA_SCHEMES`, `SEED_TRIPLES` — every other tool imports them from here) + filters + both submit backends; **idempotent** — per cell it skips done/active, warns on corrupt, resumes partial (marker rewind + auto-sized walltime). There is no separate resume script. |
 | `pretrain_progress.py` | CSCS per-cell actions (`done/fresh/resume/corrupt` — the same `cell_action` the launcher uses) + `--is-valid` CLI + the plan table and three heatmaps (`--plot`): planned runs, finished models, and eval work outstanding. `--plot` also rewrites the generated grid block in README.md and the plan doc, so the figures and counts cannot drift from the constants in `launch_trainings.py`. `--plot`, every launch and every watcher pass also write `pretrain_progress_1b_17b.md` (per 1B/1.7B run of any account: data read, checkpoint, job, jobs left; then the launch commands). |
-| `auto_evals_cscs.py` | CSCS watcher: per due ckpt (the ten tenths of training on the run's own save grid — `due_iters` — plus the k/20 points of the noise window, 85 % and 95 %, and the final: 12 per run at every size; the FLOPs-milestone add-on decided 09-02 is not implemented yet) submits convert-snr then evaluate.sbatch (one eval worker per GPU, results per task, so a killed job resumes on the next pass with only the missing tasks; `--max-attempts` holds back tasks that keep failing, `--retry-held` frees them for one pass after you fix the cause — the reason shown is the task's own, or its job log's only when that log belongs to the same run and family (../evals/CLAUDE.md "A second opinion from the wrong job's log"); `--all-languages` swaps a cell's trained languages for every language any task is tagged with; `--reformulated` was removed on 2026-10-03, after its groups were retired on 2026-09-23 (the twins are in `auto`, the candidates in `auto_probe`); `--size` filters, default `EVAL_SIZES` = the whole ladder, 90M included since its batch-84 retrain of 2026-09-23); needs models.json entries (`sync_models_json.py`). One real pass at a time per user and `--group`, across login nodes: a shared-filesystem lock (#15), `--stop` from any node |
+| `auto_evals_cscs.py` | CSCS watcher: per due ckpt (the ten tenths of training on the run's own save grid — `due_iters` — plus the k/20 points of the noise window, 85 % and 95 %, and the final: 12 per run at every size; the FLOPs-milestone add-on decided 09-02 is not implemented yet) submits convert-snr then evaluate.sbatch (one eval worker per GPU, results per task, so a killed job resumes on the next pass with only the missing tasks; `--max-attempts` holds back tasks that keep failing, `--retry-held` frees them for one pass after you fix the cause — the reason shown is the task's own, or its job log's only when that log belongs to the same run and family (../evals/CLAUDE.md "A second opinion from the wrong job's log"); the same cap holds back an iter whose conversion failed that often (the `.hf_failed` lines convert-snr.sh appends, reported as `(conversion)` in `auto_eval_errors.json`); `--all-languages` swaps a cell's trained languages for every language any task is tagged with; `--reformulated` was removed on 2026-10-03, after its groups were retired on 2026-09-23 (the twins are in `auto`, the candidates in `auto_probe`); `--size` filters, default `EVAL_SIZES` = the whole ladder, 90M included since its batch-84 retrain of 2026-09-23); needs models.json entries (`sync_models_json.py`). One real pass at a time per user and `--group`, across login nodes: a shared-filesystem lock (#15), `--stop` from any node |
 | `sync_models_json.py` | upserts one models.json entry per grid cell — conversion + W&B push resolve through it |
 |  `auto_evals_azure.py` | Azure watcher: same due rule against blob storage |
 
@@ -227,8 +227,9 @@ then never log again without a code-side id suffix.
   skips with a warning — cleanup is always a human decision.
 - **Never rebuild a data mixture in place.** Build token targets are derived
   from the grid (`data/build_data_mixtures.py` imports `DATA_SCHEMES` /
-  `scheme_sizes`): 92B where a 1.7B trains, 52B where the largest rung is 1B.
-  When the 1.7B row gained L15 and L50, the finished 52B builds for A L15/L50
+  `scheme_sizes`): 165B where a 3B trains, 92B where the largest rung is
+  1.7B (52B, when it was 1B, for the builds that predate those rungs). When
+  the 1.7B row gained L15 and L50, the finished 52B builds for A L15/L50
   and B L15 became undersized — but cells have already trained on them, so
   they are rebuilt at 92B into a **parallel root** (`data/launch_builds.sh`,
   the `REBUILD` array), never overwritten, and staged to
@@ -657,8 +658,8 @@ all empty), so its log cannot say how far it got.
 ```bash
 # CSCS: per-cell status + idempotent (re-)launch
 python3.11 pretrain_progress.py            # what a re-launch would do; --plot for heatmaps
-python launch_trainings.py cscs --dry-run  # first
-python launch_trainings.py cscs            # then for real (skips done/active, resumes partial)
+python3.11 launch_trainings.py cscs --dry-run  # first
+python3.11 launch_trainings.py cscs            # then for real (skips done/active, resumes partial)
 
 # CSCS: the eval watcher. One per user, across every login node (#15)
 python3.11 -u auto_evals_cscs.py --watch 1800   # refuses if one is already running

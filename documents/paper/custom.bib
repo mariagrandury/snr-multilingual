@@ -1,9 +1,799 @@
+@inproceedings{ainslie_gqa_2023,
+  title         = {{GQA}: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints},
+  author        = {Ainslie, Joshua and Lee-Thorp, James and de Jong, Michiel and Zemlyanskiy, Yury and Lebr{\'o}n, Federico and Sanghai, Sumit},
+  editor        = {Bouamor, Houda and Pino, Juan and Bali, Kalika},
+  booktitle     = {Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing},
+  pages         = {4895--4901},
+  year          = {2023},
+  address       = {Singapore},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2023.emnlp-main.298},
+  eprint        = {2305.13245},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2305.13245}
+}
+
+@inproceedings{
+schaeffer2026pretraining,
+title={Pretraining Scaling Laws for Generative Evaluations of Language Models},
+author={Rylan Schaeffer and Noam Itzhak Levi and Brando Miranda and Sanmi Koyejo},
+booktitle={The Fourteenth International Conference on Learning Representations},
+year={2026},
+url={https://openreview.net/forum?id=Ym33xJYINV}
+}
+@inproceedings{chen-etal-2025-revisiting,
+    title = "Revisiting Scaling Laws for Language Models: The Role of Data Quality and Training Strategies",
+    author = "Chen, Zhengyu  and
+      Wang, Siqi  and
+      Xiao, Teng  and
+      Wang, Yudong  and
+      Chen, Shiqi  and
+      Cai, Xunliang  and
+      He, Junxian  and
+      Wang, Jingang",
+    editor = "Che, Wanxiang  and
+      Nabende, Joyce  and
+      Shutova, Ekaterina  and
+      Pilehvar, Mohammad Taher",
+    booktitle = "Proceedings of the 63rd Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)",
+    month = jul,
+    year = "2025",
+    address = "Vienna, Austria",
+    publisher = "Association for Computational Linguistics",
+    url = "https://aclanthology.org/2025.acl-long.1163/",
+    doi = "10.18653/v1/2025.acl-long.1163",
+    pages = "23881--23899",
+    ISBN = "979-8-89176-251-0",
+    abstract = "Traditional scaling laws in natural language processing suggest that increasing model size and training data enhances performance. However, recent studies reveal deviations, particularly in large language models, where performance improvements decelerate{---}a phenomenon known as sub-scaling. This paper revisits these scaling laws by examining the impact of data quality and training strategies on model performance. Through extensive empirical analysis of over 400 models, we identify high data density and non-optimal resource allocation as key factors contributing to sub-scaling. High data density leads to diminishing returns due to redundant information, while optimal resource allocation is crucial for sustained performance improvements. We propose a sub-optimal scaling law that better predicts performance in sub-scaling regimes, highlighting the importance of data quality and diversity."
+}
+
+@inproceedings{bhagia_establishing_2025,
+  title         = {Establishing Task Scaling Laws via Compute-Efficient Model Ladders},
+  author        = {Bhagia, Akshita and Liu, Jiacheng and Wettig, Alexander and Heineman, David and Tafjord, Oyvind and Jha, Ananya Harsh and Soldaini, Luca and Smith, Noah A. and Groeneveld, Dirk and Koh, Pang Wei and Dodge, Jesse and Hajishirzi, Hannaneh},
+  booktitle     = {Second Conference on Language Modeling},
+  year          = {2025},
+  eprint        = {2412.04403},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2412.04403}
+}
+
+@inproceedings{chang-etal-2024-multilinguality,
+  title         = {When Is Multilinguality a Curse? Language Modeling for 250 High- and Low-Resource Languages},
+  author        = {Chang, Tyler A. and Arnett, Catherine and Tu, Zhuowen and Bergen, Benjamin K.},
+  editor        = {Al-Onaizan, Yaser and Bansal, Mohit and Chen, Yun-Nung},
+  booktitle     = {Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing},
+  pages         = {4074--4096},
+  year          = {2024},
+  address       = {Miami, Florida, USA},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2024.emnlp-main.236},
+  eprint        = {2311.09205},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2311.09205}
+}
+
+@article{chen2025scalinglawspredictingdownstream,
+  title         = {Scaling Laws for Predicting Downstream Performance in {LLMs}},
+  author        = {Chen, Yangyi and Huang, Binxuan and Gao, Yifan and Wang, Zhengyang and Yang, Jingfeng and Ji, Heng},
+  journal       = {Transactions on Machine Learning Research},
+  year          = {2025},
+  eprint        = {2410.08527},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2410.08527}
+}
+
+@inproceedings{hagele_scaling_2024,
+  title         = {Scaling Laws and Compute-Optimal Training Beyond Fixed Training Durations},
+  author        = {H{\"a}gele, Alexander and Bakouch, Elie and Kosson, Atli and Ben Allal, Loubna and Von Werra, Leandro and Jaggi, Martin},
+  booktitle     = {Advances in Neural Information Processing Systems},
+  volume        = {37},
+  pages         = {76232--76264},
+  year          = {2024},
+  doi           = {10.52202/079017-2427},
+  eprint        = {2405.18392},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2405.18392}
+}
+
+@misc{jordan_muon_2024,
+  title         = {{Muon}: An optimizer for hidden layers in neural networks},
+  author        = {Jordan, Keller and Jin, Yuchen and Boza, Vlado and You, Jiacheng and Cesista, Franz and Newhouse, Laker and Bernstein, Jeremy},
+  year          = {2024},
+  month         = dec,
+  howpublished  = {Blog post},
+  url           = {https://kellerjordan.github.io/posts/muon/}
+}
+
+@inproceedings{kwon_efficient_2023,
+  title         = {Efficient Memory Management for Large Language Model Serving with {PagedAttention}},
+  author        = {Kwon, Woosuk and Li, Zhuohan and Zhuang, Siyuan and Sheng, Ying and Zheng, Lianmin and Yu, Cody Hao and Gonzalez, Joseph E. and Zhang, Hao and Stoica, Ion},
+  booktitle     = {Proceedings of the 29th Symposium on Operating Systems Principles},
+  series        = {SOSP '23},
+  pages         = {611--626},
+  year          = {2023},
+  address       = {New York, NY, USA},
+  publisher     = {ACM},
+  doi           = {10.1145/3600006.3613165},
+  eprint        = {2309.06180},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2309.06180}
+}
+
+@inproceedings{kwon2023efficient,
+  title         = {Efficient Memory Management for Large Language Model Serving with {PagedAttention}},
+  author        = {Kwon, Woosuk and Li, Zhuohan and Zhuang, Siyuan and Sheng, Ying and Zheng, Lianmin and Yu, Cody Hao and Gonzalez, Joseph E. and Zhang, Hao and Stoica, Ion},
+  booktitle     = {Proceedings of the 29th Symposium on Operating Systems Principles},
+  series        = {SOSP '23},
+  pages         = {611--626},
+  year          = {2023},
+  address       = {New York, NY, USA},
+  publisher     = {ACM},
+  doi           = {10.1145/3600006.3613165},
+  eprint        = {2309.06180},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2309.06180}
+}
+
+@misc{liu_muon_2025,
+  title         = {{Muon} is Scalable for {LLM} Training},
+  author        = {Liu, Jingyuan and Su, Jianlin and Yao, Xingcheng and Jiang, Zhejun and Lai, Guokun and Du, Yulun and Qin, Yidao and Xu, Weixin and Lu, Enzhe and Yan, Junjie and Chen, Yanru and Zheng, Huabin and Liu, Yibo and Liu, Shaowei and Yin, Bohong and He, Weiran and Zhu, Han and Wang, Yuzhi and Wang, Jianzhou and Dong, Mengnan and Zhang, Zheng and Kang, Yongsheng and Zhang, Hao and Xu, Xinran and Zhang, Yutao and Wu, Yuxin and Zhou, Xinyu and Yang, Zhilin},
+  year          = {2025},
+  eprint        = {2502.16982},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2502.16982}
+}
+
+@misc{madaan_quantifying_2024,
+  title         = {Quantifying Variance in Evaluation Benchmarks},
+  author        = {Madaan, Lovish and Singh, Aaditya K. and Schaeffer, Rylan and Poulton, Andrew and Koyejo, Sanmi and Stenetorp, Pontus and Narang, Sharan and Hupkes, Dieuwke},
+  year          = {2024},
+  eprint        = {2406.10229},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2406.10229}
+}
+
+@inproceedings{magnusson2025datadecidepredictbestpretraining,
+  title         = {{DataDecide}: How to Predict Best Pretraining Data with Small Experiments},
+  author        = {Magnusson, Ian and Tai, Nguyen and Bogin, Ben and Heineman, David and Hwang, Jena D. and Soldaini, Luca and Bhagia, Akshita and Liu, Jiacheng and Groeneveld, Dirk and Tafjord, Oyvind and Smith, Noah A. and Koh, Pang Wei and Dodge, Jesse},
+  booktitle     = {Proceedings of the 42nd International Conference on Machine Learning},
+  series        = {Proceedings of Machine Learning Research},
+  volume        = {267},
+  pages         = {42487--42502},
+  year          = {2025},
+  publisher     = {PMLR},
+  eprint        = {2504.11393},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2504.11393}
+}
+
+@inproceedings{muenninghoff_data_constrained_2023,
+  title         = {Scaling Data-Constrained Language Models},
+  author        = {Muennighoff, Niklas and Rush, Alexander and Barak, Boaz and Le Scao, Teven and Tazi, Nouamane and Piktus, Aleksandra and Pyysalo, Sampo and Wolf, Thomas and Raffel, Colin},
+  booktitle     = {Advances in Neural Information Processing Systems},
+  volume        = {36},
+  pages         = {50358--50376},
+  year          = {2023},
+  doi           = {10.52202/075280-2191},
+  eprint        = {2305.16264},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2305.16264}
+}
+
+@inproceedings{pagliardini_ademamix_2024,
+  title         = {The {AdEMAMix} Optimizer: Better, Faster, Older},
+  author        = {Pagliardini, Matteo and Ablin, Pierre and Grangier, David},
+  booktitle     = {International Conference on Learning Representations},
+  pages         = {64715--64757},
+  year          = {2025},
+  eprint        = {2409.03137},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2409.03137}
+}
+
+@misc{megatron-lm,
+  title         = {{Megatron-LM}: Training Multi-Billion Parameter Language Models Using Model Parallelism},
+  author        = {Shoeybi, Mohammad and Patwary, Mostofa and Puri, Raul and LeGresley, Patrick and Casper, Jared and Catanzaro, Bryan},
+  year          = {2019},
+  eprint        = {1909.08053},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/1909.08053}
+}
+
+@misc{google_deepmind_gemini_3_8_flash_2026,
+  title         = {{Gemini 3.8 Flash} -- Model Card},
+  author        = {{Google DeepMind}},
+  year          = {2026},
+  month         = sep,
+  howpublished  = {\url{https://deepmind.google/models/model-cards/gemini-3-8-flash/}},
+  note          = {Gemini API model \texttt{gemini-3.8-flash}, accessed 3 September 2026}
+}
+
+@misc{kydlicek_finetasks_2024,
+  title         = {{FineTasks}: Finding Signal in a Haystack of 200+ Multilingual Tasks},
+  author        = {Kydl{\'\i}{\v{c}}ek, Hynek and Penedo, Guilherme and Fourrier, Cl{\'e}mentine and Habib, Nathan and Wolf, Thomas},
+  year          = {2024},
+  month         = oct,
+  howpublished  = {Hugging Face blog},
+  url           = {https://huggingface.co/spaces/HuggingFaceFW/blogpost-fine-tasks}
+}
+
+@inproceedings{chang_goldfish_2026,
+  title         = {Goldfish: Monolingual Language Models for 350 Languages},
+  author        = {Chang, Tyler A. and Arnett, Catherine and Tu, Zhuowen and Bergen, Benjamin},
+  editor        = {Piperidis, Stelios and Bel, N{\'u}ria and van den Heuvel, Henk and Ide, Nancy and Krek, Simon and Toral, Antonio},
+  booktitle     = {Proceedings of the Fifteenth Language Resources and Evaluation Conference},
+  pages         = {3750--3781},
+  year          = {2026},
+  address       = {Palma de Mallorca, Spain},
+  publisher     = {ELRA Language Resource Association},
+  doi           = {10.63317/5ceec3hhv4d5},
+  eprint        = {2408.10441},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2408.10441}
+}
+
+@misc{shazeer_glu_2020,
+  title         = {{GLU} Variants Improve {Transformer}},
+  author        = {Shazeer, Noam},
+  year          = {2020},
+  eprint        = {2002.05202},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2002.05202}
+}
+
+@inproceedings{zhang_root_2019,
+  title         = {Root Mean Square Layer Normalization},
+  author        = {Zhang, Biao and Sennrich, Rico},
+  booktitle     = {Advances in Neural Information Processing Systems},
+  volume        = {32},
+  pages         = {12381--12392},
+  year          = {2019},
+  eprint        = {1910.07467},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/1910.07467}
+}
+
+@inproceedings{henry_query-key_2020,
+  title         = {Query-Key Normalization for {Transformers}},
+  author        = {Henry, Alex and Dachapally, Prudhvi Raj and Pawar, Shubham Shantaram and Chen, Yuxuan},
+  editor        = {Cohn, Trevor and He, Yulan and Liu, Yang},
+  booktitle     = {Findings of the Association for Computational Linguistics: EMNLP 2020},
+  pages         = {4246--4253},
+  year          = {2020},
+  address       = {Online},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2020.findings-emnlp.379},
+  eprint        = {2010.04245},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2010.04245}
+}
+
+@inproceedings{dehghani_scaling_2023,
+  title         = {Scaling Vision Transformers to 22 Billion Parameters},
+  author        = {Dehghani, Mostafa and Djolonga, Josip and Mustafa, Basil and Padlewski, Piotr and Heek, Jonathan and Gilmer, Justin and Steiner, Andreas Peter and Caron, Mathilde and Geirhos, Robert and Alabdulmohsin, Ibrahim and Jenatton, Rodolphe and Beyer, Lucas and Tschannen, Michael and Arnab, Anurag and Wang, Xiao and Riquelme Ruiz, Carlos and Minderer, Matthias and Puigcerver, Joan and Evci, Utku and Kumar, Manoj and others},
+  editor        = {Krause, Andreas and Brunskill, Emma and Cho, Kyunghyun and Engelhardt, Barbara and Sabato, Sivan and Scarlett, Jonathan},
+  booktitle     = {Proceedings of the 40th International Conference on Machine Learning},
+  series        = {Proceedings of Machine Learning Research},
+  volume        = {202},
+  pages         = {7480--7512},
+  year          = {2023},
+  publisher     = {PMLR},
+  eprint        = {2302.05442},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2302.05442}
+}
+
+@misc{bi_deepseek_2024,
+  title         = {{DeepSeek} {LLM}: Scaling Open-Source Language Models with Longtermism},
+  author        = {{DeepSeek-AI} and Bi, Xiao and Chen, Deli and Chen, Guanting and Chen, Shanhuang and Dai, Damai and Deng, Chengqi and Ding, Honghui and Dong, Kai and Du, Qiushi and Fu, Zhe and Gao, Huazuo and Gao, Kaige and Gao, Wenjun and Ge, Ruiqi and Guan, Kang and Guo, Daya and Guo, Jianzhong and Hao, Guangbo and Hao, Zhewen and others},
+  year          = {2024},
+  eprint        = {2401.02954},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2401.02954}
+}
+
+@inproceedings{yang_tensor_2021,
+  title         = {Tuning Large Neural Networks via Zero-Shot Hyperparameter Transfer},
+  author        = {Yang, Greg and Hu, Edward J. and Babuschkin, Igor and Sidor, Szymon and Liu, Xiaodong and Farhi, David and Ryder, Nick and Pachocki, Jakub and Chen, Weizhu and Gao, Jianfeng},
+  booktitle     = {Advances in Neural Information Processing Systems},
+  volume        = {34},
+  pages         = {17084--17097},
+  year          = {2021},
+  eprint        = {2203.03466},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2203.03466}
+}
+
+@inproceedings{hu_minicpm_2024,
+  title         = {{MiniCPM}: Unveiling the Potential of Small Language Models with Scalable Training Strategies},
+  author        = {Hu, Shengding and Tu, Yuge and Han, Xu and Cui, Ganqu and He, Chaoqun and Zhao, Weilin and Long, Xiang and Zheng, Zhi and Fang, Yewei and Huang, Yuxiang and Zhang, Xinrong and Thai, Zhen Leng and Wang, Chongyi and Yao, Yuan and Zhao, Chenyang and Zhou, Jie and Cai, Jie and Zhai, Zhongwu and Ding, Ning and Jia, Chao and Zeng, Guoyang and Li, Dahai and Liu, Zhiyuan and Sun, Maosong},
+  booktitle     = {First Conference on Language Modeling},
+  year          = {2024},
+  eprint        = {2404.06395},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2404.06395}
+}
+
+@inproceedings{gu_olmes_2025,
+  title         = {{OLMES}: A Standard for Language Model Evaluations},
+  author        = {Gu, Yuling and Tafjord, Oyvind and Kuehl, Bailey and Haddad, Dany and Dodge, Jesse and Hajishirzi, Hannaneh},
+  editor        = {Chiruzzo, Luis and Ritter, Alan and Wang, Lu},
+  booktitle     = {Findings of the Association for Computational Linguistics: NAACL 2025},
+  pages         = {5020--5048},
+  year          = {2025},
+  address       = {Albuquerque, New Mexico},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2025.findings-naacl.282},
+  eprint        = {2406.08446},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2406.08446}
+}
+
+@inproceedings{robinson_leveraging_2023,
+      title={Leveraging Large Language Models for Multiple Choice Question Answering}, 
+      author={Joshua Robinson and Christopher Michael Rytting and David Wingate},
+      year={2023},
+      eprint={2210.12353},
+      archivePrefix={arXiv},
+      primaryClass={cs.CL},
+      url={https://arxiv.org/abs/2210.12353}, 
+}
+
+@inproceedings{wiegreffe_answer_2025,
+  title         = {Answer, Assemble, Ace: Understanding How {LMs} Answer Multiple Choice Questions},
+  author        = {Wiegreffe, Sarah and Tafjord, Oyvind and Belinkov, Yonatan and Hajishirzi, Hannaneh and Sabharwal, Ashish},
+  booktitle     = {International Conference on Learning Representations},
+  year          = {2025},
+  eprint        = {2407.15018},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2407.15018}
+}
+
 @inproceedings{he2025scaling,
-  title={Scaling laws for multilingual language models},
-  author={He, Yifei and Benhaim, Alon and Patra, Barun and Vaddamanu, Praneetha and Ahuja, Sanchit and Chopra, Parul and Chaudhary, Vishrav and Zhao, Han and Song, Xia},
-  booktitle={Findings of the Association for Computational Linguistics: ACL 2025},
-  pages={4257--4273},
-  year={2025}
+  title         = {Scaling Laws for Multilingual Language Models},
+  author        = {He, Yifei and Benhaim, Alon and Patra, Barun and Vaddamanu, Praneetha and Ahuja, Sanchit and Chopra, Parul and Chaudhary, Vishrav and Zhao, Han and Song, Xia},
+  booktitle     = {Findings of the Association for Computational Linguistics: {ACL} 2025},
+  pages         = {4257--4273},
+  year          = {2025},
+  address       = {Vienna, Austria},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2025.findings-acl.221},
+  eprint        = {2410.12883},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2410.12883}
+}
+
+@inproceedings{hoffmann_empirical_2022,
+  title         = {An Empirical Analysis of Compute-Optimal Large Language Model Training},
+  author        = {Hoffmann, Jordan and Borgeaud, Sebastian and Mensch, Arthur and Buchatskaya, Elena and Cai, Trevor and Rutherford, Eliza and de Las Casas, Diego and Hendricks, Lisa Anne and Welbl, Johannes and Clark, Aidan and Hennigan, Thomas and Noland, Eric and Millican, Katherine and van den Driessche, George and Damoc, Bogdan and Guy, Aurelia and Osindero, Simon and Simonyan, Kar{\'e}n and Elsen, Erich and Vinyals, Oriol and Rae, Jack and Sifre, Laurent},
+  booktitle     = {Advances in Neural Information Processing Systems},
+  volume        = {35},
+  pages         = {30016--30030},
+  year          = {2022},
+  eprint        = {2203.15556},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2203.15556}
+}
+
+@article{wilson_probable_1927,
+  title         = {Probable Inference, the Law of Succession, and Statistical Inference},
+  author        = {Wilson, Edwin B.},
+  journal       = {Journal of the American Statistical Association},
+  volume        = {22},
+  number        = {158},
+  pages         = {209--212},
+  year          = {1927},
+  doi           = {10.1080/01621459.1927.10502953},
+  url           = {https://doi.org/10.1080/01621459.1927.10502953}
+}
+
+@article{mcnemar_note_1947,
+  title         = {Note on the Sampling Error of the Difference Between Correlated Proportions or Percentages},
+  author        = {McNemar, Quinn},
+  journal       = {Psychometrika},
+  volume        = {12},
+  number        = {2},
+  pages         = {153--157},
+  year          = {1947},
+  doi           = {10.1007/BF02295996},
+  url           = {https://doi.org/10.1007/BF02295996}
+}
+
+@article{kendall_new_1938,
+  title         = {A New Measure of Rank Correlation},
+  author        = {Kendall, M. G.},
+  journal       = {Biometrika},
+  volume        = {30},
+  number        = {1--2},
+  pages         = {81--93},
+  year          = {1938},
+  doi           = {10.1093/biomet/30.1-2.81},
+  url           = {https://doi.org/10.1093/biomet/30.1-2.81}
+}
+
+@misc{hammarstrom_glottolog_2026,
+  title         = {Glottolog 5.3},
+  author        = {Hammarstr{\"o}m, Harald and Forkel, Robert and Haspelmath, Martin and Bank, Sebastian},
+  year          = {2026},
+  publisher     = {Max Planck Institute for Evolutionary Anthropology},
+  address       = {Leipzig},
+  doi           = {10.5281/zenodo.18840935},
+  url           = {https://glottolog.org}
+}
+
+@misc{chang_global_2026,
+  title         = {{Global PIQA}: Evaluating Commonsense Reasoning Across 100+ Languages and Cultures},
+  author        = {Chang, Tyler A. and Arnett, Catherine and Sadallah, Abdelrahman and Eldesokey, Abdelrahman and Kashar, Abeer and Daud, Abolade and Olanihun, Abosede Grace and Mohammed, Adamu Labaran and Praise, Adeyemi and Sharma, Adhikarimayum Meerajita and Gupta, Aditi and Merin, Adril Putra and Bremang, Adwoa and Iyigun, Afitab and Simpl{\'\i}cio, Afonso and Essouaied, Ahmed and Chorana, Aicha and Eppa, Akhil and Oladipo, Akintunde and Kuri, Akriti and others},
+  year          = {2026},
+  eprint        = {2510.24081},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2510.24081v2},
+  note          = {Version 2}
+}
+
+@article{jumelet_multiblimp_2026,
+  title         = {{MultiBLiMP} 1.0: A Massively Multilingual Benchmark of Linguistic Minimal Pairs},
+  author        = {Jumelet, Jaap and Weissweiler, Leonie and Nivre, Joakim and Bisazza, Arianna},
+  journal       = {Transactions of the Association for Computational Linguistics},
+  volume        = {14},
+  pages         = {193--216},
+  year          = {2026},
+  doi           = {10.1162/tacl.a.600},
+  eprint        = {2504.02768},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2504.02768}
+}
+
+@inproceedings{lai_okapi_2023,
+  title         = {{Okapi}: Instruction-tuned Large Language Models in Multiple Languages with Reinforcement Learning from Human Feedback},
+  author        = {Lai, Viet and Nguyen, Chien and Ngo, Nghia and Nguyen, Thuat and Dernoncourt, Franck and Rossi, Ryan and Nguyen, Thien},
+  editor        = {Feng, Yansong and Lefever, Els},
+  booktitle     = {Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing: System Demonstrations},
+  pages         = {318--327},
+  year          = {2023},
+  address       = {Singapore},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2023.emnlp-demo.28},
+  eprint        = {2307.16039},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2307.16039}
+}
+
+@misc{clark_think_2018,
+  title         = {Think you have Solved Question Answering? Try {ARC}, the {AI2} Reasoning Challenge},
+  author        = {Clark, Peter and Cowhey, Isaac and Etzioni, Oren and Khot, Tushar and Sabharwal, Ashish and Schoenick, Carissa and Tafjord, Oyvind},
+  year          = {2018},
+  eprint        = {1803.05457},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/1803.05457}
+}
+
+@misc{lumiopen_arc_2024,
+  title         = {arc\_challenge\_mt: Machine translated {ARC-Challenge} datasets},
+  author        = {{LumiOpen}},
+  year          = {2024},
+  howpublished  = {Hugging Face dataset},
+  url           = {https://huggingface.co/datasets/LumiOpen/arc_challenge_mt}
+}
+
+@misc{mideind_icelandic_2024,
+  title         = {Icelandic {ARC-Challenge}},
+  author        = {{Mi{\dh}eind}},
+  year          = {2024},
+  howpublished  = {Hugging Face dataset},
+  url           = {https://huggingface.co/datasets/mideind/icelandic-arc-challenge}
+}
+
+@inproceedings{lin_few-shot_2022,
+  title         = {Few-shot Learning with Multilingual Generative Language Models},
+  author        = {Lin, Xi Victoria and Mihaylov, Todor and Artetxe, Mikel and Wang, Tianlu and Chen, Shuohui and Simig, Daniel and Ott, Myle and Goyal, Naman and Bhosale, Shruti and Du, Jingfei and Pasunuru, Ramakanth and Shleifer, Sam and Koura, Punit Singh and Chaudhary, Vishrav and O'Horo, Brian and Wang, Jeff and Zettlemoyer, Luke and Kozareva, Zornitsa and Diab, Mona and Stoyanov, Veselin and Li, Xian},
+  booktitle     = {Proceedings of the 2022 Conference on Empirical Methods in Natural Language Processing},
+  pages         = {9019--9052},
+  year          = {2022},
+  address       = {Abu Dhabi, United Arab Emirates},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2022.emnlp-main.616},
+  eprint        = {2112.10668},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2112.10668}
+}
+
+@inproceedings{tikhonov_its_2021,
+  title         = {It's All in the Heads: Using Attention Heads as a Baseline for Cross-Lingual Transfer in Commonsense Reasoning},
+  author        = {Tikhonov, Alexey and Ryabinin, Max},
+  editor        = {Zong, Chengqing and Xia, Fei and Li, Wenjie and Navigli, Roberto},
+  booktitle     = {Findings of the Association for Computational Linguistics: ACL-IJCNLP 2021},
+  pages         = {3534--3546},
+  year          = {2021},
+  address       = {Online},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2021.findings-acl.310},
+  eprint        = {2106.12066},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2106.12066}
+}
+
+@inproceedings{muennighoff_crosslingual_2023,
+  title         = {Crosslingual Generalization through Multitask Finetuning},
+  author        = {Muennighoff, Niklas and Wang, Thomas and Sutawika, Lintang and Roberts, Adam and Biderman, Stella and Le Scao, Teven and Bari, M Saiful and Shen, Sheng and Yong, Zheng Xin and Schoelkopf, Hailey and Tang, Xiangru and Radev, Dragomir and Aji, Alham Fikri and Almubarak, Khalid and Albanie, Samuel and Alyafeai, Zaid and Webson, Albert and Raff, Edward and Raffel, Colin},
+  booktitle     = {Proceedings of the 61st Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages         = {15991--16111},
+  year          = {2023},
+  address       = {Toronto, Canada},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2023.acl-long.891},
+  eprint        = {2211.01786},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2211.01786}
+}
+
+@inproceedings{paperno_lambada_2016,
+  title         = {The {LAMBADA} dataset: Word prediction requiring a broad discourse context},
+  author        = {Paperno, Denis and Kruszewski, Germ{\'a}n and Lazaridou, Angeliki and Pham, Ngoc Quan and Bernardi, Raffaella and Pezzelle, Sandro and Baroni, Marco and Boleda, Gemma and Fern{\'a}ndez, Raquel},
+  editor        = {Erk, Katrin and Smith, Noah A.},
+  booktitle     = {Proceedings of the 54th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages         = {1525--1534},
+  year          = {2016},
+  address       = {Berlin, Germany},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/P16-1144},
+  eprint        = {1606.06031},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/1606.06031}
+}
+
+@misc{radford_language_2019,
+  title         = {Language Models are Unsupervised Multitask Learners},
+  author        = {Radford, Alec and Wu, Jeff and Child, Rewon and Luan, David and Amodei, Dario and Sutskever, Ilya},
+  year          = {2019},
+  howpublished  = {OpenAI technical report},
+  url           = {https://d4mucfpksywv.cloudfront.net/better-language-models/language-models.pdf}
+}
+
+@inproceedings{calvofigueras_truth_2025,
+  title         = {Truth Knows No Language: Evaluating Truthfulness Beyond {English}},
+  author        = {Calvo Figueras, Blanca and Sagarzazu, Eneko and Etxaniz, Julen and Barnes, Jeremy and Gamallo, Pablo and de-Dios-Flores, Iria and Agerri, Rodrigo},
+  editor        = {Che, Wanxiang and Nabende, Joyce and Shutova, Ekaterina and Pilehvar, Mohammad Taher},
+  booktitle     = {Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages         = {31204--31218},
+  year          = {2025},
+  address       = {Vienna, Austria},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2025.acl-long.1507},
+  eprint        = {2502.09387},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2502.09387}
+}
+
+@inproceedings{lin_truthfulqa_2022,
+  title         = {{TruthfulQA}: Measuring How Models Mimic Human Falsehoods},
+  author        = {Lin, Stephanie and Hilton, Jacob and Evans, Owain},
+  editor        = {Muresan, Smaranda and Nakov, Preslav and Villavicencio, Aline},
+  booktitle     = {Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages         = {3214--3252},
+  year          = {2022},
+  address       = {Dublin, Ireland},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2022.acl-long.229},
+  eprint        = {2109.07958},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2109.07958}
+}
+
+@inproceedings{altintas_toksuite_2026,
+  title         = {{TokSuite}: Measuring the Impact of Tokenizer Choice on Language Model Behavior},
+  author        = {Alt{\i}nta{\c{s}}, G{\"u}l Sena and Ehghaghi, Malikeh and Lester, Brian and Liu, Fengyuan and Zhao, Wanru and Ciccone, Marco and Raffel, Colin},
+  booktitle     = {Proceedings of the 43rd International Conference on Machine Learning},
+  series        = {Proceedings of Machine Learning Research},
+  volume        = {306},
+  pages         = {2134--2179},
+  year          = {2026},
+  publisher     = {PMLR},
+  eprint        = {2512.20757},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2512.20757}
+}
+
+@misc{openai_mmmlu_2024,
+  title         = {{MMMLU}: Multilingual Massive Multitask Language Understanding},
+  author        = {{OpenAI}},
+  year          = {2024},
+  howpublished  = {Hugging Face dataset},
+  url           = {https://huggingface.co/datasets/openai/MMMLU}
+}
+
+@inproceedings{jang_kobest_2022,
+  title         = {{KoBEST}: {Korean} Balanced Evaluation of Significant Tasks},
+  author        = {Jang, Myeongjun and Kim, Dohyung and Kwon, Deuk Sin and Davis, Eric},
+  booktitle     = {Proceedings of the 29th International Conference on Computational Linguistics},
+  pages         = {3697--3708},
+  year          = {2022},
+  address       = {Gyeongju, Republic of Korea},
+  publisher     = {International Committee on Computational Linguistics},
+  eprint        = {2204.04541},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2204.04541}
+}
+
+@inproceedings{mikhailov_noreval_2025,
+  title         = {{NorEval}: A {Norwegian} Language Understanding and Generation Evaluation Benchmark},
+  author        = {Mikhailov, Vladislav and Enstad, Tita and Samuel, David and Farseth{\r{a}}s, Hans Christian and Kutuzov, Andrey and Velldal, Erik and {\O}vrelid, Lilja},
+  editor        = {Che, Wanxiang and Nabende, Joyce and Shutova, Ekaterina and Pilehvar, Mohammad Taher},
+  booktitle     = {Findings of the Association for Computational Linguistics: ACL 2025},
+  pages         = {3495--3541},
+  year          = {2025},
+  address       = {Vienna, Austria},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2025.findings-acl.181},
+  eprint        = {2504.07749},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2504.07749}
+}
+
+@inproceedings{talmor_commonsenseqa_2019,
+  title         = {{CommonsenseQA}: A Question Answering Challenge Targeting Commonsense Knowledge},
+  author        = {Talmor, Alon and Herzig, Jonathan and Lourie, Nicholas and Berant, Jonathan},
+  editor        = {Burstein, Jill and Doran, Christy and Solorio, Thamar},
+  booktitle     = {Proceedings of the 2019 Conference of the North {A}merican Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)},
+  pages         = {4149--4158},
+  year          = {2019},
+  address       = {Minneapolis, Minnesota},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/N19-1421},
+  eprint        = {1811.00937},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/1811.00937}
+}
+
+@inproceedings{mihaylov_can_2018,
+  title         = {Can a Suit of Armor Conduct Electricity? A New Dataset for Open Book Question Answering},
+  author        = {Mihaylov, Todor and Clark, Peter and Khot, Tushar and Sabharwal, Ashish},
+  editor        = {Riloff, Ellen and Chiang, David and Hockenmaier, Julia and Tsujii, Jun'ichi},
+  booktitle     = {Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing},
+  pages         = {2381--2391},
+  year          = {2018},
+  address       = {Brussels, Belgium},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/D18-1260},
+  eprint        = {1809.02789},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/1809.02789}
+}
+
+@inproceedings{amini_mathqa_2019,
+  title         = {{MathQA}: Towards Interpretable Math Word Problem Solving with Operation-Based Formalisms},
+  author        = {Amini, Aida and Gabriel, Saadia and Lin, Shanchuan and Koncel-Kedziorski, Rik and Choi, Yejin and Hajishirzi, Hannaneh},
+  editor        = {Burstein, Jill and Doran, Christy and Solorio, Thamar},
+  booktitle     = {Proceedings of the 2019 Conference of the North {A}merican Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)},
+  pages         = {2357--2367},
+  year          = {2019},
+  address       = {Minneapolis, Minnesota},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/N19-1245},
+  eprint        = {1905.13319},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/1905.13319}
+}
+
+@inproceedings{hartvigsen_toxigen_2022,
+  title         = {{ToxiGen}: A Large-Scale Machine-Generated Dataset for Adversarial and Implicit Hate Speech Detection},
+  author        = {Hartvigsen, Thomas and Gabriel, Saadia and Palangi, Hamid and Sap, Maarten and Ray, Dipankar and Kamar, Ece},
+  editor        = {Muresan, Smaranda and Nakov, Preslav and Villavicencio, Aline},
+  booktitle     = {Proceedings of the 60th Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages         = {3309--3326},
+  year          = {2022},
+  address       = {Dublin, Ireland},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2022.acl-long.234},
+  eprint        = {2203.09509},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2203.09509}
+}
+
+@inproceedings{suzgun_challenging_2023,
+  title         = {Challenging {BIG}-Bench Tasks and Whether Chain-of-Thought Can Solve Them},
+  author        = {Suzgun, Mirac and Scales, Nathan and Sch{\"a}rli, Nathanael and Gehrmann, Sebastian and Tay, Yi and Chung, Hyung Won and Chowdhery, Aakanksha and Le, Quoc and Chi, Ed and Zhou, Denny and Wei, Jason},
+  editor        = {Rogers, Anna and Boyd-Graber, Jordan and Okazaki, Naoaki},
+  booktitle     = {Findings of the Association for Computational Linguistics: {ACL} 2023},
+  pages         = {13003--13051},
+  year          = {2023},
+  address       = {Toronto, Canada},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2023.findings-acl.824},
+  eprint        = {2210.09261},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2210.09261}
+}
+
+@inproceedings{kokel_acpbench_2025,
+  title         = {{ACPBench}: Reasoning About Action, Change, and Planning},
+  author        = {Kokel, Harsha and Katz, Michael and Srinivas, Kavitha and Sohrabi, Shirin},
+  booktitle     = {Proceedings of the {AAAI} Conference on Artificial Intelligence},
+  volume        = {39},
+  pages         = {26559--26568},
+  year          = {2025},
+  doi           = {10.1609/aaai.v39i25.34857},
+  eprint        = {2410.05669},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2410.05669}
+}
+
+@inproceedings{clark_boolq_2019,
+  title         = {{BoolQ}: Exploring the Surprising Difficulty of Natural Yes/No Questions},
+  author        = {Clark, Christopher and Lee, Kenton and Chang, Ming-Wei and Kwiatkowski, Tom and Collins, Michael and Toutanova, Kristina},
+  editor        = {Burstein, Jill and Doran, Christy and Solorio, Thamar},
+  booktitle     = {Proceedings of the 2019 Conference of the North {A}merican Chapter of the Association for Computational Linguistics: Human Language Technologies, Volume 1 (Long and Short Papers)},
+  pages         = {2924--2936},
+  year          = {2019},
+  address       = {Minneapolis, Minnesota},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/N19-1300},
+  eprint        = {1905.10044},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/1905.10044}
+}
+
+@inproceedings{bisk_piqa_2020,
+  title         = {{PIQA}: Reasoning about Physical Commonsense in Natural Language},
+  author        = {Bisk, Yonatan and Zellers, Rowan and Le Bras, Ronan and Gao, Jianfeng and Choi, Yejin},
+  booktitle     = {Proceedings of the {AAAI} Conference on Artificial Intelligence},
+  volume        = {34},
+  pages         = {7432--7439},
+  year          = {2020},
+  doi           = {10.1609/aaai.v34i05.6239},
+  eprint        = {1911.11641},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/1911.11641}
+}
+
+@inproceedings{schaeffer_are_2023,
+  title         = {Are Emergent Abilities of Large Language Models a Mirage?},
+  author        = {Schaeffer, Rylan and Miranda, Brando and Koyejo, Sanmi},
+  booktitle     = {Advances in Neural Information Processing Systems},
+  volume        = {36},
+  pages         = {55565--55581},
+  year          = {2023},
+  eprint        = {2304.15004},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2304.15004}
+}
+
+@inproceedings{du_understanding_2024,
+  title         = {Understanding Emergent Abilities of Language Models from the Loss Perspective},
+  author        = {Du, Zhengxiao and Zeng, Aohan and Dong, Yuxiao and Tang, Jie},
+  booktitle     = {Advances in Neural Information Processing Systems},
+  volume        = {37},
+  pages         = {53138--53167},
+  year          = {2024},
+  doi           = {10.52202/079017-1683},
+  eprint        = {2403.15796},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2403.15796}
+}
+
+@inproceedings{lourie_scaling_2025,
+  title         = {Scaling Laws Are Unreliable for Downstream Tasks: A Reality Check},
+  author        = {Lourie, Nicholas and Hu, Michael Y. and Cho, Kyunghyun},
+  editor        = {Christodoulopoulos, Christos and Chakraborty, Tanmoy and Rose, Carolyn and Peng, Violet},
+  booktitle     = {Findings of the Association for Computational Linguistics: EMNLP 2025},
+  pages         = {16167--16180},
+  year          = {2025},
+  address       = {Suzhou, China},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2025.findings-emnlp.877},
+  eprint        = {2507.00885},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2507.00885}
+}
+
+@inproceedings{wang_can_2026,
+  title         = {Can Small Training Runs Reliably Guide Data Curation? Rethinking Proxy-Model Practice},
+  author        = {Wang, Jiachen T. and Wu, Tong and Lyu, Kaifeng and Zou, James and Song, Dawn and Jia, Ruoxi and Mittal, Prateek},
+  booktitle     = {International Conference on Learning Representations},
+  year          = {2026},
+  eprint        = {2512.24503},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2512.24503}
 }
 
 @inproceedings{wang2026metaeval,
@@ -17,60 +807,11 @@
 }
 
 @misc{lighteval,
-  author = {Fourrier, Clémentine and Habib, Nathan and Kydlíček, Hynek and Wolf, Thomas and Tunstall, Lewis},
+  author = {Fourrier, Cl{\'e}mentine and Habib, Nathan and Kydl{\'\i}{\v{c}}ek, Hynek and Wolf, Thomas and Tunstall, Lewis},
   title = {LightEval: A lightweight framework for LLM evaluation},
   year = {2023},
   version = {0.7.0},
   url = {https://github.com/huggingface/lighteval}
-}
-
-
-@article{megatron-lm,
-  title={Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism},
-  author={Shoeybi, Mohammad and Patwary, Mostofa and Puri, Raul and LeGresley, Patrick and Casper, Jared and Catanzaro, Bryan},
-  journal={arXiv preprint arXiv:1909.08053},
-  year={2019}
-}
-
-@misc{chen2025scalinglawspredictingdownstream,
-      title={Scaling Laws for Predicting Downstream Performance in LLMs}, 
-      author={Yangyi Chen and Binxuan Huang and Yifan Gao and Zhengyang Wang and Jingfeng Yang and Heng Ji},
-      year={2025},
-      eprint={2410.08527},
-      archivePrefix={arXiv},
-      primaryClass={cs.CL},
-      url={https://arxiv.org/abs/2410.08527}, 
-}
-
-@misc{magnusson2025datadecidepredictbestpretraining,
-      title={DataDecide: How to Predict Best Pretraining Data with Small Experiments}, 
-      author={Ian Magnusson and Nguyen Tai and Ben Bogin and David Heineman and Jena D. Hwang and Luca Soldaini and Akshita Bhagia and Jiacheng Liu and Dirk Groeneveld and Oyvind Tafjord and Noah A. Smith and Pang Wei Koh and Jesse Dodge},
-      year={2025},
-      eprint={2504.11393},
-      archivePrefix={arXiv},
-      primaryClass={cs.LG},
-      url={https://arxiv.org/abs/2504.11393}, 
-}
-
-@inproceedings{kwon2023efficient,
-  title={Efficient memory management for large language model serving with pagedattention},
-  author={Kwon, Woosuk and Li, Zhuohan and Zhuang, Siyuan and Sheng, Ying and Zheng, Lianmin and Yu, Cody Hao and Gonzalez, Joseph and Zhang, Hao and Stoica, Ion},
-  booktitle={Proceedings of the 29th symposium on operating systems principles},
-  pages={611--626},
-  year={2023}
-}
-
-
-%%%%%%%%%% REVIEW %%%%%%%%%%%%%
-
-
-@inproceedings{bhagia_establishing_2025,
-  title = {Establishing Task Scaling Laws via Compute-Efficient Model Ladders},
-  author = {Bhagia, Akshita and Liu, Jiacheng and Wettig, Alexander and Heineman, David and Tafjord, Oyvind and Jha, Ananya Harsh and Soldaini, Luca and Smith, Noah A. and Groeneveld, Dirk and Koh, Pang Wei and Dodge, Jesse and Hajishirzi, Hannaneh},
-  booktitle = {Conference on Language Modeling (COLM)},
-  year = {2025},
-  eprint = {2412.04403},
-  archivePrefix = {arXiv}
 }
 
 @inproceedings{liu_regmix_2025,
@@ -98,34 +839,6 @@
   eprint = {2605.18607},
   archivePrefix = {arXiv},
   url = {https://arxiv.org/abs/2605.18607}
-}
-
-@inproceedings{lourie_scaling_2025,
-  title = {Scaling Laws Are Unreliable for Downstream Tasks: A Reality Check},
-  author = {Lourie, Nicholas and Hu, Michael Y. and Cho, Kyunghyun},
-  booktitle = {Findings of the Association for Computational Linguistics: EMNLP 2025},
-  year = {2025},
-  pages = {16167--16180},
-  publisher = {Association for Computational Linguistics},
-  doi = {10.18653/v1/2025.findings-emnlp.877}
-}
-
-@inproceedings{wang_can_2026,
-  title = {Can Small Training Runs Reliably Guide Data Curation? Rethinking Proxy-Model Practice},
-  author = {Wang, Jiachen T. and Wu, Tong and Lyu, Kaifeng and Zou, James and Song, Dawn and Jia, Ruoxi and Mittal, Prateek},
-  booktitle = {International Conference on Learning Representations (ICLR)},
-  year = {2026},
-  eprint = {2512.24503},
-  archivePrefix = {arXiv}
-}
-
-@misc{madaan_quantifying_2024,
-  title = {Quantifying Variance in Evaluation Benchmarks},
-  author = {Madaan, Lovish and Singh, Aaditya K. and Schaeffer, Rylan and Poulton, Andrew and Koyejo, Sanmi and Stenetorp, Pontus and Narang, Sharan and Hupkes, Dieuwke},
-  year = {2024},
-  eprint = {2406.10229},
-  archivePrefix = {arXiv},
-  url = {https://arxiv.org/abs/2406.10229}
 }
 
 @inproceedings{card_little_2020,
@@ -172,24 +885,6 @@
   eprint = {2506.07731},
   archivePrefix = {arXiv},
   url = {https://arxiv.org/abs/2506.07731}
-}
-
-@inproceedings{du_understanding_2024,
-  title = {Understanding Emergent Abilities of Language Models from the Loss Perspective},
-  author = {Du, Zhengxiao and Zeng, Aohan and Dong, Yuxiao and Tang, Jie},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-  year = {2024},
-  eprint = {2403.15796},
-  archivePrefix = {arXiv}
-}
-
-@inproceedings{schaeffer_are_2023,
-  title = {Are Emergent Abilities of Large Language Models a Mirage?},
-  author = {Schaeffer, Rylan and Miranda, Brando and Koyejo, Sanmi},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-  year = {2023},
-  eprint = {2304.15004},
-  archivePrefix = {arXiv}
 }
 
 @misc{schaeffer_why_2024,
@@ -439,34 +1134,6 @@
   doi = {10.1111/j.2044-8295.1910.tb00207.x}
 }
 
-@inproceedings{ainslie_gqa_2023,
-  title = {{GQA}: Training Generalized Multi-Query Transformer Models from Multi-Head Checkpoints},
-  author = {Ainslie, Joshua and Lee-Thorp, James and de Jong, Michiel and Zemlyanskiy, Yury and Lebr{\'o}n, Federico and Sanghai, Sumit},
-  booktitle = {Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
-  year = {2023}
-}
-
-@inproceedings{hagele_scaling_2024,
-  title = {Scaling Laws and Compute-Optimal Training Beyond Fixed Training Durations},
-  author = {H{\"a}gele, Alexander and Bakouch, Elie and Kosson, Atli and Ben Allal, Loubna and Von Werra, Leandro and Jaggi, Martin},
-  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
-  year = {2024}
-}
-
-@inproceedings{kwon_efficient_2023,
-  title = {Efficient Memory Management for Large Language Model Serving with {PagedAttention}},
-  author = {Kwon, Woosuk and Li, Zhuohan and Zhuang, Siyuan and Sheng, Ying and Zheng, Lianmin and Yu, Cody Hao and Gonzalez, Joseph E. and Zhang, Hao and Stoica, Ion},
-  booktitle = {Proceedings of the 29th Symposium on Operating Systems Principles (SOSP)},
-  year = {2023}
-}
-
-@inproceedings{pagliardini_ademamix_2024,
-  title = {The {AdEMAMix} Optimizer: Better, Faster, Older},
-  author = {Pagliardini, Matteo and Ablin, Pierre and Grangier, David},
-  booktitle = {International Conference on Learning Representations (ICLR)},
-  year = {2025}
-}
-
 @misc{ozoani_model_2022,
   title        = {Model Card Guidebook},
   author       = {Ozoani, Ezi and Gerchick, Marissa and Mitchell, Margaret},
@@ -475,56 +1142,698 @@
   howpublished = {\url{https://huggingface.co/docs/hub/en/model-card-guidebook}}
 }
 
-@misc{jordan_muon_2024,
-  title        = {Muon: An optimizer for hidden layers in neural networks},
-  author       = {Jordan, Keller and Jin, Yuchen and Boza, Vlado and You, Jiacheng and Cesista, Franz and Newhouse, Laker and Bernstein, Jeremy},
-  year         = {2024},
-  howpublished = {\url{https://kellerjordan.github.io/posts/muon/}}
+@misc{elfilali_open_2024,
+  title         = {Open {Arabic} {LLM} Leaderboard},
+  author        = {El Filali, Ali and Alobeidli, Hamza and Fourrier, Cl{\'e}mentine and Boussaha, Basma El Amel and Cojocaru, Ruxandra and Habib, Nathan and Hacid, Hakim},
+  year          = {2024},
+  publisher     = {OALL},
+  howpublished  = {\url{https://huggingface.co/spaces/OALL/Open-Arabic-LLM-Leaderboard}},
+  url           = {https://huggingface.co/blog/leaderboard-arabic}
 }
 
-@article{liu_muon_2025,
-  title   = {Muon is Scalable for {LLM} Training},
-  author  = {Liu, Jingyuan and Su, Jianlin and Yao, Xingcheng and Jiang, Zhejun and Lai, Guokun and Du, Yulun and Qin, Yidao and Xu, Weixin and Lu, Enzhe and Yan, Junjie and Chen, Yanru and Zheng, Huabin and Liu, Yibo and Liu, Shaowei and Yin, Bohong and He, Weiran and Zhu, Han and Wang, Yuzhi and Wang, Jianzhou and Dong, Mengnan and Zhang, Zheng and Kang, Yongsheng and Zhang, Hao and Xu, Xinran and Zhang, Yutao and Wu, Yuxin and Zhou, Xinyu and Yang, Zhilin},
-  journal = {arXiv preprint arXiv:2502.16982},
-  year    = {2025}
+@inproceedings{almazrouei_alghafa_2023,
+  title         = {{AlGhafa} Evaluation Benchmark for {Arabic} Language Models},
+  author        = {Almazrouei, Ebtesam and Cojocaru, Ruxandra and Baldo, Michele and Malartic, Quentin and Alobeidli, Hamza and Mazzotta, Daniele and Penedo, Guilherme and Campesan, Giulia and Farooq, Mugariya and Alhammadi, Maitha and Launay, Julien and Noune, Badreddine},
+  booktitle     = {Proceedings of {ArabicNLP} 2023},
+  pages         = {244--275},
+  year          = {2023},
+  address       = {Singapore (Hybrid)},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2023.arabicnlp-1.21},
+  url           = {https://aclanthology.org/2023.arabicnlp-1.21/}
 }
 
-@inproceedings{chang-etal-2024-multilinguality,
-    title = "When Is Multilinguality a Curse? Language Modeling for 250 High- and Low-Resource Languages",
-    author = "Chang, Tyler A.  and
-      Arnett, Catherine  and
-      Tu, Zhuowen  and
-      Bergen, Benjamin K.",
-    editor = "Al-Onaizan, Yaser  and
-      Bansal, Mohit  and
-      Chen, Yun-Nung",
-    booktitle = "Proceedings of the 2024 Conference on Empirical Methods in Natural Language Processing",
-    month = nov,
-    year = "2024",
-    address = "Miami, Florida, USA",
-    publisher = "Association for Computational Linguistics",
-    url = "https://aclanthology.org/2024.emnlp-main.236/",
-    doi = "10.18653/v1/2024.emnlp-main.236",
-    pages = "4074--4096",
-    abstract = "Multilingual language models are widely used to extend NLP systems to low-resource languages. However, concrete evidence for the effects of multilinguality on language modeling performance in individual languages remains scarce. Here, we pre-train over 10,000 monolingual and multilingual language models for over 250 languages, including multiple language families that are under-studied in NLP. We assess how language modeling performance in each language varies as a function of (1) monolingual dataset size, (2) added multilingual dataset size, (3) linguistic similarity of the added languages, and (4) model size (up to 45M parameters). We find that in moderation, adding multilingual data improves low-resource language modeling performance, similar to increasing low-resource dataset sizes by up to 33{\%}. Improvements depend on the syntactic similarity of the added multilingual data, with marginal additional effects of vocabulary overlap. However, high-resource languages consistently perform worse in multilingual pre-training scenarios. As dataset sizes increase, adding multilingual data begins to hurt performance for both low-resource and high-resource languages, likely due to limited model capacity (the ``curse of multilinguality''). These results suggest that massively multilingual pre-training may not be optimal for any languages involved, but that more targeted models can significantly improve performance."
+@inproceedings{huang_acegpt_2024,
+  title         = {{AceGPT}, Localizing Large Language Models in {Arabic}},
+  author        = {Huang, Huang and Yu, Fei and Zhu, Jianqing and Sun, Xuening and Cheng, Hao and Dingjie, Song and Chen, Zhihong and Alharthi, Mosen and An, Bang and He, Juncai and Liu, Ziche and Chen, Junying and Li, Jianquan and Wang, Benyou and Zhang, Lian and Sun, Ruoyu and Wan, Xiang and Li, Haizhou and Xu, Jinchao},
+  editor        = {Duh, Kevin and Gomez, Helena and Bethard, Steven},
+  booktitle     = {Proceedings of the 2024 Conference of the North {A}merican Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers)},
+  pages         = {8139--8163},
+  year          = {2024},
+  address       = {Mexico City, Mexico},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2024.naacl-long.450},
+  eprint        = {2309.12053},
+  archivePrefix = {arXiv},
+  url           = {https://aclanthology.org/2024.naacl-long.450/}
 }
 
-@inproceedings{muenninghoff_data_constrained_2023,
- author = {Muennighoff, Niklas and Rush, Alexander and Barak, Boaz and Le Scao, Teven and Tazi, Nouamane and Piktus, Aleksandra and Pyysalo, Sampo and Wolf, Thomas and Raffel, Colin},
- booktitle = {Advances in Neural Information Processing Systems},
- doi = {10.52202/075280-2191},
- editor = {A. Oh and T. Naumann and A. Globerson and K. Saenko and M. Hardt and S. Levine},
- pages = {50358--50376},
- publisher = {Curran Associates, Inc.},
- title = {Scaling Data-Constrained Language Models},
- url = {https://proceedings.neurips.cc/paper_files/paper/2023/file/9d89448b63ce1e2e8dc7af72c984c196-Paper-Conference.pdf},
- volume = {36},
- year = {2023}
+@inproceedings{koto_arabicmmlu_2024,
+  title         = {{ArabicMMLU}: Assessing Massive Multitask Language Understanding in {Arabic}},
+  author        = {Koto, Fajri and Li, Haonan and Shatnawi, Sara and Doughman, Jad and Sadallah, Abdelrahman and Alraeesi, Aisha and Almubarak, Khalid and Alyafeai, Zaid and Sengupta, Neha and Shehata, Shady and Habash, Nizar and Nakov, Preslav and Baldwin, Timothy},
+  editor        = {Ku, Lun-Wei and Martins, Andre and Srikumar, Vivek},
+  booktitle     = {Findings of the Association for Computational Linguistics: {ACL} 2024},
+  pages         = {5622--5640},
+  year          = {2024},
+  address       = {Bangkok, Thailand},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2024.findings-acl.334},
+  url           = {https://aclanthology.org/2024.findings-acl.334/}
 }
 
+@inproceedings{nahin_titullms_2025,
+  title         = {{TituLLMs}: A Family of {Bangla} {LLMs} with Comprehensive Benchmarking},
+  author        = {Nahin, Shahriar Kabir and Nandi, Rabindra Nath and Sarker, Sagor and Muhtaseem, Quazi Sarwar and Kowsher, Md and Shill, Apu Chandraw and Ibrahim, Md and Menon, Mehadi Hasan and Muntasir, Tareq Al and Alam, Firoj},
+  editor        = {Che, Wanxiang and Nabende, Joyce and Shutova, Ekaterina and Pilehvar, Mohammad Taher},
+  booktitle     = {Findings of the Association for Computational Linguistics: {ACL} 2025},
+  pages         = {24922--24940},
+  year          = {2025},
+  address       = {Vienna, Austria},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2025.findings-acl.1279},
+  eprint        = {2502.11187},
+  archivePrefix = {arXiv},
+  url           = {https://aclanthology.org/2025.findings-acl.1279/}
+}
 
+@article{suijkerbuijk_blimp-nl_2025,
+  title         = {{BLiMP-NL}: A Corpus of {Dutch} Minimal Pairs and Acceptability Judgments for Language Model Evaluation},
+  author        = {Suijkerbuijk, Michelle and Prins, Zo{\"e} and de Heer Kloots, Marianne and Zuidema, Willem and Frank, Stefan L.},
+  journal       = {Computational Linguistics},
+  volume        = {51},
+  number        = {4},
+  pages         = {1267--1301},
+  year          = {2025},
+  doi           = {10.1162/coli_a_00559},
+  url           = {https://doi.org/10.1162/coli_a_00559}
+}
 
+@inproceedings{huang_c-eval_2023,
+  title         = {{C-Eval}: A Multi-Level Multi-Discipline {Chinese} Evaluation Suite for Foundation Models},
+  author        = {Huang, Yuzhen and Bai, Yuzhuo and Zhu, Zhihao and Zhang, Junlei and Zhang, Jinghan and Su, Tangjun and Liu, Junteng and Lv, Chuancheng and Zhang, Yikai and Lei, Jiayi and Fu, Yao and Sun, Maosong and He, Junxian},
+  booktitle     = {Advances in Neural Information Processing Systems},
+  volume        = {36},
+  pages         = {62991--63010},
+  year          = {2023},
+  note          = {Datasets and Benchmarks Track},
+  doi           = {10.52202/075280-2749},
+  eprint        = {2305.08322},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2305.08322}
+}
 
-%%%%%%%%%% REVIEW %%%%%%%%%%%%%
+@inproceedings{arias-duart_automatic_2025,
+  title         = {Automatic Evaluation of Healthcare {LLMs} Beyond Question-Answering},
+  author        = {Arias-Duart, Anna and Martin-Torres, Pablo Agustin and Hinjos, Daniel and Bernabeu-Perez, Pablo and Urcelay Ganzabal, Lucia and Gonzalez Mallo, Marta and Gururajan, Ashwin Kumar and Lopez-Cuena, Enrique and Alvarez-Napagao, Sergio and Garcia-Gasulla, Dario},
+  editor        = {Chiruzzo, Luis and Ritter, Alan and Wang, Lu},
+  booktitle     = {Proceedings of the 2025 Conference of the Nations of the {A}mericas Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 2: Short Papers)},
+  pages         = {108--130},
+  year          = {2025},
+  address       = {Albuquerque, New Mexico},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2025.naacl-short.10},
+  eprint        = {2502.06666},
+  archivePrefix = {arXiv},
+  url           = {https://aclanthology.org/2025.naacl-short.10/}
+}
 
+@inproceedings{wibowo_copal-id_2024,
+  title         = {{COPAL-ID}: {Indonesian} Language Reasoning with Local Culture and Nuances},
+  author        = {Wibowo, Haryo and Fuadi, Erland and Nityasya, Made and Prasojo, Radityo Eko and Aji, Alham},
+  editor        = {Duh, Kevin and Gomez, Helena and Bethard, Steven},
+  booktitle     = {Proceedings of the 2024 Conference of the North {A}merican Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers)},
+  pages         = {1404--1422},
+  year          = {2024},
+  address       = {Mexico City, Mexico},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2024.naacl-long.77},
+  url           = {https://aclanthology.org/2024.naacl-long.77/}
+}
 
+@inproceedings{magnini_leaderboard_2025,
+  title         = {A Leaderboard for Benchmarking {LLMs} on {Italian}},
+  author        = {Magnini, Bernardo and Madeddu, Marco and Resta, Michele and Zanoli, Roberto and Cimmino, Martin and Albano, Paolo and Patti, Viviana},
+  editor        = {Bosco, Cristina and Jezek, Elisabetta and Polignano, Marco and Sanguinetti, Manuela},
+  booktitle     = {Proceedings of the Eleventh Italian Conference on Computational Linguistics ({CLiC-it} 2025)},
+  series        = {CEUR Workshop Proceedings},
+  volume        = {4112},
+  year          = {2025},
+  address       = {Cagliari, Italy},
+  url           = {https://ceur-ws.org/Vol-4112/60_main_long.pdf}
+}
+
+@article{faysse_croissantllm_2025,
+  title         = {{CroissantLLM}: A Truly Bilingual {French}-{English} Language Model},
+  author        = {Faysse, Manuel and Fernandes, Patrick and Guerreiro, Nuno M. and Loison, Ant{\'o}nio and Alves, Duarte M. and Corro, Caio and Boizard, Nicolas and Alves, Jo{\~a}o and Rei, Ricardo and Martins, Pedro H. and Bigata Casademunt, Antoni and Yvon, Fran{\c{c}}ois and Martins, Andr{\'e} F. T. and Viaud, Gautier and Hudelot, C{\'e}line and Colombo, Pierre},
+  journal       = {Transactions on Machine Learning Research},
+  year          = {2025},
+  eprint        = {2402.00786},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2402.00786}
+}
+
+@inproceedings{son_hae-rae_2024,
+  title         = {{HAE-RAE} Bench: Evaluation of {Korean} Knowledge in Language Models},
+  author        = {Son, Guijin and Lee, Hanwool and Kim, Suwan and Kim, Huiseo and Lee, Jae cheol and Yeom, Je Won and Jung, Jihyu and Kim, Jung woo and Kim, Songseong},
+  editor        = {Calzolari, Nicoletta and Kan, Min-Yen and Hoste, Veronique and Lenci, Alessandro and Sakti, Sakriani and Xue, Nianwen},
+  booktitle     = {Proceedings of the 2024 Joint International Conference on Computational Linguistics, Language Resources and Evaluation ({LREC-COLING} 2024)},
+  pages         = {7993--8007},
+  year          = {2024},
+  address       = {Torino, Italia},
+  publisher     = {ELRA and ICCL},
+  url           = {https://aclanthology.org/2024.lrec-main.704/}
+}
+
+@inproceedings{vilares_head-qa_2019,
+  title         = {{HEAD-QA}: A Healthcare Dataset for Complex Reasoning},
+  author        = {Vilares, David and G{\'o}mez-Rodr{\'\i}guez, Carlos},
+  editor        = {Korhonen, Anna and Traum, David and M{\`a}rquez, Llu{\'\i}s},
+  booktitle     = {Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics},
+  pages         = {960--966},
+  year          = {2019},
+  address       = {Florence, Italy},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/P19-1092},
+  url           = {https://aclanthology.org/P19-1092/}
+}
+
+@inproceedings{baucells_iberobench_2025,
+  title         = {{IberoBench}: A Benchmark for {LLM} Evaluation in {Iberian} Languages},
+  author        = {Baucells, Irene and Aula-Blasco, Javier and de-Dios-Flores, Iria and Paniagua Su{\'a}rez, Silvia and Perez, Naiara and Salles, Anna and Sotelo Docio, Susana and Falc{\~a}o, J{\'u}lia and Saiz, Jose Javier and Sepulveda Torres, Robiert and Barnes, Jeremy and Gamallo, Pablo and Gonzalez-Agirre, Aitor and Rigau, German and Villegas, Marta},
+  editor        = {Rambow, Owen and Wanner, Leo and Apidianaki, Marianna and Al-Khalifa, Hend and Eugenio, Barbara Di and Schockaert, Steven},
+  booktitle     = {Proceedings of the 31st International Conference on Computational Linguistics},
+  pages         = {10491--10519},
+  year          = {2025},
+  address       = {Abu Dhabi, UAE},
+  publisher     = {Association for Computational Linguistics},
+  url           = {https://aclanthology.org/2025.coling-main.699/}
+}
+
+@inproceedings{son_kmmlu_2025,
+  title         = {{KMMLU}: Measuring Massive Multitask Language Understanding in {Korean}},
+  author        = {Son, Guijin and Lee, Hanwool and Kim, Sungdong and Kim, Seungone and Muennighoff, Niklas and Choi, Taekyoon and Park, Cheonbok and Yoo, Kang Min and Biderman, Stella},
+  editor        = {Chiruzzo, Luis and Ritter, Alan and Wang, Lu},
+  booktitle     = {Proceedings of the 2025 Conference of the Nations of the {A}mericas Chapter of the Association for Computational Linguistics: Human Language Technologies (Volume 1: Long Papers)},
+  pages         = {4076--4104},
+  year          = {2025},
+  address       = {Albuquerque, New Mexico},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2025.naacl-long.206},
+  url           = {https://aclanthology.org/2025.naacl-long.206/}
+}
+
+@inproceedings{zhang_mela_2024,
+  title         = {{MELA}: Multilingual Evaluation of Linguistic Acceptability},
+  author        = {Zhang, Ziyin and Liu, Yikang and Huang, Weifang and Mao, Junyu and Wang, Rui and Hu, Hai},
+  editor        = {Ku, Lun-Wei and Martins, Andre and Srikumar, Vivek},
+  booktitle     = {Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages         = {2658--2674},
+  year          = {2024},
+  address       = {Bangkok, Thailand},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2024.acl-long.146},
+  url           = {https://aclanthology.org/2024.acl-long.146/}
+}
+
+@inproceedings{basar_turblimp_2025,
+  title         = {{TurBLiMP}: A {Turkish} Benchmark of Linguistic Minimal Pairs},
+  author        = {Ba{\c{s}}ar, Ezgi and Padovani, Francesca and Jumelet, Jaap and Bisazza, Arianna},
+  editor        = {Christodoulopoulos, Christos and Chakraborty, Tanmoy and Rose, Carolyn and Peng, Violet},
+  booktitle     = {Proceedings of the 2025 Conference on Empirical Methods in Natural Language Processing},
+  pages         = {16495--16510},
+  year          = {2025},
+  address       = {Suzhou, China},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2025.emnlp-main.834},
+  eprint        = {2506.13487},
+  archivePrefix = {arXiv},
+  url           = {https://aclanthology.org/2025.emnlp-main.834/}
+}
+
+@inproceedings{yuksel_turkishmmlu_2024,
+  title         = {{TurkishMMLU}: Measuring Massive Multitask Language Understanding in {Turkish}},
+  author        = {Y{\"u}ksel, Arda and K{\"o}ksal, Abdullatif and Senel, L{\"u}tfi Kerem and Korhonen, Anna and Schuetze, Hinrich},
+  editor        = {Al-Onaizan, Yaser and Bansal, Mohit and Chen, Yun-Nung},
+  booktitle     = {Findings of the Association for Computational Linguistics: {EMNLP} 2024},
+  pages         = {7035--7055},
+  year          = {2024},
+  address       = {Miami, Florida, USA},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2024.findings-emnlp.413},
+  url           = {https://aclanthology.org/2024.findings-emnlp.413/}
+}
+
+@inproceedings{artetxe_cross-lingual_2020,
+  title         = {On the Cross-lingual Transferability of Monolingual Representations},
+  author        = {Artetxe, Mikel and Ruder, Sebastian and Yogatama, Dani},
+  editor        = {Jurafsky, Dan and Chai, Joyce and Schluter, Natalie and Tetreault, Joel},
+  booktitle     = {Proceedings of the 58th Annual Meeting of the Association for Computational Linguistics},
+  pages         = {4623--4637},
+  year          = {2020},
+  address       = {Online},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2020.acl-main.421},
+  url           = {https://aclanthology.org/2020.acl-main.421/}
+}
+
+@article{liu_systematic_2026,
+  title         = {A Systematic Assessment of Language Models with Linguistic Minimal Pairs in {Chinese}},
+  author        = {Liu, Yikang and Shen, Yeting and Zhu, Hongao and Xu, Lilong and Qian, Zhiheng and Song, Siyuan and Zhang, Kejia and Tang, Jialong and Zhang, Pei and Yang, Baosong and Wang, Rui and Hu, Hai},
+  journal       = {Transactions of the Association for Computational Linguistics},
+  volume        = {14},
+  pages         = {755--771},
+  year          = {2026},
+  doi           = {10.1162/tacl.a.648},
+  eprint        = {2411.06096},
+  archivePrefix = {arXiv},
+  url           = {https://aclanthology.org/2026.tacl-1.34/}
+}
+
+@inproceedings{ahia_all_2023,
+  title         = {Do All Languages Cost the Same? Tokenization in the Era of Commercial Language Models},
+  author        = {Ahia, Orevaoghene and Kumar, Sachin and Gonen, Hila and Kasai, Jungo and Mortensen, David and Smith, Noah and Tsvetkov, Yulia},
+  booktitle     = {Proceedings of the 2023 Conference on Empirical Methods in Natural Language Processing},
+  pages         = {9904--9923},
+  year          = {2023},
+  address       = {Singapore},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2023.emnlp-main.614},
+  eprint        = {2305.13707},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2305.13707}
+}
+
+@inproceedings{allal_smollm2_2025,
+  title         = {{SmolLM2}: When Smol Goes Big --- Data-Centric Training of a Fully Open Small Language Model},
+  author        = {Ben Allal, Loubna and Lozhkov, Anton and Bakouch, Elie and Mart{\'\i}n Bl{\'a}zquez, Gabriel and Penedo, Guilherme and Tunstall, Lewis and Marafioti, Andr{\'e}s and Piqueres Lajar{\'\i}n, Agust{\'\i}n and Kydl{\'\i}{\v{c}}ek, Hynek and Srivastav, Vaibhav and Lochner, Joshua and Fahlgren, Caleb and Nguyen, Xuan-Son and Burtenshaw, Ben and Fourrier, Cl{\'e}mentine and Zhao, Haojun and Larcher, Hugo and Morlon, Mathieu and Zakka, Cyril and Raffel, Colin and von Werra, Leandro and Wolf, Thomas},
+  booktitle     = {Second Conference on Language Modeling},
+  year          = {2025},
+  eprint        = {2502.02737},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2502.02737}
+}
+
+@inproceedings{apertus_apertus_2025,
+  title         = {Apertus: Democratizing Open and Compliant {LLM}s for Global Language Environments},
+  author        = {Hern{\'a}ndez-Cano, Alejandro and H{\"a}gele, Alexander and Huang, Allen Hao and Romanou, Angelika and Solergibert, Antoni-Joan and P{\'a}sztor, Barna and Messmer, Bettina and Garbaya, Dhia and {\v{D}}urech, Eduard Frank and Hakimi, Ido and Garcia Giraldo, Juan and Ismayilzada, Mete and Foroutan, Negar and Moalla, Skander and Chen, Tiancheng and Sabol{\v{c}}ec, Vinko and Xu, Yixuan and Aerni, Michael and AlKhamissi, Badr and Altemir Marinas, In{\'e}s and others},
+  editor        = {Liakata, Maria and Moreira, Viviane P. and Zhang, Jiajun and Jurgens, David},
+  booktitle     = {Proceedings of the 64th Annual Meeting of the {A}ssociation for {C}omputational {L}inguistics (Volume 1: Long Papers)},
+  pages         = {46877--46955},
+  year          = {2026},
+  address       = {San Diego, California, United States},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2026.acl-long.2172},
+  eprint        = {2509.14233},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2509.14233}
+}
+
+@inproceedings{bandarkar_belebele_2024,
+  title         = {The {Belebele} Benchmark: a Parallel Reading Comprehension Dataset in 122 Language Variants},
+  author        = {Bandarkar, Lucas and Liang, Davis and Muller, Benjamin and Artetxe, Mikel and Shukla, Satya Narayan and Husa, Donald and Goyal, Naman and Krishnan, Abhinandan and Zettlemoyer, Luke and Khabsa, Madian},
+  editor        = {Ku, Lun-Wei and Martins, Andre and Srikumar, Vivek},
+  booktitle     = {Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages         = {749--775},
+  year          = {2024},
+  address       = {Bangkok, Thailand},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2024.acl-long.44},
+  eprint        = {2308.16884},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2308.16884}
+}
+
+@inproceedings{chiu_culturalbench_2025,
+  title         = {{CulturalBench}: A Robust, Diverse and Challenging Benchmark for Measuring {LM}s' Cultural Knowledge Through Human-{AI} Red-Teaming},
+  author        = {Chiu, Yu Ying and Jiang, Liwei and Lin, Bill Yuchen and Park, Chan Young and Li, Shuyue Stella and Ravi, Sahithya and Bhatia, Mehar and Antoniak, Maria and Tsvetkov, Yulia and Shwartz, Vered and Choi, Yejin},
+  editor        = {Che, Wanxiang and Nabende, Joyce and Shutova, Ekaterina and Pilehvar, Mohammad Taher},
+  booktitle     = {Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages         = {25663--25701},
+  year          = {2025},
+  address       = {Vienna, Austria},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2025.acl-long.1247},
+  eprint        = {2410.02677},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2410.02677}
+}
+
+@inproceedings{conneau_xnli_2018,
+  title         = {{XNLI}: Evaluating Cross-lingual Sentence Representations},
+  author        = {Conneau, Alexis and Rinott, Ruty and Lample, Guillaume and Williams, Adina and Bowman, Samuel R. and Schwenk, Holger and Stoyanov, Veselin},
+  editor        = {Riloff, Ellen and Chiang, David and Hockenmaier, Julia and Tsujii, Jun'ichi},
+  booktitle     = {Proceedings of the 2018 Conference on Empirical Methods in Natural Language Processing},
+  pages         = {2475--2485},
+  year          = {2018},
+  address       = {Brussels, Belgium},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/D18-1269},
+  eprint        = {1809.05053},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/1809.05053}
+}
+
+@misc{gao_framework_2021,
+  title         = {The Language Model Evaluation Harness},
+  author        = {Gao, Leo and Tow, Jonathan and Abbasi, Baber and Biderman, Stella and Black, Sid and DiPofi, Anthony and Foster, Charles and Golding, Laurence and Hsu, Jeffrey and Le Noac'h, Alain and Li, Haonan and McDonell, Kyle and Muennighoff, Niklas and Ociepa, Chris and Phang, Jason and Reynolds, Laria and Schoelkopf, Hailey and Skowron, Aviya and Sutawika, Lintang and Tang, Eric and Thite, Anish and Wang, Ben and Wang, Kevin and Zou, Andy},
+  year          = {2024},
+  month         = jul,
+  publisher     = {Zenodo},
+  version       = {v0.4.3},
+  doi           = {10.5281/zenodo.12608602},
+  url           = {https://zenodo.org/records/12608602}
+}
+
+@inproceedings{hardalov_exams_2020,
+	address = {Online},
+	title = {{EXAMS}: {A} {Multi}-subject {High} {School} {Examinations} {Dataset} for {Cross}-lingual and {Multilingual} {Question} {Answering}},
+	url = {https://aclanthology.org/2020.emnlp-main.438/},
+	doi = {10.18653/v1/2020.emnlp-main.438},
+	booktitle = {Proceedings of the 2020 {Conference} on {Empirical} {Methods} in {Natural} {Language} {Processing} ({EMNLP})},
+	publisher = {Association for Computational Linguistics},
+	author = {Hardalov, Momchil and Mihaylov, Todor and Zlatkova, Dimitrina and Dinkov, Yoan and Koychev, Ivan and Nakov, Preslav},
+	month = nov,
+	year = {2020},
+	pages = {5427--5444},
+}
+
+@inproceedings{heineman_signal_2025,
+  title         = {Signal and Noise: A Framework for Reducing Uncertainty in Language Model Evaluation},
+  author        = {Heineman, David and Hofmann, Valentin and Magnusson, Ian and Gu, Yuling and Smith, Noah A. and Hajishirzi, Hannaneh and Lo, Kyle and Dodge, Jesse},
+  booktitle     = {Advances in Neural Information Processing Systems},
+  volume        = {38},
+  pages         = {19286--19327},
+  year          = {2025},
+  doi           = {10.52202/085713-0576},
+  eprint        = {2508.13144},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2508.13144}
+}
+
+@inproceedings{hendrycks_measuring_2021,
+  title         = {Measuring Massive Multitask Language Understanding},
+  author        = {Hendrycks, Dan and Burns, Collin and Basart, Steven and Zou, Andy and Mazeika, Mantas and Song, Dawn and Steinhardt, Jacob},
+  booktitle     = {International Conference on Learning Representations},
+  year          = {2021},
+  eprint        = {2009.03300},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2009.03300}
+}
+
+@misc{huang_xielu_2025,
+  title         = {Deriving Activation Functions Using Integration},
+  author        = {Huang, Allen Hao and Schlag, Imanol},
+  year          = {2025},
+  eprint        = {2411.13010},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2411.13010}
+}
+
+@misc{khatun_study_2024,
+  title         = {A Study on Large Language Models' Limitations in Multiple-Choice Question Answering},
+  author        = {Khatun, Aisha and Brown, Daniel G.},
+  year          = {2024},
+  eprint        = {2401.07955},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2401.07955}
+}
+
+@inproceedings{li_adaptive_2025,
+  title         = {Adaptive Testing for {LLM} Evaluation: A Psychometric Alternative to Static Benchmarks},
+  author        = {Li, Peiyu and Tang, Xiuxiu and Chen, Si and Cheng, Ying and Metoyer, Ronald and Hua, Ting and Chawla, Nitesh V.},
+  booktitle     = {Proceedings of the 43rd International Conference on Machine Learning},
+  year          = {2026},
+  eprint        = {2511.04689},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2511.04689}
+}
+
+@inproceedings{li_datacomp-lm_2025,
+  title         = {{DataComp-LM}: In search of the next generation of training sets for language models},
+  author        = {Li, Jeffrey and Fang, Alex and Smyrnis, Georgios and Ivgi, Maor and Jordan, Matt and Gadre, Samir and Bansal, Hritik and Guha, Etash and Keh, Sedrick and Arora, Kushal and Garg, Saurabh and Xin, Rui and Muennighoff, Niklas and Heckel, Reinhard and Mercat, Jean and Chen, Mayee and Gururangan, Suchin and Wortsman, Mitchell and Albalak, Alon and Bitton, Yonatan and others},
+  booktitle     = {Advances in Neural Information Processing Systems},
+  volume        = {37},
+  pages         = {14200--14282},
+  year          = {2024},
+  note          = {Datasets and Benchmarks Track},
+  doi           = {10.52202/079017-0455},
+  eprint        = {2406.11794},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2406.11794}
+}
+
+@inproceedings{longpre_atlas_2026,
+  title         = {{ATLAS}: Adaptive Transfer Scaling Laws for Multilingual Pretraining, Finetuning, and Decoding the Curse of Multilinguality},
+  author        = {Longpre, Shayne and Kudugunta, Sneha and Muennighoff, Niklas and Hsu, I-Hung and Caswell, Isaac and Pentland, Alex and Arik, Sercan and Lee, Chen-Yu and Ebrahimi, Sayna},
+  booktitle     = {International Conference on Learning Representations},
+  year          = {2026},
+  eprint        = {2510.22037},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2510.22037}
+}
+
+@inproceedings{magnusson_datadecide_2025,
+  title         = {{DataDecide}: How to Predict Best Pretraining Data with Small Experiments},
+  author        = {Magnusson, Ian and Tai, Nguyen and Bogin, Ben and Heineman, David and Hwang, Jena D. and Soldaini, Luca and Bhagia, Akshita and Liu, Jiacheng and Groeneveld, Dirk and Tafjord, Oyvind and Smith, Noah A. and Koh, Pang Wei and Dodge, Jesse},
+  booktitle     = {Proceedings of the 42nd International Conference on Machine Learning},
+  series        = {Proceedings of Machine Learning Research},
+  volume        = {267},
+  pages         = {42487--42502},
+  year          = {2025},
+  publisher     = {PMLR},
+  eprint        = {2504.11393},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2504.11393}
+}
+
+@inproceedings{messmer_enhancing_2026,
+  title         = {Enhancing Multilingual {LLM} Pretraining with Model-Based Data Selection},
+  author        = {Messmer, Bettina and Sabol{\v{c}}ec, Vinko and Jaggi, Martin},
+  booktitle     = {Advances in Neural Information Processing Systems},
+  year          = {2025},
+  eprint        = {2502.10361},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2502.10361}
+}
+
+@inproceedings{myung_blend_2025,
+  title         = {{BLEnD}: A Benchmark for {LLMs} on Everyday Knowledge in Diverse Cultures and Languages},
+  author        = {Myung, Junho and Lee, Nayeon and Zhou, Yi and Jin, Jiho and Putri, Rifki Afina and Antypas, Dimosthenis and Borkakoty, Hsuvas and Kim, Eunsu and Perez-Almendros, Carla and Ayele, Abinew Ali and Guti{\'e}rrez-Basulto, V{\'\i}ctor and Ib{\'a}{\~n}ez-Garc{\'\i}a, Yazm{\'\i}n and Lee, Hwaran and Muhammad, Shamsuddeen Hassan and Park, Kiwoong and Rzayev, Anar Sabuhi and White, Nina and Yimam, Seid Muhie and Pilehvar, Mohammad Taher and Ousidhoum, Nedjma and Camacho-Collados, Jose and Oh, Alice},
+  booktitle     = {Advances in Neural Information Processing Systems},
+  volume        = {37},
+  pages         = {78104--78146},
+  year          = {2024},
+  note          = {Datasets and Benchmarks Track},
+  doi           = {10.52202/079017-2483},
+  eprint        = {2406.09948},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2406.09948}
+}
+
+@inproceedings{penedo_fineweb2_2025,
+  title         = {{FineWeb2}: One Pipeline to Scale Them All --- Adapting Pre-Training Data Processing to Every Language},
+  author        = {Penedo, Guilherme and Kydl{\'\i}{\v{c}}ek, Hynek and Sabol{\v{c}}ec, Vinko and Messmer, Bettina and Foroutan, Negar and Kargaran, Amir Hossein and Raffel, Colin and Jaggi, Martin and von Werra, Leandro and Wolf, Thomas},
+  booktitle     = {Second Conference on Language Modeling},
+  year          = {2025},
+  eprint        = {2506.20920},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2506.20920}
+}
+
+@inproceedings{petrov_language_2023,
+  title         = {Language Model Tokenizers Introduce Unfairness Between Languages},
+  author        = {Petrov, Aleksandar and La Malfa, Emanuele and Torr, Philip and Bibi, Adel},
+  booktitle     = {Advances in Neural Information Processing Systems},
+  volume        = {36},
+  pages         = {36963--36990},
+  year          = {2023},
+  eprint        = {2305.15425},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2305.15425}
+}
+
+@inproceedings{plaza_spanish_2024,
+  title         = {{Spanish} and {LLM} Benchmarks: Is {MMLU} Lost in Translation?},
+  author        = {Plaza, Irene and Melero, Nina and del Pozo, Cristina and Conde, Javier and Reviriego, Pedro and Mayor-Rocher, Marina and Grandury, Mar{\'\i}a},
+  booktitle     = {2025 2nd International Generative AI and Computational Language Modelling Conference ({GACLM})},
+  pages         = {104--108},
+  year          = {2025},
+  publisher     = {IEEE},
+  doi           = {10.1109/GACLM67198.2025.11232191},
+  eprint        = {2406.17789},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2406.17789}
+}
+
+@inproceedings{ponti_xcopa_2020,
+  title         = {{XCOPA}: A Multilingual Dataset for Causal Commonsense Reasoning},
+  author        = {Ponti, Edoardo Maria and Glava{\v{s}}, Goran and Majewska, Olga and Liu, Qianchu and Vuli{\'c}, Ivan and Korhonen, Anna},
+  booktitle     = {Proceedings of the 2020 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  pages         = {2362--2376},
+  year          = {2020},
+  address       = {Online},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2020.emnlp-main.185},
+  eprint        = {2005.00333},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2005.00333}
+}
+
+@misc{qian_benchmark2_2026,
+  title         = {{Benchmark$^2$}: Systematic Evaluation of {LLM} Benchmarks},
+  author        = {Qian, Qi and Huang, Chengsong and Xu, Jingwen and Lv, Changze and Wu, Muling and Liu, Wenhao and Wang, Xiaohua and Wang, Zhenghua and Huang, Zisu and Tian, Muzhao and Xu, Jianhan and Hu, Kun and Wang, He-Da and Hu, Yao and Huang, Xuanjing and Zheng, Xiaoqing},
+  year          = {2026},
+  eprint        = {2601.03986},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2601.03986}
+}
+
+@inproceedings{romanou_include_2024,
+  title         = {{INCLUDE}: Evaluating Multilingual Language Understanding with Regional Knowledge},
+  author        = {Romanou, Angelika and Foroutan, Negar and Sotnikova, Anna and Nelaturu, Sree Harsha and Singh, Shivalika and Maheshwary, Rishabh and Altomare, Micol and Chen, Zeming and Haggag, Mohamed A. and A, Snegha and Amayuelas, Alfonso and Amirudin, Azril Hafizi and Boiko, Danylo and Chang, Michael and Chim, Jenny and Cohen, Gal and Dalmia, Aditya Kumar and Diress, Abraham and Duwal, Sharad and Dzenhaliou, Daniil and others},
+  booktitle     = {International Conference on Learning Representations},
+  pages         = {83291--83322},
+  year          = {2025},
+  eprint        = {2411.19799},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2411.19799}
+}
+
+@inproceedings{sakaguchi_winogrande_2019,
+  title         = {{WinoGrande}: An Adversarial Winograd Schema Challenge at Scale},
+  author        = {Sakaguchi, Keisuke and Le Bras, Ronan and Bhagavatula, Chandra and Choi, Yejin},
+  booktitle     = {Proceedings of the {AAAI} Conference on Artificial Intelligence},
+  volume        = {34},
+  pages         = {8732--8740},
+  year          = {2020},
+  doi           = {10.1609/aaai.v34i05.6399},
+  eprint        = {1907.10641},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/1907.10641}
+}
+
+@inproceedings{singh_global_2024,
+  title         = {Global {MMLU}: Understanding and Addressing Cultural and Linguistic Biases in Multilingual Evaluation},
+  author        = {Singh, Shivalika and Romanou, Angelika and Fourrier, Cl{\'e}mentine and Adelani, David Ifeoluwa and Ngui, Jian Gang and Vila-Suero, Daniel and Limkonchotiwat, Peerat and Marchisio, Kelly and Leong, Wei Qi and Susanto, Yosephine and Ng, Raymond and Longpre, Shayne and Ruder, Sebastian and Ko, Wei-Yin and Bosselut, Antoine and Oh, Alice and Martins, Andre and Choshen, Leshem and Ippolito, Daphne and Ferrante, Enzo and Fadaee, Marzieh and Ermis, Beyza and Hooker, Sara},
+  booktitle     = {Proceedings of the 63rd Annual Meeting of the Association for Computational Linguistics (Volume 1: Long Papers)},
+  pages         = {18761--18799},
+  year          = {2025},
+  address       = {Vienna, Austria},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/2025.acl-long.919},
+  eprint        = {2412.03304},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2412.03304}
+}
+
+@article{su_roformer_2023,
+  title         = {{RoFormer}: Enhanced Transformer with Rotary Position Embedding},
+  author        = {Su, Jianlin and Ahmed, Murtadha and Lu, Yu and Pan, Shengfeng and Bo, Wen and Liu, Yunfeng},
+  journal       = {Neurocomputing},
+  volume        = {568},
+  pages         = {127063},
+  year          = {2024},
+  doi           = {10.1016/j.neucom.2023.127063},
+  eprint        = {2104.09864},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2104.09864}
+}
+
+@inproceedings{yang_paws-x_2019,
+  title         = {{PAWS-X}: A Cross-lingual Adversarial Dataset for Paraphrase Identification},
+  author        = {Yang, Yinfei and Zhang, Yuan and Tar, Chris and Baldridge, Jason},
+  editor        = {Inui, Kentaro and Jiang, Jing and Ng, Vincent and Wan, Xiaojun},
+  booktitle     = {Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing and the 9th International Joint Conference on Natural Language Processing (EMNLP-IJCNLP)},
+  pages         = {3687--3692},
+  year          = {2019},
+  address       = {Hong Kong, China},
+  publisher     = {Association for Computational Linguistics},
+  doi           = {10.18653/v1/D19-1382},
+  eprint        = {1908.11828},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/1908.11828}
+}
+
+@inproceedings{zhou_lost_2026,
+  title         = {Lost in Benchmarks? Rethinking Large Language Model Benchmarking with Item Response Theory},
+  author        = {Zhou, Hongli and Huang, Hui and Zhao, Ziqing and Han, Lvyuan and Wang, Huicheng and Chen, Kehai and Yang, Muyun and Bao, Wei and Dong, Jian and Xu, Bing and Zhu, Conghui and Cao, Hailong and Zhao, Tiejun},
+  booktitle     = {Proceedings of the {AAAI} Conference on Artificial Intelligence},
+  volume        = {40},
+  pages         = {35085--35093},
+  year          = {2026},
+  doi           = {10.1609/aaai.v40i41.40814},
+  eprint        = {2505.15055},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2505.15055}
+}
+
+@inproceedings{zellers_hellaswag_2019,
+  title     = {{HellaSwag}: Can a Machine Really Finish Your Sentence?},
+  author    = {Zellers, Rowan and Holtzman, Ari and Bisk, Yonatan and Farhadi, Ali and Choi, Yejin},
+  booktitle = {Proceedings of the 57th Annual Meeting of the Association for Computational Linguistics},
+  pages     = {4791--4800},
+  year      = {2019},
+  doi       = {10.18653/v1/P19-1472}
+}
+
+@article{penedo_fineweb_2024,
+  title   = {The {FineWeb} Datasets: Decanting the Web for the Finest Text Data at Scale},
+  author  = {Penedo, Guilherme and Kydl{\'i}{\v{c}}ek, Hynek and Ben Allal, Loubna and Lozhkov, Anton and Mitchell, Margaret and Raffel, Colin and Von Werra, Leandro and Wolf, Thomas},
+  journal = {arXiv preprint arXiv:2406.17557},
+  year    = {2024}
+}
+
+@inproceedings{loshchilov_decoupled_2019,
+  title     = {Decoupled Weight Decay Regularization},
+  author    = {Loshchilov, Ilya and Hutter, Frank},
+  booktitle = {International Conference on Learning Representations},
+  year      = {2019}
+}
+
+@article{grattafiori_llama_2024,
+  title   = {The {Llama} 3 Herd of Models},
+  author  = {Grattafiori, Aaron and Dubey, Abhimanyu and others},
+  journal = {arXiv preprint arXiv:2407.21783},
+  year    = {2024}
+}
+
+@inproceedings{ye_data_2025,
+  title         = {Data Mixing Laws: Optimizing Data Mixtures by Predicting Language Modeling Performance},
+  author        = {Ye, Jiasheng and Liu, Peiju and Sun, Tianxiang and Zhan, Jun and Zhou, Yunhua and Qiu, Xipeng},
+  booktitle     = {International Conference on Learning Representations},
+  year          = {2025},
+  eprint        = {2403.16952},
+  archivePrefix = {arXiv},
+  url           = {https://arxiv.org/abs/2403.16952}
+}
+
+@article{gemma_team_gemma_2025,
+  title         = {{Gemma 3} Technical Report},
+  author        = {{Gemma Team}},
+  journal       = {arXiv preprint arXiv:2503.19786},
+  year          = {2025},
+  url           = {https://arxiv.org/abs/2503.19786}
+}
+
+@article{yang_qwen3_2025,
+  title         = {{Qwen3} Technical Report},
+  author        = {Yang, An and Li, Anfeng and Yang, Baosong and Zhang, Beichen and Hui, Binyuan and Zheng, Bo and Yu, Bowen and Gao, Chang and others},
+  journal       = {arXiv preprint arXiv:2505.09388},
+  year          = {2025},
+  url           = {https://arxiv.org/abs/2505.09388}
+}
+
+@article{olmo_2_olmo_2024,
+  title         = {2 {OLMo} 2 Furious},
+  author        = {{Team OLMo} and Walsh, Pete and Soldaini, Luca and Groeneveld, Dirk and Lo, Kyle and Arora, Shane and Bhagia, Akshita and Gu, Yuling and Huang, Shengyi and Jordan, Matt and others},
+  journal       = {arXiv preprint arXiv:2501.00656},
+  year          = {2024},
+  url           = {https://arxiv.org/abs/2501.00656}
+}
+
+@article{olmo_olmo_2025,
+  title         = {{Olmo 3}},
+  author        = {{Team Olmo} and Ettinger, Allyson and Bertsch, Amanda and Kuehl, Bailey and Graham, David and Heineman, David and Groeneveld, Dirk and Brahman, Faeze and others},
+  journal       = {arXiv preprint arXiv:2512.13961},
+  year          = {2025},
+  url           = {https://arxiv.org/abs/2512.13961}
+}
+
+@misc{anthropic_claude_sonnet_5_5_2026,
+  title         = {{Claude Sonnet 5.5}},
+  author        = {{Anthropic}},
+  year          = {2026},
+  month         = sep,
+  howpublished  = {\url{https://www.anthropic.com/claude-sonnet-5-5}},
+  note          = {Model \texttt{claude-sonnet-5-5}, released 28 September 2026}
+}

@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Build every eval dataset into the iopsstor HF cache, all configs.
 
-Run on the LOGIN node — compute nodes have no internet, and the harness runs
-all tasks in one batched call, so a single missing dataset aborts the whole
-eval.
+Run on the LOGIN node — compute nodes have no internet, and eval jobs read
+the datasets offline, so a missing dataset fails its task(s) in every job.
 
 Uses load_dataset (not just snapshot_download): the harness needs the BUILT
 arrow cache under $HF_HOME/datasets/, which only load_dataset produces.
@@ -24,7 +23,8 @@ from pathlib import Path
 
 # Datasets live on iopsstor: the sweep touches them on every eval, so the
 # access-based cleaning policy keeps them alive. Set before importing datasets.
-os.environ["HF_HOME"] = f"/iopsstor/scratch/cscs/{os.environ['USER']}/hf_home"
+# Hard-set to the tree evaluate.sbatch reads, whoever runs this (src/evals/CLAUDE.md bug 16).
+os.environ["HF_HOME"] = "/iopsstor/scratch/cscs/mariagrandury/hf_home"
 os.environ["HF_DATASETS_CACHE"] = f"{os.environ['HF_HOME']}/datasets"
 # The login node caps each user at 1000 threads (cgroup pids.max). OpenBLAS
 # starts one per core when numpy is imported, and when pthread_create fails it

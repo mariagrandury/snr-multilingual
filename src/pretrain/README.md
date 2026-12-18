@@ -175,7 +175,7 @@ launcher — the core design):
 | [`launch_pretraining_azure.sh`](launch_pretraining_azure.sh) | Azure wrapper: pinned Megatron checkout, GPU-count-aware micro-batch, torchrun. Run through `azure/jobs/pretrain.yml`. |
 | [`launch_trainings.py`](launch_trainings.py) | The idempotent launcher for **both** platforms: enumerates the grid, decides skip/fresh/resume per cell, builds one env-var dict, submits via `sbatch --export` (cscs) or `az ml job create --set` (azure). |
 | [`pretrain_progress.py`](pretrain_progress.py) | CSCS status: per-cell action lines (the same `cell_action` decision the launcher uses), the `--is-valid` checkpoint check (also used by `conversion/`), and the plan table + progress heatmaps (`--plot`, which also rewrites the generated grid block in this README and the plan doc). |
-| [`auto_evals_cscs.py`](auto_evals_cscs.py) | CSCS auto-eval watcher (twin of `auto_evals_azure.py`): per due checkpoint submits convert (`conversion/convert-snr.sh --models`) then eval (`../evals/` `evaluate.sbatch`), pushing to W&B msnr. Idempotent. The `auto` group contains every `rf_*` and `rfgm_*` twin as well as the originals, so an ordinary pass evaluates the twins and tops up existing checkpoints with the tasks they are missing; the `auto_rf` / `auto_rfgm` groups were retired on 2026-09-23 (only `auto` and `auto_probe` remain), and the `--reformulated` flag that chose them was removed on 2026-10-03. `--group NAME` evaluates another `configs/tasks.json` group instead of `auto` (jobs get `-<name minus auto_>` as a suffix, so a probe never collides with a watcher), and `--final-only` keeps only each cell's last due checkpoint — together the screening pass `--group auto_probe --size 600M,1B,1.7B --final-only` (`../evals/README.md`, probe benchmarks). `--size` narrows to a comma-separated list; the default is every size but 90M (`launch_trainings.EVAL_SIZES` — the rung is off the ladder), which `--name` overrides. |
+| [`auto_evals_cscs.py`](auto_evals_cscs.py) | CSCS auto-eval watcher (twin of `auto_evals_azure.py`): per due checkpoint submits convert (`conversion/convert-snr.sh --models`) then eval (`../evals/` `evaluate.sbatch`), pushing to W&B msnr. Idempotent. The `auto` group contains every `rf_*` and `rfgm_*` twin as well as the originals, so an ordinary pass evaluates the twins and tops up existing checkpoints with the tasks they are missing; the `auto_rf` / `auto_rfgm` groups were retired on 2026-09-23 (only `auto` and `auto_probe` remain), and the `--reformulated` flag that chose them was removed on 2026-10-03. `--group NAME` evaluates another `configs/tasks.json` group instead of `auto` (jobs get `-<name minus auto_>` as a suffix, so a probe never collides with a watcher), and `--final-only` keeps only each cell's last due checkpoint — together the screening pass `--group auto_probe --size 600M,1B,1.7B --final-only` (`../evals/README.md`, probe benchmarks). `--size` narrows to a comma-separated list; the default is the whole ladder (`launch_trainings.EVAL_SIZES`, 90M included since its 2026-09-23 retrain at batch 84), which `--name` overrides. |
 | [`sync_models_json.py`](sync_models_json.py) | Upserts one `configs/models.json` entry per grid cell (paths + schedule) — the W&B push refuses cells without one. Both watchers run it automatically each pass; the CLI exists for explicit use. |
 | [`auto_evals_azure.py`](auto_evals_azure.py) | Azure auto-eval watcher — same due rule against blob storage (`source azure/env.sh` first). |
 | [`ladder_report.py`](ladder_report.py) | "Is the sweep going well?" from disk alone — loss curves (including divergence: best loss vs final), the per-L scaling fit with outlier rungs flagged, benchmark movement, and per-language BPB from `../evals/scripts/score_bpb.py`. Reads every account's training logs (aromanou's 1B cells are under her scratch) and a killed eval job's unmerged `per_task/` results. No W&B, no network. `--plot` writes the figures and [`ladder_report.md`](ladder_report.md): benchmarks twice, over each cell's trained languages and, for the runs evaluated in every language, over all of them; BPB in the tables is the final checkpoint's, blank until that one is scored. |
@@ -262,13 +262,14 @@ Everything runs on the cluster's curated corpora (DCLM-edu + FineWeb-2-HQ on
 the finished `.bin`/`.idx` builds with azcopy: see the Azure guide's §5
 ([`azure/README.md`](azure/README.md)).
 
-`build_data_mixtures.py --scheme {A,AT3,B,ZH,ES}` is the one knob that
+`build_data_mixtures.py --scheme {A,AT3,B,ZH,ES,DCLMP,FWEB}` is the one knob that
 matters: the scheme's registry entry supplies its language lists, its
 allocation temperature (T=3 for AT3, 1 elsewhere — there is no
 `--temperature` flag) and the settings it builds.
-Targets are derived from the grid too: 184.0 B English, 92.0 B FineWeb-2 where
-a 1.7B trains and 52.0 B where the largest rung is 1B (ZH and ES at L2) —
-half the largest run's budget + 10% headroom.
+Targets are derived from the grid too: 184.0 B English, 165 B FineWeb-2 where
+a 3B trains (A L8/15/30/50, B L8/15) and 92.0 B where the largest rung is
+1.7B — half the largest run's budget + 10% headroom. The 52 B builds date
+from when the largest rung at some settings was 1B.
 
 The A L15/L50 and B L15 builds already on capstor are 52 B, from before the
 1.7B row gained L15 and L50. They are **not** overwritten: `launch_builds.sh`
@@ -305,7 +306,7 @@ python launch_trainings.py azure --dry-run
 python launch_trainings.py cscs --size 600M
 python launch_trainings.py cscs --size 350M,175M
 
-# "all sizes up to 1B" = every rung except the 1.7B top:
+# "all sizes up to 1B" = every rung below the 1.7B reference (and the 3B above it):
 python launch_trainings.py cscs --size 90M,175M,350M,600M,1B
 ```
 
@@ -321,14 +322,6 @@ python launch_trainings.py cscs --scheme ZH            # L2 with Chinese
 python launch_trainings.py cscs --size 600M --langs 8 --seed 1904
 python launch_trainings.py azure --langs 1             # monolingual anchors
 python launch_trainings.py cscs --test --dry-run       # smoke: 90M, L8, 50 steps
-```
-
-The training plan:
-
-```bash
-python launch_trainings.py cscs --size 175M --langs 1 --arch deep --seed 313
-python launch_trainings.py cscs --size 90M,175M,350M,600M --langs 30 --arch deep --seed 1904
-python launch_trainings.py cscs --size 90M,175M,350M,600M --langs 15 --seed 1904
 ```
 
 CSCS-only knobs: `--data_dir`, `--time` (override the auto-sized walltime),
@@ -356,11 +349,11 @@ each forces a `diag-` name, so neither can touch a grid cell):
 # beta3 = 1 - 1/(F x iters): put the AdEMAMix slow-EMA timescale at F of the
 # run instead of the ladder's fixed 0.9999 (= 10 000 steps at every size)
 python launch_trainings.py cscs --size 90M --langs 2 --seed 1904 \
-    --ademamix-beta3-factor 0.2      # -> diag-90M-L2-deep-seed1904-beta3f0.2
+    --ademamix-beta3-factor 0.2      # -> diag-90M-L2-b84-deep-seed1904-beta3f0.2
 
 # override the per-size peak LR from the 6ND law
 python launch_trainings.py cscs --size 175M --langs 2 --seed 1904 \
-    --lr 6e-4                        # -> diag-175M-L2-deep-seed1904-lr0.0006
+    --lr 6e-4                        # -> diag-175M-L2-b168-deep-seed1904-lr0.0006
 ```
 
 `diag-` cells have no `models.json` entry, so the auto-eval watcher cannot
@@ -432,15 +425,19 @@ by design.
   ```
   Every build job also calls it for its own mixture when it finishes, so this
   is only needed after a purge or for a mixture built before staging existed.
-  The default pass leaves the 92B rebuilds alone (they are not training-stage
-  copies), so after a purge restage those into their own stage too, **by
-  name** — a bare run with `SRC` at `rebuild-92B` would copy the 736 GB English
-  build its symlinks point to. Until this runs, the six 1.7B cells at A-L15,
-  A-L50 and B-L15 skip with `skip [data undersized]`:
+  The default pass leaves the 92B and 165B rebuilds alone (they are not
+  training-stage copies), so after a purge restage those into their own stage
+  too, **by name** — a bare run with `SRC` at a rebuild root would copy the
+  736 GB English build its symlinks point to. Until this runs, the six 1.7B
+  cells at A-L15, A-L50 and B-L15 skip with `skip [data undersized]`, and so
+  do the 3B cells until the 165B one runs:
   ```bash
   sbatch --account=infra01 \
     --export=ALL,SRC=/capstor/store/cscs/swissai/infra01/multilingual_data_mixtures/predictivity-data/rebuild-92B,DST=/iopsstor/scratch/cscs/mariagrandury/data-92B \
     data/stage_to_iopsstor.sh fineweb_L15 fineweb_L50 schemeB/fineweb_L15
+  sbatch --account=infra01 \
+    --export=ALL,SRC=/capstor/store/cscs/swissai/infra01/multilingual_data_mixtures/predictivity-data/rebuild-165B,DST=/iopsstor/scratch/cscs/mariagrandury/data-165B \
+    data/stage_to_iopsstor.sh fineweb_L8 fineweb_L15 fineweb_L30 fineweb_L50 schemeB/fineweb_L8 schemeB/fineweb_L15
   ```
 - **Pre-build the eval datasets into the iopsstor HF cache.** Compute nodes have
   no internet, so an uncached dataset fails its task (the watcher downloads it
@@ -597,6 +594,15 @@ second guard, each sbatch is preceded by `squeue -h -n <job>`.
   reset, even once the cause is fixed. Run it once after dropping a broken
   task from the group, rebuilding the harness wheel, or repairing a dataset;
   it frees the held tasks for one pass only.
+
+  Conversions have the same cap (since 2026-12-10). Each iter a convert job
+  fails appends a line (`<time> job=<id> rc=<rc>`) to
+  `<staging>/<cell>/iter_<N>/.hf_failed`; once an iter without `.hf_complete`
+  has `--max-attempts` of them, the watcher leaves it out of the cell's next
+  conversion and lists it in `auto_eval_errors.json` under `(conversion)`.
+  `--retry-held` frees it for one pass too. The convert job itself now exits
+  non-zero when any iter failed, so `sacct` shows it `FAILED`; it used to
+  exit 0 whatever happened.
 
   Every `launch_trainings.py cscs` run **starts this watcher in the
   background** — one for the whole grid, every ladder and scheme (a pass every 30 min, log under

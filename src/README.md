@@ -1,16 +1,15 @@
-Launch pretraining, convert checkpoints to Hugging Face format, and launch evals.
+Launch pretraining, convert checkpoints to Hugging Face format, and launch evals. From the repo root:
 
 ```bash
-python /iopsstor/scratch/cscs/mariagrandury/snr-multilingual/src/pretrain/launch_trainings.py cscs
+python3.11 src/pretrain/launch_trainings.py cscs
 
-bash /iopsstor/scratch/cscs/mariagrandury/snr-multilingual/src/pretrain/conversion/convert-snr.sh --submit
+bash src/pretrain/conversion/convert-snr.sh --submit
 
-bash /iopsstor/scratch/cscs/mariagrandury/snr-multilingual/src/evals/scripts/launch_pretraining_hf.sh
+bash src/evals/scripts/launch_pretraining_hf.sh
 
-python /iopsstor/scratch/cscs/mariagrandury/snr-multilingual/src/evals/scripts/push_all_results.py
+python3.11 src/evals/scripts/push_all_results.py
 
-python /iopsstor/scratch/cscs/mariagrandury/snr-multilingual/src/evals/scripts/build_hf_dataset.py \
+python3.11 src/evals/scripts/build_hf_dataset.py \
     --include-multilingual-evals \
-    --push --private \
-    --repo-id multilingual-snr/multilingual-snr-eval-results
+    --push --private          # -> msnr-data/eval-results (project msnr)
 ```

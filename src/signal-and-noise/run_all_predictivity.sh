@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Full analysis of the predictivity ladder (90M–1.7B × L ∈ {1..50} × deep/shallow/swiglu
+# Full analysis of the predictivity ladder (90M–1.7B × L ∈ {1..50} × deep/shallow/swiglu/muon
 # × seven data builds × seeds) from the published ladder report — the wide CSV that
 # `src/pretrain/ladder_report.py --plot --publish --push-hf` writes to the HF
 # dataset named in configs/hf_wandb.json (`repo_id_ladder_report`). The loader
@@ -26,6 +26,7 @@
 #         analysis that reads rq00, rq01, rq02 and rq03 at once
 #   rq05  design decisions on every seed and data build; then rq03's effect-vs-noise
 #   rq06  language transfer (reads rq05)
+#   rq15  the ATLAS comparison (reads rq02's token shares)
 #   rq07  DataDecide agreement (reads rq03 and rq04)
 #         English only: the L1 cells against the multilingual ones (reads the gate and the
 #         external frameworks comparison's AllenAI table)
@@ -35,7 +36,9 @@
 #
 # PARALLEL=1 runs the same steps as serial chains side by side (`lane` below),
 # at most MAXJOBS (5) at once, each step logged whole under
-# $LOG_DIR/<date>/<lane>/ (logs/regen-parallel on iopsstor). Serial mode, the
+# $LOG_DIR/<date>/<lane>/ (logs/regen-parallel on iopsstor). The bBPB twins'
+# table is the exception: it is built synchronously before any lane is queued,
+# since the cache checks (`fresh`) run at queue time. Serial mode, the
 # default, ignores the lanes and runs every step in the order written.
 #
 # Themes: A predictivity of the evaluation (rq00-rq02), B cheap measurements
@@ -137,16 +140,18 @@ schedule() { local -A state=(); local l d ok n t0=$SECONDS
   done; }
 
 pass "the benchmark BPB twins"
-lane bpb
 # every loader adds a `bbpb_<task>` row beside a benchmark row the table has a
 # value for (utils.with_bbpb_twins), so it is (re)written before anything loads;
-# without the cluster-only per-item store it writes nothing and the committed table stays
-run $PY analysis/rq08_subset_selection/build_per_item_store.py --bench-bpb
+# without the cluster-only per-item store it writes nothing and the committed table stays.
+# It runs here, synchronously, in both modes (IN_LANE=1 makes `run` execute
+# instead of queueing): with PARALLEL=1 the `fresh` checks below are evaluated
+# while the lanes are queued, so they must already see the new bench_bpb.csv.
+IN_LANE=1 run $PY analysis/rq08_subset_selection/build_per_item_store.py --bench-bpb
 
 pass "rq00 — the above-random gate and the curves"
 # The gate first: every later step reads its mask, and the rq00 panels read
 # it too, so they follow it here rather than at the end of the run.
-lane gate bpb
+lane gate
 run $PY analysis/rq00_gate_and_curves/above_random.py --only predictivity
 lane rq00 gate
 run $PY analysis/rq00_gate_and_curves/run_apertus.py --pool predictivity ${GRIDS[@]+"${GRIDS[@]}"}
@@ -327,6 +332,21 @@ run $PY analysis/rq06_language_transfer/cross_task_transfer.py --pool predictivi
 # above chance on untrained languages by language family (reads the gate's run-level verdicts)
 run $PY analysis/rq06_language_transfer/family_transfer.py --pool predictivity
 
+pass "rq15 — the ATLAS comparison"
+# per-language BPB against ATLAS's multilingual scaling findings (curse, Eq. 7, exponents, transfer);
+# reads the finals and rq02's scheme-A L50 token shares (language_tier.py); rule 2 exception for A4,
+# the 3B rung as a flagged second version (rule 10); ~30-50 min on a laptop, most of it Eq. 7 on six populations
+lane rq15 rq02
+run $PY analysis/rq15_atlas_comparison/atlas.py --pool predictivity_seeds
+
+pass "rq06 review3 — which languages help or hurt which (score effects of the language mix)"
+# reads the finals WITH untrained languages (rule 2 exception for the partner-swap targets), the gate mask and
+# rq15's reconstructed token shares (own-share adjustment), so it follows rq15
+lane rq06r3 rq15 gate
+LT_FINALS=${REVIEW_DIR:-${TMPDIR:-/tmp}/snr-review}/finals_seeds_untrained.pkl; mkdir -p "$(dirname "$LT_FINALS")"
+fresh "$LT_FINALS" || run $PY -c "import sys; from analysis.utils import finals, ladder_frame; finals(ladder_frame('predictivity_seeds', untrained=True)).to_pickle(sys.argv[1])" "$LT_FINALS"
+run $PY analysis/rq06_language_transfer/review3_language_effects.py --finals "$LT_FINALS"
+
 pass "rq07 — external frameworks"
 # rq07 needs the AllenAI-side SNR table (built from the DataDecide
 # `datadecide_intermediate` split on HF, on our noise window, noise and metric:
@@ -408,14 +428,103 @@ run $PY analysis/rq10_size_generalisation/reference_consistency.py --pool predic
 # two other references: the 1B rung at each of its three seeds, and the one 3B family at K = 30
 run $PY analysis/rq10_size_generalisation/reference_choice.py --pool predictivity
 
+pass "ARR review — the analyses behind the rebuttal (outputs in <rq>/pretraining/predictivity/review/)"
+# They read one pickle of the finals of predictivity_seeds with the 3B rung (above_reference=True: rq10's rule-10
+# exemption; every script but scale_trend drops 3B itself), built once here; the decision-accuracy, noise and
+# surrogate tables of rq02-rq04, rq07 and rq13 are read as functions or files, so the lane waits for them.
+# review_cost reads review_regret's helpers and must follow it; english_share and external_scale read the
+# 36-sweep and reference_hf parquets; reformulation_consistency reads the per-item store (nothing without it).
+lane review gate rq00 rq01 da rq02 rq03 rq04 rq07 rq10 rq13
+REVIEW_DIR=${REVIEW_DIR:-${TMPDIR:-/tmp}/snr-review}; mkdir -p "$REVIEW_DIR/coverage"
+REVIEW_FINALS=$REVIEW_DIR/finals_seeds_aboveref.pkl
+fresh "$REVIEW_FINALS" || run $PY -c "import sys; from analysis.utils import finals, ladder_frame; finals(ladder_frame('predictivity_seeds', above_reference=True)).to_pickle(sys.argv[1])" "$REVIEW_FINALS"
+run $PY analysis/rq02_decision_accuracy/review_regret.py --finals "$REVIEW_FINALS"
+run $PY analysis/rq02_decision_accuracy/review_cost.py --finals "$REVIEW_FINALS"
+run $PY analysis/rq02_decision_accuracy/review_coverage.py --finals "$REVIEW_FINALS" --cache "$REVIEW_DIR/coverage"
+# the App. G coverage split (<=6 vs >=13 benchmarks, the four L50 pairs) and the scheme-B tiers (ledger L28), same cache
+run $PY analysis/rq02_decision_accuracy/review_coverage_split.py --finals "$REVIEW_FINALS" --cache "$REVIEW_DIR/coverage"
+# what filtering frac > 0.99 inside utils.finals would move in the paper's DA-size table (ledger I3)
+run $PY analysis/rq02_decision_accuracy/review_finals_effect.py --finals "$REVIEW_FINALS"
+run $PY analysis/rq02_decisive_pairs/review_reference_noise.py --finals "$REVIEW_FINALS"
+# the same question with the 1.7B noise read from its items (k-fold); reads the per-item store (nothing without it)
+run $PY analysis/rq02_decisive_pairs/review_reference_kfold.py --finals "$REVIEW_FINALS"
+run $PY analysis/rq04_surrogates/review_english_surrogates.py --finals "$REVIEW_FINALS"
+# the same English control on the commonly used benchmarks (ARC, HellaSwag, OpenBookQA, MMLU, ...)
+run $PY analysis/rq04_surrogates/review_english_surrogates_common.py --finals "$REVIEW_FINALS"
+# within- and cross-benchmark agreement (one benchmark's languages, X at a proxy -> Y at 1.7B); reads rq09's FAMILY_META
+run $PY analysis/rq09_benchmark_design/review3_benchmark_agreement.py --finals "$REVIEW_FINALS"
+run $PY analysis/rq10_size_generalisation/review_scale_trend.py --finals "$REVIEW_FINALS"
+# App. G's 3B rows: 1.7B vs 3B on identical decisions and at a matched size ratio (ledger L22, L24; reads the
+# six 3B families at every checkpoint, built once here from the same report), the gap between configurations by
+# size, and the reliable-family selection scored on 3B and on public models (L20, L23, L25, L26)
+REVIEW_FRAME=$REVIEW_DIR/frame_3b_families.pkl
+fresh "$REVIEW_FRAME" || run $PY -c "import sys; from analysis.utils import GRID_SEED, ladder_frame; f = ladder_frame('predictivity_seeds', above_reference=True); f[(f['seed'] == GRID_SEED) & f['family'].isin(f.loc[f['size'] == '3B', 'family'])].to_pickle(sys.argv[1])" "$REVIEW_FRAME"
+run $PY analysis/rq10_size_generalisation/review_full_grid.py --finals "$REVIEW_FINALS" --frame "$REVIEW_FRAME"
+run $PY analysis/rq10_size_generalisation/review_gap_scale.py --finals "$REVIEW_FINALS"
+run $PY analysis/rq10_size_generalisation/review_reliable_families.py --finals "$REVIEW_FINALS"
+# the gate and DA-ckpt / DA-goal / DA-size on the six 3B families at the ten tenths; which families stay reliable
+# against 1.7B, against 3B and on public models (reads the reference_hf parquet)
+run $PY analysis/rq10_size_generalisation/review_scale_definitions.py --finals "$REVIEW_FINALS" --frame "$REVIEW_FRAME"
+run $PY analysis/rq10_size_generalisation/review_family_reliability.py --finals "$REVIEW_FINALS"
+run $PY analysis/rq10_size_generalisation/review_external_scale.py
+# the public base models beyond the ladder: honest nulls, size tiers, late checkpoints, the size gap (reference_hf parquet)
+run $PY analysis/rq10_size_generalisation/review_external_complement.py
+run $PY analysis/rq13_english_only/review_english_reading.py
+# the 36-model English-share replication: seeds 28/1797 (vLLM only), then all three seeds (the headline)
+run $PY analysis/rq02_decision_accuracy/review_english_share.py
+run $PY analysis/rq02_decision_accuracy/review_english_share.py --seeds 28 1797 1904
+# the same sweep against the ladder's findings (DA trend, gate, per-family DA); reads rq02's per-task DA and the gate mask
+run $PY analysis/rq02_decision_accuracy/review_english_share_replication.py
+run $PY analysis/rq00_task_reformulation/review_reformulation_consistency.py
+# the camera-ready intervals of the paper's measurability, agreement and anticipation sentences, from the tables
+# on disk (rq00 token shares, rq01 fit medians, rq02 DA-ckpt/DA-goal lines, rq03 600M SNR and noise medians)
+run $PY analysis/rq00_chance_vs_train_tokens/review_token_share.py
+run $PY analysis/rq01_scaling_predictability/review_fit_ci.py
+run $PY analysis/rq02_decision_accuracy/review_early_small_ci.py
+run $PY analysis/rq03_noise_and_snr/review_bpb_600m.py
+# The ARR response's tables (auto_*.py, outputs in <rq>/pretraining/predictivity/arr/, rq04's in auto/) and the
+# rebuttal's second pass (review2_*.py, outputs in review2/). They read whole ladder frames, each loaded once here;
+# review2_common reads finals_<pool>.pkl from $REVIEW_CACHE, where REVIEW_FINALS is its finals_seeds_aboveref.pkl.
+export REVIEW_CACHE=$REVIEW_DIR
+FRAME_PRED=$REVIEW_DIR/frame_predictivity.pkl; FRAME_SEEDS=$REVIEW_DIR/frame_predictivity_seeds.pkl
+FRAME_ABOVEREF=$REVIEW_DIR/frame_seeds_aboveref.pkl
+fresh "$FRAME_PRED" || run $PY -c "import sys; from analysis.utils import ladder_frame; ladder_frame('predictivity').to_pickle(sys.argv[1])" "$FRAME_PRED"
+fresh "$FRAME_SEEDS" || run $PY -c "import sys; from analysis.utils import ladder_frame; ladder_frame('predictivity_seeds').to_pickle(sys.argv[1])" "$FRAME_SEEDS"
+fresh "$FRAME_ABOVEREF" || run $PY -c "import sys; from analysis.utils import ladder_frame; ladder_frame('predictivity_seeds', above_reference=True).to_pickle(sys.argv[1])" "$FRAME_ABOVEREF"
+fresh "$REVIEW_DIR/finals_predictivity.pkl" || run $PY -c "import sys, pandas as pd; from analysis.utils import finals; finals(pd.read_pickle(sys.argv[1])).to_pickle(sys.argv[2])" "$FRAME_PRED" "$REVIEW_DIR/finals_predictivity.pkl"
+# the task funnel and Table 6 / 7 reconciliation (reads rq00, rq01, rq02 and rq04 tables)
+run $PY analysis/rq00_gate_and_curves/auto_accounting.py --out analysis/rq00_gate_and_curves/pretraining/predictivity/arr
+# the no-exposure gate, the twins' gate counts, the pilot overlap, DA by format and the accuracy null
+run $PY analysis/rq00_task_reformulation/auto_reformulation_validity.py --out analysis/rq00_task_reformulation/pretraining/predictivity/arr
+run $PY analysis/rq01_scaling_predictability/auto_fit_null.py --out analysis/rq01_scaling_predictability/pretraining/predictivity/arr --cache "$FRAME_SEEDS"
+# its decision rows are cached in the directory, so a stale cache goes when the report is newer (or FORCE=1)
+fresh "$REVIEW_DIR/da_size_table/decisions.pkl" || rm -f "$REVIEW_DIR/da_size_table/decisions.pkl"
+run $PY analysis/rq02_decision_accuracy/auto_da_size_table.py --cache "$REVIEW_DIR/da_size_table"
+# the reference's seed noise; writes into rq02_decision_accuracy's arr/, where the paper's tables read it
+run $PY analysis/rq02_decisive_pairs/auto_reference_noise.py --out analysis/rq02_decision_accuracy/pretraining/predictivity/arr --cache "$FRAME_ABOVEREF"
+run $PY analysis/rq04_surrogates/auto_surrogates.py --cache "$FRAME_PRED"
+run $PY analysis/rq00_task_reformulation/review2_reformulation_check.py
+run $PY analysis/rq02_decision_accuracy/review2_regret.py
+run $PY analysis/rq02_decisive_pairs/review2_reference_noise.py
+# why English-only runs pass LLM-RF Belebele (review3/), in this order: the first two read review2's no-exposure
+# floor, explain_floor also the per-item store (a 1.7B L50 run, cluster-only: it fails without it), figures all of them.
+# score_proxy.py (a local stand-in model, torch, hours) is not run: figures reads its scores on disk.
+run $PY analysis/rq00_task_reformulation/review3/overlap.py
+run $PY analysis/rq00_task_reformulation/review3/floor_by_script.py
+run $PY analysis/rq00_task_reformulation/review3/explain_floor.py
+run $PY analysis/rq00_task_reformulation/review3/figures.py
+
 pass "rq11 — the evaluation recipe"
 # which benchmark, posed how (original, rf, rfgm) and scored how (accuracy, bBPB), reads the reference
 # from the smallest proxy: reads rq02's per-task early-small table, so it runs after rq02 (tau = utils.RELIABLE_DA)
 lane rq11 rq02
 run $PY analysis/rq11_evaluation_recipe/recipe.py --pool predictivity
+# the ARR per-benchmark decision guide (rq02's arr/): reads rq11's per-task table and the review lane's frame
+lane guide review rq11
+run $PY analysis/rq02_decision_accuracy/auto_decision_guide.py --frame "$FRAME_PRED"
 
 pass "report figures and the rules check"
-lane final bpb gate rq00 rq01 da rq02 rq04snr rq04 rq05 rq03 rq06 rq07 rq13 rq08 rq12 rq09 rq09da rq10 rq11
+lane final gate rq00 rq01 da rq02 rq04snr rq04 rq05 rq03 rq06 rq15 rq06r3 rq07 rq13 rq08 rq12 rq09 rq09da rq10 review rq11 guide
 run $PY analysis/report_figures/make_figures.py
 # every table on disk against analysis/RULES.md (rule 14)
 run $PY analysis/check_rules.py --quiet

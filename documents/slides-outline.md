@@ -82,7 +82,7 @@ so `grep -n '^layout:\|^title:' slides.md` is the quick check.
 
 ### F5 — which axes clear the noise floor
 
-43. **[figure]** Finding 5 — Only one of our three axes clears the noise floor (`effect_vs_seed_noise.png`; median |Δ loss| in seed-σ units).
+43. **[figure]** Finding 5 — Only the language axis clears the seed noise by a wide margin (`effect_vs_seed_noise.png`; median |Δ loss| in seed-σ units).
 44. **[bullets]** Finding 5 — language count 12.0× seed noise, data scheme 2.2×, depth 1.0×; depth separates per task (1.55×) but not on the headline metric.
 45. **[bullets]** Two of our three axes are inside the noise — plain-language version of 44.
 

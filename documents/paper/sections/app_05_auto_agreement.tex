@@ -1,0 +1,196 @@
+% Analyses added in response to the ARR reviews (November 2026). Numbers from
+% analysis/rq02_decision_accuracy/auto_da_size_table.py, auto_decision_guide.py and
+% analysis/rq02_decisive_pairs/auto_reference_noise.py (outputs under pretraining/predictivity/arr/).
+
+\paragraph{Each reported DA-size reads one population.} The values in the text differ because they read different tasks, pairs and averages. Figure~\ref{fig:rq2}a draws the mean over tasks of single-axis DA-size on the accuracy and bBPB tasks with median DA $\ge 0.66$ (705--734 tasks, 88\% of them bBPB): 0.64, 0.61, 0.63, 0.60 and 0.64 from 90M to 1B; \S\ref{sec:rq2} quotes the pair-weighted ratio of the same decisions (0.59--0.61). Split by scoring (Figure~\ref{fig:app_rq02_bbpb}), the 81--110 accuracy tasks of this selection rise from 0.56 to 0.69, while the 624 bBPB tasks stay at 0.60--0.65. Without the selection, on multi-axis pairs, the pair-weighted DA-size of accuracy and bBPB is 0.58 at every size (1,274--1,461 tasks; task mean 0.59--0.62), and accuracy alone, above chance at the proxy, reads 0.50, 0.52, 0.52, 0.54 and 0.56 (374--546 tasks; Figure~\ref{fig:app_rq02_bbpb_acc_gate}, left). Per-language BPB is the mean over 50 languages and 55 multi-axis pairs. Temperature, optimizer and activation contribute four, three and three single-axis pairs per size, against 10 for depth, 12 for the data scheme and 45 for the language count (77 in all; 496 multi-axis pairs).
+
+\subsection{Decision Accuracy per Scoring Rule and Population}
+\label{app:arr_da_size}
+
+\paragraph{Without the selection, accuracy decides close to chance and bBPB does not improve with size.} Table~\ref{tab:arr_da_size} reports DA-size as the mean over tasks for each scoring rule on every task above chance at the proxy and at 1.7B, on a fixed set of tasks above chance at every proxy size, and on the selected tasks of Figure~\ref{fig:rq2}. Intervals are 95\% percentile intervals of a cluster bootstrap (1{,}000 replicates) that reweights the configurations and the task clusters (one benchmark in one language, with its RF, LLM-RF and bBPB versions); a pair is weighted by the product of its two configurations' weights, so pairs that share a configuration move together. Under this reweighting a task can fall below three effective pairs in a replicate, which only widens the intervals. On the fixed set of 361 accuracy tasks, DA-size rises from 90M to 1B by $+0.06$ $[0.01, 0.11]$ on multi-axis pairs and by $+0.04$ $[-0.02, 0.09]$ on single-axis pairs; resampling whole benchmarks instead widens the multi-axis interval to $[-0.00, 0.12]$, so the rise is at most modest. On the same 353 tasks scored both ways, bBPB agrees more than accuracy at every size, by $0.20$ $[0.10, 0.26]$ at 90M and $0.10$ $[0.03, 0.14]$ at 1B on multi-axis pairs, and bBPB does not improve with size ($-0.04$ $[-0.09, 0.01]$). The selected tasks sit 0.07--0.17 above the unfiltered ones, which accounts for most of the rise from 0.56 to 0.69 in Figure~\ref{fig:app_rq02_bbpb}.
+
+\paragraph{Accuracy agreement is above its no-signal null.} Because a pair tied on one side counts as a disagreement, a proxy without signal agrees with the reference on 0.47 of pairs, not 0.5 (1{,}000 shuffles of the proxy scores per task, 95\% band 0.45--0.49). Benchmark accuracy reaches 0.50--0.56 over all pairs and 0.49--0.52 over single-axis pairs, and 7--12\% of tasks exceed their own null over all pairs (BH $q<0.05$).
+
+\paragraph{The design axes rest on three or four pairs.} A task sees a median of 22 single-axis and 105 multi-axis pairs. Optimizer and activation pairs exist only at $K=8$, 15 and 30, so they are read on the $K=8$ languages. On the selected tasks temperature reaches 0.73--0.75 (1B: 0.74 $[0.62, 0.79]$), on all tasks above chance 0.60--0.63, and on accuracy alone 0.51--0.56, so its lead comes from bBPB and the selection. Pair by pair, no temperature, optimizer or activation pair is ordered like the reference on more than 61\% of accuracy tasks at any size. On per-language BPB, the four temperature pairs agree on 87--100\% of languages, while the proxies order Muon against AdEMAMix opposite to the 1.7B reference on 62--100\% of the languages at every proxy size.
+
+\begin{table*}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lllccccc}
+\toprule
+Pairs & Scoring & Tasks & 90M & 175M & 350M & 600M & 1B \\
+\midrule
+\multirow{6}{*}{single-axis (77)}
+ & Accuracy & all (368--555) & 0.49 [0.46, 0.54] & 0.51 [0.47, 0.55] & 0.50 [0.45, 0.54] & 0.51 [0.47, 0.56] & 0.52 [0.47, 0.57] \\
+ & Accuracy & fixed (361) & 0.49 [0.46, 0.53] & 0.51 [0.47, 0.56] & 0.50 [0.45, 0.54] & 0.52 [0.47, 0.57] & 0.53 [0.47, 0.58] \\
+ & Accuracy & selected (81--110) & 0.56 [0.46, 0.67] & 0.62 [0.52, 0.71] & 0.63 [0.50, 0.74] & 0.62 [0.51, 0.73] & 0.69 [0.55, 0.79] \\
+ & bBPB & paired fixed (353) & 0.66 [0.55, 0.74] & 0.60 [0.50, 0.66] & 0.63 [0.53, 0.72] & 0.58 [0.48, 0.68] & 0.62 [0.52, 0.71] \\
+ & bBPB & all (906) & 0.62 [0.55, 0.69] & 0.57 [0.50, 0.64] & 0.61 [0.53, 0.67] & 0.57 [0.49, 0.65] & 0.60 [0.52, 0.66] \\
+ & BPB & all (50) & 0.92 [0.78, 0.99] & 0.91 [0.76, 0.99] & 0.87 [0.65, 0.96] & 0.57 [0.26, 0.88] & 0.87 [0.70, 0.98] \\
+\midrule
+\multirow{6}{*}{multi-axis (496)}
+ & Accuracy & all (368--555) & 0.51 [0.48, 0.54] & 0.53 [0.49, 0.56] & 0.53 [0.48, 0.56] & 0.54 [0.51, 0.57] & 0.56 [0.50, 0.60] \\
+ & Accuracy & fixed (361) & 0.51 [0.48, 0.54] & 0.53 [0.50, 0.57] & 0.53 [0.48, 0.56] & 0.55 [0.51, 0.59] & 0.57 [0.51, 0.62] \\
+ & Accuracy & selected (115--163) & 0.58 [0.51, 0.66] & 0.62 [0.55, 0.69] & 0.64 [0.52, 0.72] & 0.64 [0.56, 0.72] & 0.69 [0.56, 0.78] \\
+ & bBPB & paired fixed (353) & 0.70 [0.60, 0.76] & 0.65 [0.55, 0.71] & 0.68 [0.57, 0.75] & 0.66 [0.55, 0.73] & 0.67 [0.58, 0.73] \\
+ & bBPB & all (906) & 0.66 [0.57, 0.71] & 0.62 [0.53, 0.68] & 0.65 [0.56, 0.70] & 0.63 [0.55, 0.68] & 0.64 [0.56, 0.68] \\
+ & BPB & all (50) & 0.94 [0.85, 0.98] & 0.94 [0.86, 0.97] & 0.89 [0.78, 0.95] & 0.74 [0.45, 0.92] & 0.92 [0.77, 0.97] \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Without the selection, accuracy ranks the design pairs close to chance at every proxy size, and bBPB does not improve with size.} DA-size against the final 1.7B checkpoint, mean over tasks, with 95\% bootstrap intervals over configurations and task clusters. All: above chance at the proxy and at 1.7B. Fixed: above chance at every proxy size. Selected: median DA at least 0.66 (Figure~\ref{fig:rq2}). Paired fixed: the bBPB versions of the fixed accuracy tasks. Task counts in parentheses; the pair count is the union over tasks.}
+\label{tab:arr_da_size}
+\end{table*}
+
+\subsection{A Per-Benchmark Decision Guide}
+\label{app:arr_guide}
+
+\paragraph{Few benchmarks rank proxies like the reference.} Table~\ref{tab:arr_guide} gives, per benchmark, format and scoring, the DA-size of each proxy against the 1.7B final checkpoint on single-axis pairs, over the tasks above chance at the proxy and at 1.7B, without the median-DA selection. We call a proxy size reliable for a benchmark from the smallest size at which the mean DA-size reaches $\tau = 0.75$ and stays there at every larger proxy:
+$$N_\tau = \min\{N : \overline{\mathrm{DA}}_{\mathrm{size}}(N') \ge \tau \ \ \forall N' \ge N\}.$$
+Only HellaSwag (accuracy and bBPB) and XStoryCloze bBPB reach $\tau$, all at 1B. A weaker level, the 95\% interval above 0.5 with at least three tasks, is reached by 22 of 35 bBPB rows (most from 90M) and by 6 of 27 accuracy rows (HellaSwag from 90M, XStoryCloze from 350M, MMMLU RF from 600M, Global-MMLU RF, LAMBADA and XCOPA at 1B).
+
+\begin{table*}[t]
+\centering\scriptsize
+\begin{tabular}{llrccccccc}
+\toprule
+Benchmark & Scoring & Tasks & 90M & 175M & 350M & 600M & 1B & $N_{0.75}$ & Lower bound $>0.5$ from \\
+\midrule
+% rows generated by auto_decision_guide.py (decision_guide_guide.tex), display names mapped; copy in tables/app_arr_decision_guide.tex
+ACP-Bench (cloze) & bBPB & 7 & 0.61{\tiny$\pm$0.04} & 0.59{\tiny$\pm$0.03} & 0.58{\tiny$\pm$0.05} & 0.50{\tiny$\pm$0.04} & 0.53{\tiny$\pm$0.04} & never & never \\
+ACP-Bench (letter) & bBPB & 7 & 0.58{\tiny$\pm$0.04} & 0.57{\tiny$\pm$0.04} & 0.47{\tiny$\pm$0.05} & 0.46{\tiny$\pm$0.04} & 0.47{\tiny$\pm$0.04} & never & never \\
+ACP-Bench RF & Acc. & 5 & 0.45{\tiny$\pm$0.14} & 0.50{\tiny$\pm$0.08} & 0.39{\tiny$\pm$0.06} & 0.39{\tiny$\pm$0.04} & 0.46{\tiny$\pm$0.08} & never & never \\
+ACP-Bench RF & bBPB & 7 & 0.50{\tiny$\pm$0.04} & 0.53{\tiny$\pm$0.02} & 0.59{\tiny$\pm$0.03} & 0.53{\tiny$\pm$0.07} & 0.54{\tiny$\pm$0.05} & never & never \\
+ARC (Okapi) & Acc. & 17 & 0.71 & 0.52 & 0.50{\tiny$\pm$0.04} & 0.53{\tiny$\pm$0.05} & 0.53{\tiny$\pm$0.05} & never & never \\
+ARC (Okapi) & bBPB & 28 & 0.57{\tiny$\pm$0.06} & 0.59{\tiny$\pm$0.07} & 0.63{\tiny$\pm$0.04} & 0.60{\tiny$\pm$0.06} & 0.59{\tiny$\pm$0.05} & never & 90M \\
+ARC (MT) & Acc. & 10 & -- & -- & -- & 0.49{\tiny$\pm$0.13} & 0.51{\tiny$\pm$0.06} & never & never \\
+ARC (MT) & bBPB & 11 & 0.58{\tiny$\pm$0.07} & 0.48{\tiny$\pm$0.06} & 0.63{\tiny$\pm$0.06} & 0.55{\tiny$\pm$0.05} & 0.53{\tiny$\pm$0.08} & never & never \\
+BBH (cloze) & bBPB & 6 & 0.52{\tiny$\pm$0.08} & 0.45{\tiny$\pm$0.05} & 0.52{\tiny$\pm$0.05} & 0.52{\tiny$\pm$0.03} & 0.55{\tiny$\pm$0.07} & never & never \\
+BBH (letter) & bBPB & 17 & 0.46{\tiny$\pm$0.03} & 0.52{\tiny$\pm$0.03} & 0.51{\tiny$\pm$0.04} & 0.50{\tiny$\pm$0.03} & 0.52{\tiny$\pm$0.03} & never & never \\
+BBH RF & Acc. & 10 & 0.47{\tiny$\pm$0.06} & 0.45{\tiny$\pm$0.05} & 0.49{\tiny$\pm$0.05} & 0.42{\tiny$\pm$0.08} & 0.40{\tiny$\pm$0.05} & never & never \\
+BBH RF & bBPB & 17 & 0.51{\tiny$\pm$0.04} & 0.50{\tiny$\pm$0.04} & 0.55{\tiny$\pm$0.03} & 0.49{\tiny$\pm$0.05} & 0.48{\tiny$\pm$0.03} & never & never \\
+Belebele & bBPB & 59 & 0.54{\tiny$\pm$0.04} & 0.52{\tiny$\pm$0.03} & 0.52{\tiny$\pm$0.03} & 0.60{\tiny$\pm$0.03} & 0.61{\tiny$\pm$0.05} & never & 600M \\
+Belebele RF & Acc. & 57 & 0.48{\tiny$\pm$0.05} & 0.50{\tiny$\pm$0.05} & 0.44{\tiny$\pm$0.05} & 0.46{\tiny$\pm$0.05} & 0.50{\tiny$\pm$0.04} & never & never \\
+Belebele RF & bBPB & 59 & 0.62{\tiny$\pm$0.04} & 0.60{\tiny$\pm$0.04} & 0.64{\tiny$\pm$0.04} & 0.58{\tiny$\pm$0.04} & 0.62{\tiny$\pm$0.05} & never & 90M \\
+Belebele LLM-RF & Acc. & 59 & 0.45{\tiny$\pm$0.04} & 0.46{\tiny$\pm$0.04} & 0.48{\tiny$\pm$0.04} & 0.50{\tiny$\pm$0.05} & 0.48{\tiny$\pm$0.04} & never & never \\
+Belebele LLM-RF & bBPB & 59 & 0.71{\tiny$\pm$0.04} & 0.68{\tiny$\pm$0.04} & 0.69{\tiny$\pm$0.05} & 0.58{\tiny$\pm$0.03} & 0.64{\tiny$\pm$0.04} & never & 90M \\
+BLEnD & bBPB & 5 & 0.61{\tiny$\pm$0.04} & 0.61{\tiny$\pm$0.03} & 0.55{\tiny$\pm$0.04} & 0.57{\tiny$\pm$0.05} & 0.39{\tiny$\pm$0.08} & never & never \\
+CulturalBench-easy & bBPB & 19 & 0.62{\tiny$\pm$0.04} & 0.48{\tiny$\pm$0.03} & 0.52{\tiny$\pm$0.04} & 0.35{\tiny$\pm$0.03} & 0.46{\tiny$\pm$0.03} & never & never \\
+CulturalBench-easy RF & Acc. & 5 & 0.45 & 0.30 & 0.34{\tiny$\pm$0.03} & 0.33{\tiny$\pm$0.05} & 0.31{\tiny$\pm$0.05} & never & never \\
+CulturalBench-easy RF & bBPB & 19 & 0.55{\tiny$\pm$0.05} & 0.52{\tiny$\pm$0.04} & 0.57{\tiny$\pm$0.04} & 0.55{\tiny$\pm$0.05} & 0.59{\tiny$\pm$0.04} & never & 350M \\
+Global-MMLU & bBPB & 29 & 0.50{\tiny$\pm$0.05} & 0.51{\tiny$\pm$0.04} & 0.52{\tiny$\pm$0.07} & 0.50{\tiny$\pm$0.04} & 0.59{\tiny$\pm$0.05} & never & 1B \\
+Global-MMLU RF & Acc. & 28 & 0.44{\tiny$\pm$0.08} & 0.53{\tiny$\pm$0.06} & 0.52{\tiny$\pm$0.05} & 0.52{\tiny$\pm$0.05} & 0.63{\tiny$\pm$0.06} & never & 1B \\
+Global-MMLU RF & bBPB & 29 & 0.63{\tiny$\pm$0.04} & 0.59{\tiny$\pm$0.05} & 0.54{\tiny$\pm$0.05} & 0.51{\tiny$\pm$0.07} & 0.67{\tiny$\pm$0.04} & never & 1B \\
+Global PIQA (parallel) & Acc. & 4 & -- & -- & -- & 0.55{\tiny$\pm$0.02} & 0.48{\tiny$\pm$0.06} & never & never \\
+Global PIQA (parallel) & bBPB & 63 & 0.68{\tiny$\pm$0.05} & 0.62{\tiny$\pm$0.04} & 0.66{\tiny$\pm$0.04} & 0.61{\tiny$\pm$0.04} & 0.65{\tiny$\pm$0.04} & never & 90M \\
+HellaSwag (Okapi) & Acc. & 26 & 0.58{\tiny$\pm$0.06} & 0.70{\tiny$\pm$0.06} & 0.68{\tiny$\pm$0.08} & 0.67{\tiny$\pm$0.06} & 0.79{\tiny$\pm$0.07} & 1B & 90M \\
+HellaSwag (Okapi) & bBPB & 26 & 0.82{\tiny$\pm$0.04} & 0.83{\tiny$\pm$0.05} & 0.82{\tiny$\pm$0.05} & 0.68{\tiny$\pm$0.05} & 0.82{\tiny$\pm$0.04} & 1B & 90M \\
+INCLUDE & bBPB & 36 & 0.57{\tiny$\pm$0.07} & 0.49{\tiny$\pm$0.05} & 0.60{\tiny$\pm$0.05} & 0.60{\tiny$\pm$0.06} & 0.47{\tiny$\pm$0.06} & never & never \\
+INCLUDE RF & Acc. & 26 & 0.66{\tiny$\pm$0.07} & 0.40{\tiny$\pm$0.07} & 0.43{\tiny$\pm$0.07} & 0.50{\tiny$\pm$0.09} & 0.54{\tiny$\pm$0.06} & never & never \\
+INCLUDE RF & bBPB & 36 & 0.63{\tiny$\pm$0.07} & 0.57{\tiny$\pm$0.06} & 0.65{\tiny$\pm$0.05} & 0.64{\tiny$\pm$0.07} & 0.58{\tiny$\pm$0.06} & never & 90M \\
+INCLUDE LLM-RF & Acc. & 25 & 0.49{\tiny$\pm$0.09} & 0.41{\tiny$\pm$0.12} & 0.53{\tiny$\pm$0.07} & 0.46{\tiny$\pm$0.09} & 0.51{\tiny$\pm$0.09} & never & never \\
+INCLUDE LLM-RF & bBPB & 36 & 0.75{\tiny$\pm$0.04} & 0.70{\tiny$\pm$0.04} & 0.70{\tiny$\pm$0.05} & 0.67{\tiny$\pm$0.04} & 0.73{\tiny$\pm$0.05} & never & 90M \\
+INCLUDE v2 RF (EN) & Acc. & 67 & 0.49{\tiny$\pm$0.04} & 0.47{\tiny$\pm$0.05} & 0.44{\tiny$\pm$0.04} & 0.47{\tiny$\pm$0.04} & 0.47{\tiny$\pm$0.04} & never & never \\
+INCLUDE v2 RF (EN) & bBPB & 77 & 0.68{\tiny$\pm$0.03} & 0.38{\tiny$\pm$0.04} & 0.54{\tiny$\pm$0.03} & 0.45{\tiny$\pm$0.04} & 0.53{\tiny$\pm$0.03} & never & 1B \\
+INCLUDE v2 RF (OG) & Acc. & 50 & 0.41{\tiny$\pm$0.08} & 0.50{\tiny$\pm$0.06} & 0.51{\tiny$\pm$0.05} & 0.53{\tiny$\pm$0.05} & 0.51{\tiny$\pm$0.04} & never & never \\
+INCLUDE v2 RF (OG) & bBPB & 77 & 0.60{\tiny$\pm$0.03} & 0.58{\tiny$\pm$0.03} & 0.61{\tiny$\pm$0.03} & 0.59{\tiny$\pm$0.03} & 0.58{\tiny$\pm$0.03} & never & 90M \\
+LAMBADA (MT) & Acc. & 5 & 0.60{\tiny$\pm$0.08} & 0.59{\tiny$\pm$0.11} & 0.52{\tiny$\pm$0.04} & 0.53{\tiny$\pm$0.03} & 0.68{\tiny$\pm$0.06} & never & 1B \\
+MMLU (Okapi) RF & Acc. & 26 & 0.51{\tiny$\pm$0.09} & 0.42{\tiny$\pm$0.07} & 0.54{\tiny$\pm$0.08} & 0.55{\tiny$\pm$0.06} & 0.54{\tiny$\pm$0.07} & never & never \\
+MMLU (Okapi) RF & bBPB & 26 & 0.63{\tiny$\pm$0.05} & 0.60{\tiny$\pm$0.04} & 0.59{\tiny$\pm$0.04} & 0.59{\tiny$\pm$0.05} & 0.60{\tiny$\pm$0.06} & never & 90M \\
+MMMLU RF & Acc. & 10 & 0.52{\tiny$\pm$0.06} & 0.54{\tiny$\pm$0.06} & 0.52{\tiny$\pm$0.09} & 0.54{\tiny$\pm$0.04} & 0.64{\tiny$\pm$0.06} & never & 600M \\
+MMMLU RF & bBPB & 12 & 0.62{\tiny$\pm$0.06} & 0.57{\tiny$\pm$0.04} & 0.57{\tiny$\pm$0.05} & 0.65{\tiny$\pm$0.04} & 0.59{\tiny$\pm$0.02} & never & 90M \\
+MultiBLiMP & Acc. & 34 & 0.56{\tiny$\pm$0.05} & 0.60{\tiny$\pm$0.07} & 0.56{\tiny$\pm$0.07} & 0.59{\tiny$\pm$0.06} & 0.55{\tiny$\pm$0.05} & never & never \\
+MultiBLiMP & bBPB & 34 & 0.61{\tiny$\pm$0.06} & 0.60{\tiny$\pm$0.06} & 0.63{\tiny$\pm$0.05} & 0.64{\tiny$\pm$0.06} & 0.61{\tiny$\pm$0.06} & never & 90M \\
+MultiBLiMP (extra) & Acc. & 3 & 0.67{\tiny$\pm$0.12} & 0.67{\tiny$\pm$0.12} & 0.58{\tiny$\pm$0.12} & 0.83{\tiny$\pm$0.12} & 0.67{\tiny$\pm$0.12} & never & never \\
+MultiBLiMP (extra) & bBPB & 3 & 0.75{\tiny$\pm$0.00} & 0.83{\tiny$\pm$0.12} & 0.75{\tiny$\pm$0.00} & 0.83{\tiny$\pm$0.12} & 0.83{\tiny$\pm$0.12} & 90M & 90M \\
+NorEval & Acc. & 5 & 0.52{\tiny$\pm$0.13} & 0.66{\tiny$\pm$0.10} & 0.59{\tiny$\pm$0.14} & 0.61{\tiny$\pm$0.10} & 0.38{\tiny$\pm$0.05} & never & never \\
+NorEval & bBPB & 7 & 0.61{\tiny$\pm$0.07} & 0.66{\tiny$\pm$0.06} & 0.61{\tiny$\pm$0.08} & 0.55{\tiny$\pm$0.08} & 0.58{\tiny$\pm$0.08} & never & 1B \\
+NorEval (extra) & Acc. & 29 & 0.49{\tiny$\pm$0.07} & 0.48{\tiny$\pm$0.07} & 0.43{\tiny$\pm$0.09} & 0.46{\tiny$\pm$0.07} & 0.42{\tiny$\pm$0.07} & never & never \\
+NorEval (extra) & bBPB & 30 & 0.57{\tiny$\pm$0.05} & 0.54{\tiny$\pm$0.07} & 0.56{\tiny$\pm$0.07} & 0.49{\tiny$\pm$0.07} & 0.51{\tiny$\pm$0.07} & never & never \\
+PAWS-X & Acc. & 5 & 0.38{\tiny$\pm$0.13} & 0.79{\tiny$\pm$0.21} & 0.43{\tiny$\pm$0.18} & 0.54{\tiny$\pm$0.17} & 0.61{\tiny$\pm$0.19} & never & never \\
+PAWS-X & bBPB & 8 & 0.64{\tiny$\pm$0.05} & 0.61{\tiny$\pm$0.06} & 0.69{\tiny$\pm$0.10} & 0.64{\tiny$\pm$0.09} & 0.61{\tiny$\pm$0.05} & never & 90M \\
+TokSuite & Acc. & 5 & 0.38{\tiny$\pm$0.08} & 0.44{\tiny$\pm$0.03} & 0.38{\tiny$\pm$0.04} & 0.43{\tiny$\pm$0.10} & 0.50{\tiny$\pm$0.07} & never & never \\
+TokSuite & bBPB & 4 & 0.54{\tiny$\pm$0.08} & 0.51{\tiny$\pm$0.03} & 0.54{\tiny$\pm$0.10} & 0.63{\tiny$\pm$0.06} & 0.61{\tiny$\pm$0.02} & never & 600M \\
+TruthfulQA (MC2) & bBPB & 3 & 0.53{\tiny$\pm$0.07} & 0.52{\tiny$\pm$0.15} & 0.63{\tiny$\pm$0.11} & 0.61{\tiny$\pm$0.15} & 0.53{\tiny$\pm$0.03} & never & never \\
+XCOPA & Acc. & 8 & 0.46{\tiny$\pm$0.08} & 0.41{\tiny$\pm$0.12} & 0.43{\tiny$\pm$0.09} & 0.51{\tiny$\pm$0.08} & 0.62{\tiny$\pm$0.10} & never & 1B \\
+XCOPA & bBPB & 8 & 0.73{\tiny$\pm$0.06} & 0.66{\tiny$\pm$0.09} & 0.65{\tiny$\pm$0.06} & 0.57{\tiny$\pm$0.06} & 0.58{\tiny$\pm$0.11} & never & never \\
+XNLI & Acc. & 13 & 0.44{\tiny$\pm$0.12} & 0.52{\tiny$\pm$0.04} & 0.51{\tiny$\pm$0.05} & 0.56{\tiny$\pm$0.09} & 0.45{\tiny$\pm$0.11} & never & never \\
+XNLI & bBPB & 15 & 0.63{\tiny$\pm$0.06} & 0.55{\tiny$\pm$0.04} & 0.60{\tiny$\pm$0.05} & 0.63{\tiny$\pm$0.03} & 0.64{\tiny$\pm$0.04} & never & 90M \\
+XStoryCloze & Acc. & 8 & 0.65{\tiny$\pm$0.05} & 0.45{\tiny$\pm$0.23} & 0.66{\tiny$\pm$0.11} & 0.61{\tiny$\pm$0.09} & 0.63{\tiny$\pm$0.10} & never & 350M \\
+XStoryCloze & bBPB & 8 & 0.79{\tiny$\pm$0.09} & 0.80{\tiny$\pm$0.06} & 0.76{\tiny$\pm$0.08} & 0.69{\tiny$\pm$0.07} & 0.77{\tiny$\pm$0.07} & 1B & 90M \\
+XWinograd & Acc. & 6 & 0.43{\tiny$\pm$0.12} & 0.52{\tiny$\pm$0.06} & 0.56{\tiny$\pm$0.07} & 0.55{\tiny$\pm$0.05} & 0.51{\tiny$\pm$0.08} & never & never \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Few benchmarks reach DA-size 0.75 below 1.7B.} Mean DA-size against the 1.7B final checkpoint (single-axis pairs, tasks above chance at the proxy and at 1.7B), $\pm$ half the 95\% bootstrap interval over tasks (no interval below three tasks). RF and LLM-RF mark the reformulated versions. Benchmarks with at least three tasks.}
+\label{tab:arr_guide}
+\end{table*}
+
+\paragraph{The rise in within-model agreement falls in the learning-rate decay.} The decay covers the last 20\% of every run, so the 80\% checkpoint is the last one at peak learning rate. DA-ckpt rises by 0.07--0.10 between 80\% and 90\% (95\% intervals exclude zero at every size), against at most 0.05 for any earlier step (Table~\ref{tab:arr_decay}). DA-target does not rise there ($0.00$ to $+0.02$): the step is agreement with the run's own end-of-decay ranking, not a better prediction of the reference.
+
+\paragraph{English tasks are not ranked more reliably.} We compare each non-English task with its English counterpart (same benchmark, format and scoring; ARC-Challenge for the translated ARC) on exactly the same pairs, averaging per benchmark. On accuracy the difference is within $\pm0.08$ and its 95\% interval includes zero at every proxy size. On bBPB English agrees less ($-0.09$ to $-0.11$, all intervals below zero), as every configuration trains English at the same 50\% share. Low task-level agreement is therefore not specific to non-English tasks.
+
+\paragraph{Averaging over languages helps accuracy, not bBPB.} For each pair we average a benchmark's score over the languages both models train that pass the filter, at the proxy and at 1.7B, and compare it with the share of those languages whose own score orders the pair like the reference, on the same pairs and languages:
+$$\mathrm{DA}_{\mathrm{avg}} = \tfrac{1}{|P|}\textstyle\sum_{p\in P}\mathbb{1}\big[\operatorname{sgn}\Delta_p\bar{s}^{\,N} = \operatorname{sgn}\Delta_p\bar{s}^{\,1.7\mathrm{B}}\big].$$
+On accuracy averaging raises agreement by 0.05--0.08 (0.60--0.66 against 0.56--0.58, 19--24 benchmarks, all intervals above zero). On bBPB it changes agreement by at most 0.02. No benchmark average reaches $\tau = 0.75$ at the 90M--1B proxies.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & 90M & 175M & 350M & 600M & 1B \\
+\midrule
+DA-ckpt, 10--70\% & 0.71 & 0.72 & 0.73 & 0.70 & 0.67 \\
+DA-ckpt, 80\% & 0.80 & 0.79 & 0.85 & 0.79 & 0.78 \\
+DA-ckpt, 90\% & 0.89 & 0.89 & 0.92 & 0.88 & 0.86 \\
+Step 80$\to$90\% & +0.09 & +0.10 & +0.07 & +0.09 & +0.08 \\
+Largest earlier step & 0.04 & 0.05 & 0.05 & 0.04 & 0.03 \\
+DA-target step 80$\to$90\% & +0.01 & +0.02 & 0.00 & +0.01 & 0.00 \\
+\midrule
+Acc., per language & 0.56 & 0.57 & 0.56 & 0.57 & 0.58 \\
+Acc., language average & 0.63 & 0.61 & 0.60 & 0.64 & 0.66 \\
+bBPB, per language & 0.64 & 0.61 & 0.63 & 0.61 & 0.62 \\
+bBPB, language average & 0.65 & 0.60 & 0.64 & 0.62 & 0.63 \\
+\midrule
+English $-$ other, acc. & +0.04 & $-$0.08 & +0.04 & $-$0.01 & $-$0.04 \\
+English $-$ other, bBPB & $-$0.10 & $-$0.10 & $-$0.11 & $-$0.09 & $-$0.10 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{The DA-ckpt rise falls in the decay, and language averages help accuracy only.} Top: DA-ckpt over the tasks of Figure~\ref{fig:rq2}b. Middle: DA-size on language-averaged scores against the per-language decisions on the same pairs and languages. Bottom: English task minus its non-English counterpart, on the same pairs, mean over benchmarks.}
+\label{tab:arr_decay}
+\end{table}
+
+\paragraph{Low-resource languages lose tasks, not reliability.} Every trained language keeps at least one accuracy task above chance from 350M on (Bosnian has none at 90M and 175M). The 20 languages trained only in the $K{=}50$ mixture keep 4.6--7.2 accuracy tasks, against 15.6--22.6 for the eight $K{=}8$ languages, and most of theirs are Belebele and INCLUDE rewrites and MultiBLiMP. Their DA-size is no lower (accuracy 0.48--0.55 in every resource tier, also on the four pairs all languages share), and per-language BPB ranks 0.83--0.95 of the pairs in every tier except at 600M. For languages whose benchmarks do not pass the filter, we therefore recommend per-language BPB.
+
+\subsection{Decision Accuracy Against Seed Noise}
+\label{app:arr_seed_noise}
+
+\paragraph{Seed noise limits how often two runs of the same reference agree.} We estimate the seed standard deviation $s$ of each task's final score from the two replicate seeds of the ten configurations trained with three seeds (175M, 600M, 1B), pooling the within-configuration variance. We leave out the seed-1904 runs, which sit off their replicates on per-language BPB in three configurations (up to 4.4 replicate standard deviations at 600M, $K=50$), but not on accuracy or bBPB. The median is 1.06 accuracy points and grows slightly with size (${\times}1.24$ from 175M to 1B on the same tasks), so we use the pooled value at 1.7B, which has no replicates. For a reference gap $\Delta$ we write
+$$z = \frac{|\Delta|}{\sqrt{2}\,s}, \qquad \hat m^2 = \max(z^2-1,\,0).$$
+Two equally noisy runs of the reference order a pair alike with probability $\Phi(m)^2+\Phi(-m)^2$, and a noiseless proxy matches one noisy reference with probability $\Phi(m)$. Averaged over pairs with $\hat m$, these give the seed-to-seed expectation and the oracle bound. On the replicated designs the expectation exceeds the observed agreement between seed rankings by 0.04--0.11, because the plug-in is biased upward and a tie on one side counts as a miss, so we report the observed seed-to-seed agreement beside it.
+
+\paragraph{Proxies stay below seed-to-seed agreement on accuracy and reach it on bBPB.} On single-axis pairs, DA-size is 0.50--0.52 on accuracy, against 0.63--0.64 between two seeds of the same designs, and 0.55--0.59 on bBPB, against 0.57--0.62 (Table~\ref{tab:seed_ceiling}). Most pairs are near-ties: 84\% of accuracy gaps and 88\% of bBPB gaps at the reference lie within two noise units. Above three units, proxies agree on 0.62--0.70 of accuracy pairs and 0.75--0.80 of bBPB pairs. Controlling for $z$ leaves the differences between design axes nearly unchanged (adjusted accuracy DA 0.47--0.54; permutation test over the 77 design pairs, $p=0.004$), so they are not only differences in effect size, although temperature, optimizer and activation rest on three or four pairs each. Averaging the 95\% and 100\% reference checkpoints changes DA by at most 0.01. Between 1.7B and 3B, 87\% of accuracy gaps lie within two noise units, and the 0.52 agreement of the 3B check stays below the seed-to-seed expectation of 0.62.
+
+\paragraph{The decisive pairs of \S\ref{sec:rq2}.} The 0.69--0.73 quoted for pairs separated by more than two seed standard deviations reads multi-axis pairs, accuracy and bBPB pooled, with $s$ the median over the replicated configurations of the three-seed standard deviation and a pair kept when $|\Delta| > 2\sqrt{2}\,s$ at 1.7B (about a quarter of the pairs). With the replicate-only $s$ above it is 0.72--0.75.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+ & Accuracy & bBPB & BPB \\
+\midrule
+DA-size, all pairs (90M--1B) & 0.50--0.52 & 0.55--0.59 & 0.63--0.89 \\
+DA-size, $z>3$ & 0.62--0.70 & 0.75--0.80 & 0.95--1.00 \\
+Share of pairs with $z<2$ & 0.84 & 0.88 & 0.54 \\
+Seed-to-seed DA, observed & 0.63--0.64 & 0.57--0.62 & -- \\
+Seed-to-seed expectation & 0.63 & 0.60 & 0.79 \\
+Oracle bound & 0.66 & 0.63 & 0.82 \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{\textbf{Proxies decide like a second seed of the reference only on bBPB and where the reference gap is large.} Single-axis pairs against the 1.7B reference; $z$ is the reference gap in seed standard deviations of a difference. Observed seed-to-seed DA at 175M--1B on the replicated designs.}
+\label{tab:seed_ceiling}
+\end{table}
+
+\paragraph{Table~\ref{tab:da_tolerance} could not be regenerated.} No script of the pipeline writes the near-tie counts of Table~\ref{tab:da_tolerance}, and none of the candidate populations on the current report reproduces them. On all accuracy tasks above chance and single-axis pairs, summed over the five proxies, 77\% of the 60,242 pairs differ by at most 2 points at the reference; the binned agreement above supersedes it.

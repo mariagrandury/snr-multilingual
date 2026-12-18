@@ -1,0 +1,78 @@
+% Analyses added in response to the ARR reviews (November 2026). Numbers from
+% analysis/rq04_surrogates/auto_surrogates.py (outputs under pretraining/predictivity/auto/).
+
+\paragraph{Notation.} A task is scored on the $V$ model variants of one proxy size. Variant $a$ has a final score $x_a$ and a \emph{noise window} $W_a$ of five checkpoints in the last 20\% of its run (80, 85, 90, 95 and 100\%), with mean $\bar{w}_a$. Since scores still rise during the learning-rate decay, its noise $s_a$ is the residual standard deviation around a least-squares line through the five checkpoints $(t_j, w_{a,j})$,
+$$
+s_a = \sqrt{\tfrac{1}{3}\textstyle\sum_{j=1}^{5}\big(w_{a,j} - \hat\alpha_a - \hat\beta_a t_j\big)^2}.
+$$ Scores are oriented so that higher is better, so BPB and bBPB enter with a flipped sign.
+
+\paragraph{Checkpoint-to-checkpoint noise.} Proposed by \citet{heineman_signal_2025} as a proxy when the first three are too expensive to estimate at large scale and depends only on the final $n$ training checkpoints:
+$$
+\text{Checkpoint noise} = \sigma\big(\{U(t_j)\}_{j=T-k+1}^{T}\big).
+$$
+On our ladder both checkpoint noise, over the last five evaluated checkpoints of each run, and seed noise, over the configurations trained with three seeds, are measurable. Appendix~\ref{app:arr_seed_noise} reads decision accuracy against the seed noise; the surrogates use the detrended checkpoint noise of the Notation paragraph.
+
+\subsection{Robustness of the Surrogate Correlations}
+\label{app:arr_surrogates}
+
+\paragraph{The detrended checkpoint noise is the one that tracks decision accuracy.} The surrogates use the residual standard deviation around the decay trend (Notation, Appendix~\ref{app:anticipation}). With the raw standard deviation over the same window, which includes the rise during the decay, the correlation of the relative-standard-deviation SNR with DA-size falls from $\rho = 0.53$--$0.60$ to $0.19$--$0.48$; with the raw standard deviation of the 95\% and 100\% checkpoints alone, it falls to $0.41$--$0.52$ (Table~\ref{tab:arr-sur-scoring}).
+
+\paragraph{The selection of the SNR definition does not inflate its correlation.} We choose the best of the 22 definitions on a random half of the 50 languages and read its mean per-language $r$ on the other half, over 1{,}000 splits. The relative standard deviation is chosen in 89\% of splits (relative mean pairwise distance in 11\%), and the held-out $r$ is $0.53$ (95\% of splits in $[0.50, 0.57]$), equal to the in-sample $0.53$. The two halves share the models and the design pairs, so they are not independent replications: the check guards against selecting on the languages, not on the ladder.
+
+\paragraph{Part of the pooled correlation is the gap between scorings.} bBPB tasks have both higher DA (mean $0.63$--$0.66$ against $0.51$--$0.56$) and higher SNR (median $2.6$--$5.3$ against $1.9$--$2.6$) than accuracy tasks, so Figure~\ref{fig:rq3}, which pools them, exceeds both per-scoring correlations at 350M. Ranked within each scoring, the SNR correlates with DA-size at $\rho = 0.44$--$0.51$, against $0.53$--$0.60$ pooled, and every per-scoring interval excludes zero (Table~\ref{tab:arr-sur-scoring}). On accuracy alone, the SNR leads early-checkpoint agreement at four of the five sizes.
+
+\paragraph{How well the surrogates predict DA depends on the benchmark.} Per benchmark, the SNR correlates with DA-size from $\rho=0.16$ (Belebele accuracy) to $0.80$ (HellaSwag accuracy) and $0.82$ (INCLUDE bBPB; Table~\ref{tab:arr-sur-bench}). The larger values reported for single benchmarks in earlier drafts were maxima over a catalogue of 211 statistics and are not used.
+
+\begin{table}[t]
+\centering\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & 90M & 175M & 350M & 600M & 1B \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Relative-std SNR}} \\
+Accuracy & .39 {\scriptsize[.29,.50]} & .33 {\scriptsize[.22,.43]} & .36 {\scriptsize[.27,.45]} & .39 {\scriptsize[.31,.48]} & .33 {\scriptsize[.24,.41]} \\
+bBPB & .46 {\scriptsize[.40,.52]} & .54 {\scriptsize[.48,.59]} & .58 {\scriptsize[.54,.63]} & .53 {\scriptsize[.47,.58]} & .58 {\scriptsize[.53,.63]} \\
+Within scoring & .44 & .47 & .51 & .48 & .49 \\
+Pooled & .55 & .53 & .60 & .53 & .53 \\
+Pooled, raw SD & .29 & .30 & .48 & .33 & .19 \\
+Pooled, 95/100\% & .51 & .48 & .52 & .48 & .41 \\
+\midrule
+\multicolumn{6}{@{}l}{\emph{Early-checkpoint agreement}} \\
+Accuracy & .29 {\scriptsize[.18,.40]} & .33 {\scriptsize[.23,.42]} & .28 {\scriptsize[.18,.37]} & .28 {\scriptsize[.19,.36]} & .39 {\scriptsize[.29,.46]} \\
+bBPB & .57 {\scriptsize[.52,.62]} & .68 {\scriptsize[.64,.72]} & .64 {\scriptsize[.60,.68]} & .59 {\scriptsize[.54,.63]} & .61 {\scriptsize[.57,.66]} \\
+\midrule
+$n$ acc.\ / bBPB & 368/906 & 410/906 & 445/906 & 501/906 & 555/906 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Within each scoring the surrogates still track DA-size, but more weakly than pooled.} Spearman $\rho$ with DA-size against 1.7B, with 95\% bootstrap intervals over (benchmark, language) clusters.}
+\label{tab:arr-sur-scoring}
+\end{table}
+
+\begin{table}[t]
+\centering\small
+\begin{adjustbox}{max width=\linewidth}
+\begin{tabular}{@{}llrcc@{}}
+\toprule
+Benchmark & Scoring & $n$ & SNR & Early agr. \\
+\midrule
+HellaSwag & Acc. & 26 & .80 {\scriptsize[.52,.91]} & .40 {\scriptsize[$-$.04,.74]} \\
+ & bBPB & 26 & .56 {\scriptsize[.21,.78]} & .36 {\scriptsize[$-$.06,.72]} \\
+MultiBLiMP & Acc. & 34 & .79 {\scriptsize[.58,.91]} & .74 {\scriptsize[.46,.89]} \\
+ & bBPB & 34 & .79 {\scriptsize[.60,.89]} & .70 {\scriptsize[.48,.84]} \\
+INCLUDE & Acc. & 52 (28) & .41 {\scriptsize[.11,.64]} & .16 {\scriptsize[$-$.13,.44]} \\
+ & bBPB & 108 (36) & .82 {\scriptsize[.72,.88]} & .82 {\scriptsize[.74,.89]} \\
+Belebele & Acc. & 116 (59) & .16 {\scriptsize[$-$.05,.35]} & .13 {\scriptsize[$-$.08,.32]} \\
+ & bBPB & 177 (59) & .68 {\scriptsize[.56,.77]} & .80 {\scriptsize[.75,.85]} \\
+Global-MMLU & Acc. & 28 & .47 {\scriptsize[.04,.80]} & .29 {\scriptsize[$-$.16,.69]} \\
+ & bBPB & 58 (29) & .54 {\scriptsize[.29,.73]} & .64 {\scriptsize[.37,.81]} \\
+Global PIQA & bBPB & 63 & .74 {\scriptsize[.56,.84]} & .75 {\scriptsize[.60,.84]} \\
+ARC & bBPB & 28 & .73 {\scriptsize[.43,.90]} & .74 {\scriptsize[.46,.91]} \\
+INCLUDE v2 (OG) & Acc. & 50 & .30 {\scriptsize[.02,.55]} & .48 {\scriptsize[.19,.72]} \\
+INCLUDE v2 (EN) & Acc. & 67 & $-$.02 {\scriptsize[$-$.27,.24]} & .39 {\scriptsize[.14,.60]} \\
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\caption{\textbf{How well the surrogates predict DA depends on the benchmark.} Spearman $\rho$ of each surrogate with DA-size, one value per task averaged over the proxies 90M--1B, with 95\% bootstrap intervals over (benchmark, language) clusters. $n$ counts tasks, with clusters in parentheses where RF and LLM-RF versions share a language.}
+\label{tab:arr-sur-bench}
+\end{table}

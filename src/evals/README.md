@@ -26,6 +26,9 @@ Build out-of-tree: `pip install <dir>` writes `build/` **inside** the source,
 so concurrent jobs delete each other's files mid-copy. Nothing checks that the
 newest wheel matches the checkout — skip the rebuild and jobs keep installing
 the old code, which is what `harness_src_commit` in `job.json` is for.
+A pull also changes the 107 `rf_*` twins that `include:` an original YAML
+by absolute path into `$HARNESS_SRC` (not the wheel) the moment it lands, so
+treat it as a re-evaluation event for those families.
 
 ## What this produces
 
@@ -65,9 +68,9 @@ for downstream SNR analysis — see
 
 ## Tasks in scope
 
-86 tasks per checkpoint —
+120 tasks per checkpoint —
 [`configs/signal_to_ratio/tasks_pretraining_full.txt`](configs/signal_to_ratio/tasks_pretraining_full.txt)
-(the deduplicated union of `tasks_pretraining.txt` and `tasks_pretraining_b.txt`), exposed as the launcher mode
+exposed as the launcher mode
 `snr-pretraining-full`. Coverage includes per-language benchmarks
 (`multiblimp_<lang>`, `xstorycloze_<lang>`, `xwinograd_<lang>`,
 `hellaswag_<lang>`, `xnli_<lang>`, `xcopa_<lang>`, `paws_<lang>`,
@@ -79,9 +82,7 @@ Task lists live under [`configs/signal_to_ratio/`](configs/signal_to_ratio/):
 
 | File | Purpose |
 |---|---|
-| `tasks_pretraining.txt` | 48 tasks — pretraining-stage subset A |
-| `tasks_pretraining_b.txt` | 38 tasks — pretraining-stage subset B |
-| `tasks_pretraining_full.txt` | 86 tasks — dedup union, used by `snr-pretraining-full` |
+| `tasks_pretraining_full.txt` | 120 tasks, used by `snr-pretraining-full` |
 | `tasks_posttraining.txt` | post-training tasks (instruct/SFT) |
 | `*_main_table.txt` | matching `task/metric` pairs for the W&B summary table |
 
@@ -186,7 +187,7 @@ for the canonical SNR-experiments instructions.
 The one-liner that drives the full sweep (idempotent — re-runnable):
 
 ```bash
-cd /iopsstor/scratch/cscs/mariagrandury/snr-multilingual/src/evals && git pull && \
+cd /iopsstor/scratch/cscs/mariagrandury/Projects/snr-multilingual/src/evals && git pull && \
   bash scripts/launch_evaluations.sh snr-pretraining-full \
       --script runners/snr_pretraining_all.sh --time 12:00:00
 ```
@@ -525,6 +526,7 @@ evals/
 │   ├── snr_pretraining_all.sh           # 36 models × 13 canonical iters = 468 cells
 │   ├── snr_pretraining_local_hf.sh      # vLLM on converted Megatron ckpts
 │   ├── snr_pretraining_hf_top.sh        # SmolLM3-3B / Olmo-3-7B / Apertus-8B (HF)
+│   ├── snr_pretraining_hf_auto.sh       # public base models 1B–70B on the current `auto` group, every language
 │   └── snr_pretraining_hf_70b.sh        # Apertus-70B (HF)
 ├── containers/
 │   ├── env.toml                         # standard HF eval container

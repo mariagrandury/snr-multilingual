@@ -9,10 +9,11 @@ standard deviations of a difference of two runs (sqrt(2) x the task's seed sd
 of one run's final score), for K in (1, 2), and reads DA-size on them beside
 the DA over every pair.
 
-The seed sd is rq05's (`rq05_design_decisions.analyze.seed_sd`): per task, the
-median over the baseline (deep, data A) cells with replicate seeds of the sd of
-the final score. Replicates exist at 175M, 600M and 1B (none at the 1.7B
-reference), so the threshold assumes the seed noise of a run's final score
+The seed sd is `utils.replicate_seed_sd`, the one auto_reference_noise.py
+reads: per task, the within-cell variance of the final score pooled over the
+replicated cells, from the replicate seeds only (seed 1904 sits off its
+replicates on BPB on some cells and is left out). Replicates exist at 175M,
+600M and 1B (none at the 1.7B reference), so the threshold assumes the seed noise of a run's final score
 does not grow with size (rq03 measures it near size-invariant). A task without
 replicates has no sd and no decisive pair; the bBPB twins have replicates and
 are in the Benchmarks population. Every line, the all-pairs one included, reads the same tasks:
@@ -51,9 +52,8 @@ from analysis.autodoc import CANONICAL_POOL, md_table, replace_block  # noqa: E4
 from analysis.paths import DECISIVE_PAIRS  # noqa: E402
 from analysis.rq00_gate_and_curves.above_random import load_mask  # noqa: E402
 from analysis.rq02_decision_accuracy.compute_da import pair_agree, score_cube  # noqa: E402
-from analysis.rq05_design_decisions.analyze import seed_sd  # noqa: E402
 from analysis.utils import (  # noqa: E402
-    MIN_PAIRS, SMALL_SIZES, TARGET_SIZE, design_axes, finals, ladder_frame, pair_sets, passes_gate)
+    MIN_PAIRS, SMALL_SIZES, TARGET_SIZE, design_axes, finals, ladder_frame, pair_sets, passes_gate, replicate_seed_sd)
 
 KS = (0, 1, 2)                       # 0 = every comparable pair
 SEED_POOL = "predictivity_seeds"     # the pool with the replicate seeds the sd is read from
@@ -71,7 +71,7 @@ def label(k: int, paper: bool = False) -> str:
 
 def run(pool: str) -> pd.DataFrame:
     df, tasks, fams, col, S_, P = score_cube(pool)
-    sd = seed_sd(finals(ladder_frame(SEED_POOL))).reindex(tasks).to_numpy()
+    sd = replicate_seed_sd(finals(ladder_frame(SEED_POOL))).reindex(tasks).to_numpy()
     has_sd = np.isfinite(sd) & (sd > 0)      # every line reads the same tasks: the ones a threshold exists for
     print(f"seed sd: {has_sd.sum()} of {len(tasks)} tasks have replicate seeds")
     mask = load_mask(pool)
@@ -135,8 +135,8 @@ def figures(t: pd.DataFrame, out_dir: Path, pool: str) -> None:
             ax.set_title(f"{lab}, {axes} pairs", loc="left", fontsize=9)
     top = G._header(fig, "Decision accuracy on the decisions the reference makes",
                     f"pooled DA-size (matching over comparable pairs) over the gated cells, pool {pool}, on every pair and on the "
-                    f"pairs whose {TARGET_SIZE} gap exceeds K x sqrt(2) x the task's seed sd (rq05's: median over the replicated "
-                    f"baseline cells, 175M-1B); every line reads the tasks with >= {MIN_PAIRS} pairs at the largest K; right: share "
+                    f"pairs whose {TARGET_SIZE} gap exceeds K x sqrt(2) x the task's seed sd (pooled over the replicated "
+                    f"cells, 175M-1B, seed 1904 left out); every line reads the tasks with >= {MIN_PAIRS} pairs at the largest K; right: share "
                     "of the comparable pairs kept; task counts in the CSV")
     fig.tight_layout(rect=(0, 0, 1, top))
     t.to_csv(out_dir / f"{NAME}_both_axes.csv", index=False)

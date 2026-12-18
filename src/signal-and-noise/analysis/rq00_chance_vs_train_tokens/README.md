@@ -213,3 +213,7 @@ Follow-ups:
 - The `_by_language_` figures with the token bins pooled across sizes, to separate the effect of exposure from the effect of size within a language.
 - A twin restricted to the gate's surviving tasks, to check that the share rises with tokens on the tasks the later analyses keep.
 - A twin over the reformulated (`rf_`) tasks alone, since the letter-choice originals of INCLUDE, Belebele and Global-MMLU stay at 12–23 % above chance even at 1.7B.
+
+## Intervals for the paper's token sentences
+
+`review_token_share.py` reads the `1904_ckpts` cell table and writes `pretraining/predictivity_seeds/review/token_share_ci.csv`: the share of non-English cells above chance at ≤ 10^8 tokens and at 10^10–10^11 tokens, and at 10^8–10^9 tokens at 90M and at 1.7B, with the two differences, each with a 95 % cluster bootstrap over tasks (`review2_common.Boot`). Key finding: 42 % [39, 46] against 64 % [57, 72] (+22 pp [14, 29]), and 43 % [37, 49] at 90M against 62 % [59, 66] at 1.7B (+20 pp [14, 26]).

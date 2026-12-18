@@ -220,12 +220,9 @@ case "$EVAL_MODE" in
         export TABLE_METRICS="$SINGLE_TASK"
         export WANDB_PROJECT="${WANDB_PROJECT}-single"
         ;;
-    "snr-pretraining")
-        export TASKS=./configs/signal_to_ratio/tasks_pretraining.txt
-        ;;
-    "snr-pretraining-full")
-        # Union of tasks_pretraining.txt and tasks_pretraining_b.txt — the
-        # full SNR pretraining task list. Combined with the idempotency
+    "snr-pretraining"|"snr-pretraining-full")
+        # The full SNR pretraining task list (120 tasks; its two subset lists
+        # are gone, so snr-pretraining is now the same). Combined with the idempotency
         # checks in hf_base_runner.sh + _run_per_task.sh, this is the mode
         # to use when launching "everything missing" against a model set.
         export TASKS=./configs/signal_to_ratio/tasks_pretraining_full.txt

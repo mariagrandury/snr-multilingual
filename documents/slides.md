@@ -452,24 +452,24 @@ subtitle: Progress per cell
 
 ---
 title: "Experimental setup: what exists today"
-subtitle: "218 of the 219 report cells finished, every rung to 1.7B at every L, and six 3B cells"
+subtitle: "All 219 report cells finished, every rung to 1.7B at every L, and six 3B cells"
 ---
 
 | | 90M | 175M | 350M | 600M | 1B | 1.7B | 3B |
 |---|---|---|---|---|---|---|---|
-| **complete cells** | 33 | 38 | 32 | 38 | 40 | **31** | 6 |
+| **complete cells** | 33 | 38 | 32 | 38 | 40 | **32** | 6 |
 
 - Finished cells cover **L ∈ {1, 2, 8, 15, 30, 50}** at every size from 90M to 1.7B. **L = 100 was dropped from the grid**
-- 1B and 1.7B are finished at all six L, with their shallow, scheme-B, AT3, SwiGLU and Muon twins. The one unfinished cell is 1.7B-L8-Muon
-- No finished run is diverged or off trend: **212 models** at 90M–1.7B enter the analysis, 192 of them seed 1904
+- 1B and 1.7B are finished at all six L, with their shallow, scheme-B, AT3, SwiGLU and Muon twins
+- No finished run is diverged or off trend: **213 models** at 90M–1.7B enter the analysis, 193 of them seed 1904
 - Seed replicates: 175M and 600M at L ∈ {1, 2, 50}, 1B at L ∈ {1, 2, 30} and B-L30. These ten ×3 cells are the whole seed-noise estimate
 
 <!--
-Counts from ladder_report.csv (branch data/ladder-report, 2026-10-10) via documents/ladder-facts.json:
-219 cells, 218 complete, 218 neither diverged nor off trend. The 219 are the 218 runs the grid
+Counts from ladder_report.csv (branch data/ladder-report, 2026-10-11) via documents/ladder-facts.json:
+219 cells, 219 complete, 219 neither diverged nor off trend. The 219 are the 218 runs the grid
 plans (pretrain_progress_plan.png) plus one test run outside it, lm-90M-L1-b84-swiglu-seed1904.
 The progress heatmap counts something else: checkpoints on disk, planned runs only. It reads
-218 of 218, because 1.7B-L8-Muon has finished since the report. 350M-L1-deep counts as done
+218 of 218, the planned runs of the report. 350M-L1-deep counts as done
 from its converted copies on capstor: scratch purged its Megatron checkpoints on 2026-10-08,
 after it was trained and evaluated. The 3B cells are read only by the
 size-generalisation check. Matched pairs are finished at 1B and 1.7B, so every decision now
@@ -827,13 +827,13 @@ layout: figure
 image: /ladder/effect_vs_seed_noise.png
 fit: contain
 height: 58vh
-title: "Finding 5: only one of our three axes clears the noise floor"
+title: "Finding 5: only the language axis clears the seed noise by a wide margin"
 subtitle: "Median |Δ final loss| in units of the seed standard deviation"
 ---
 
 ---
 layout: bullets
-title: "Finding 5: only one of our three axes clears the noise floor"
+title: "Finding 5: only the language axis clears the seed noise by a wide margin"
 subtitle: "Changing depth moves final loss little more than re-rolling the seed"
 icon: "📉"
 ---
@@ -842,7 +842,7 @@ icon: "📉"
 - **Language count**: 5.2× the seed noise, a real axis
 - **Data scheme** (A vs B): 2.2× on loss, marginal
 - **Model depth** (deep vs shallow): **1.2×** on the aggregate loss, close to measuring the same model twice
-- On *single* tasks the depth effect is about the same (median **1.3×**, 30 % of 4,562 cells above 2×). It separates models *somewhere*, just not on the headline metric
+- On *single* tasks the depth effect is about the same (median **1.3×**, 30 % of 4,648 cells above 2×). It separates models *somewhere*, just not on the headline metric
 - Depth takes **half the grid**, and it buys a per-task effect we would have to hunt for
 
 <!--
@@ -880,7 +880,7 @@ Of the **933** tasks in trained languages, **377 (40 %)** clear chance at 90M an
 - Of the 74 tasks shared with public models, 27 are at chance at every ladder size. Public models read 24 of them at ≤ 1.7B, so this is mostly a size floor, not a flaw of the benchmarks
 
 <!--
-rq00_gate_and_curves README and paper Sec. 4.1, pool predictivity (192 runs, seed 1904):
+rq00_gate_and_curves README and paper Sec. 4.1, pool predictivity (193 runs, seed 1904):
 1,696 tasks with a chance level, 933 of them in trained languages. Per-language BPB, the
 bBPB twins and the generative tasks have no chance level and are never gated. Trained tasks
 above chance per size: 90M 377, 175M 411, 350M 447, 600M 498, 1B 551, 1.7B 599. 356 pass
@@ -1129,7 +1129,7 @@ icon: "🔬"
 
 - Signal-and-Noise measures noise as the spread over the **last few checkpoints** of one run
 - We can also measure it over **seed replicates** of the same cell
-- Median ratio **seed noise ÷ detrended checkpoint noise = 1.75**, over 4,650 (size, L, task) cells
+- Median ratio **seed noise ÷ detrended checkpoint noise = 1.75**, over 4,653 (size, L, task) cells
 - So an SNR computed the standard way is roughly **1.75× too optimistic** here
 - Depth's median effect is **2.12×** the checkpoint noise but only **1.30×** the seed noise
 

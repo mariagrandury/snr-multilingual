@@ -298,8 +298,9 @@ def build_snr_pool(pool: str, *, untrained: bool = False, facets: bool = False,
     it, for rq06 alone and for the gate, which has to cover every task).
 
     Sizes are ANALYSIS_SIZES, 90M to the reference (rule 10);
-    `above_reference=True` widens that to every evaluated size and belongs to
-    the size-generalization question alone, which is what the 3B rung is for.
+    `above_reference=True` widens that to every evaluated size: the
+    size-generalization question (what the 3B rung is for) and rq15's flagged
+    version (ii) use it (rule 10).
     """
     # The "external" tier pools every non-custom model across all four
     # external parquets (reference_hf + a06 + distillation + posttraining),
@@ -551,13 +552,14 @@ def agreement_measures(proxy, ref) -> dict:
                   "rho": float(spearmanr(s, t).statistic), "pearson_r": float(pearsonr(s, t).statistic)}
 
 
-def bootstrap_band(v, n_boot: int = 1000, level: float = 0.95) -> tuple[float, float]:
-    """The percentile bootstrap interval of the mean of `v`, resampling its
+def bootstrap_band(v, n_boot: int = 1000, level: float = 0.95, stat=np.mean) -> tuple[float, float]:
+    """The percentile bootstrap interval of the mean of `v` (or of `stat`, e.g.
+    np.median, called with axis=1), resampling its
     elements (tasks of a line, cells of a heat-map row): a band over the units
     averaged, not over the design pairs (which `jackknife_ratio` resamples).
     Seeded, so a figure redrawn from the same table keeps its bytes."""
     v = np.asarray(v, dtype=float)
-    m = v[np.random.default_rng(0).integers(0, len(v), (n_boot, len(v)))].mean(axis=1)
+    m = stat(v[np.random.default_rng(0).integers(0, len(v), (n_boot, len(v)))], axis=1)
     return tuple(np.percentile(m, [50 * (1 - level), 50 * (1 + level)]))
 
 
@@ -733,6 +735,18 @@ def checkpoint_noise(frac, scores, detrend: bool = NOISE_DETREND) -> float:
     return float(np.sqrt((res ** 2).sum() / (len(y) - 2)))
 
 
+def replicate_seed_sd(fin: pd.DataFrame, by: tuple = ("task",)) -> pd.Series:
+    """The seed sd of ONE run's final score, per `by` (default per task): the
+    square root of the within-cell variance pooled (mean) over the replicated
+    cells (CELL_KEYS; 175M/600M deep A L1/L2/L50, 1B deep L1/L2/L30-A/L30-B),
+    from the replicate seeds only. Seed 1904 is left out: on some of these
+    cells it sits off its two replicates on BPB (600M L2/L50,
+    rq02_decisive_pairs' seed_offset.csv), a shift that is no seed noise.
+    Identical replicates give no sd (NaN)."""
+    v = fin[fin["seed"] != GRID_SEED].groupby(CELL_KEYS + ["task"])["primary_score"].agg(["var", "count"])
+    return np.sqrt(v[v["count"] >= 2].groupby(list(by))["var"].mean()).replace(0, np.nan)
+
+
 # Pairs kept in every analysis whose two cells are NOT size-matched (RULES.md,
 # "Size matching"): (design axis, size) -> what differs. The depth pairs at
 # 175M-1.7B match their non-embedding count within -2.4 % to +0.8 %.
@@ -833,7 +847,6 @@ def auto_tasks() -> frozenset[str]:
 PROBE_GATE_DIR = Path(os.environ.get("SNR_PROBE_GATE_DIR") or "/iopsstor/scratch/cscs/mariagrandury/snr-probe-gate")
 DISCARD_SIZES = ("1B", "1.7B")
 PROBE_SIZES = ("600M", *DISCARD_SIZES, "3B")
-CONSIDERED_GROUPS = ("auto", "probe", "discarded")
 
 
 @lru_cache(maxsize=None)
@@ -953,7 +966,7 @@ def finals(df: pd.DataFrame) -> pd.DataFrame:
 
 def at_fraction(df: pd.DataFrame, f: float, tol: float = 0.06) -> pd.DataFrame:
     """Each (model, task)'s score at the checkpoint nearest fraction `f` of
-    its run, within `tol` (half the k/10 benchmark grid spacing)."""
+    its run, within `tol` (just over half the k/10 benchmark grid spacing)."""
     d = df.assign(dist=(df["frac"] - f).abs())
     d = d.loc[d.groupby(["model", "task"])["dist"].idxmin()]
     return d[d["dist"] <= tol].drop(columns="dist")

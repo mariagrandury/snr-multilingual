@@ -247,6 +247,9 @@ HF_HOME='/iopsstor/scratch/cscs/mariagrandury/hf_home' \
 HF_HUB_CACHE='/capstor/store/cscs/swissai/infra01/users/mariagrandury/hf_models' \
 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1"
 
+    # Non-zero when any iter failed (since 2026-12-10; it used to exit 0), so
+    # sacct shows the job FAILED. Kept until after the plot refresh below.
+    rc=0
     srun --mpi=pmix \
         --network=disable_rdzv_get \
         --environment="$CONTAINER_TOML" \
@@ -284,6 +287,13 @@ while IFS= read -r line || [[ -n \"\$line\" ]]; do
             echo \"[\$(date)] FAILED rc=\$rc for \$label iter \$it\"
             total_fail=\$((total_fail+1))
             failed_list+=(\"\$label/iter\$it\")
+            # One line per failed attempt: auto_evals_cscs.py stops resubmitting
+            # an iter after --max-attempts of them (MODEL lines only, the
+            # watcher's path; a later success's .hf_complete overrides it).
+            if [[ -n \"\${EXP_NAME:-}\" ]]; then
+                d=\"\$STAGING_BASE/\$EXP_NAME/\$(printf iter_%07d \$it)\"
+                mkdir -p \"\$d\" && echo \"\$(date +%FT%T) job=\${SLURM_JOB_ID:-} rc=\$rc\" >> \"\$d/.hf_failed\"
+            fi
         fi
     done
 done < '$PLAN_FILE'
@@ -292,7 +302,8 @@ if (( total_fail > 0 )); then
     echo 'failed:'
     printf '  - %s\\n' \"\${failed_list[@]}\"
 fi
-"
+(( total_fail == 0 ))
+" || rc=$?
 
     # Refresh the pretraining progress plot — newly-staged HF dirs now show
     # up as yellow via the filesystem check. Runs on the slurm host (outside
@@ -306,7 +317,7 @@ fi
         "$SNR_PY" "$PRETRAIN_PROGRESS" >/dev/null \
             || echo "[convert-snr/sbatch] warning: progress plot refresh failed"
     fi
-    exit 0
+    exit "$rc"
 fi
 
 # ============================================================================

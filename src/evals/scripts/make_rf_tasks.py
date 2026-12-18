@@ -242,7 +242,9 @@ def source_config(name: str, family: str, harness: Path) -> dict:
     else:
         lang = name[len(family) + 1:]
         sub = "global_mmlu/full" if family == "global_mmlu_full" else "include/default"
-        path = next((harness / sub).glob(f"*/_{lang}_template_yaml"))
+        # some harness dirs spell the language with spaces (`_north macedonian_template_yaml`)
+        pat = lang.replace("_", "[_ ]")
+        path = next((harness / sub).glob(f"*/_{pat}_template_yaml"))
     cfg = {"dataset_path": "facebook/belebele", "test_split": "test"}
     cfg.update({k: v for k, v in yaml.load(path.read_text(), _Loader).items()
                 if k in ("dataset_path", "dataset_name", "test_split")})

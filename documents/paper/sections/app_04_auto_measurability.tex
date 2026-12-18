@@ -1,0 +1,41 @@
+% Analyses added in response to the ARR reviews (November 2026). Numbers from
+% analysis/rq00_task_reformulation/auto_reformulation_validity.py and
+% analysis/rq01_scaling_predictability/auto_fit_null.py (outputs under pretraining/predictivity/arr/).
+
+\paragraph{Relation to prior work.} Two of our measurability findings extend known English results to 50 languages. Cloze formulations become measurable earlier than letter-based multiple choice \citep{gu_olmes_2025,kydlicek_finetasks_2024}, and likelihood-based scores of the gold answer give more reliable small-scale signal than accuracy \citep{magnusson_datadecide_2025,heineman_signal_2025,bhagia_establishing_2025}; \citet{schaeffer_why_2024} explain why accuracy-type metrics relate less predictably to scale. What is new is the per-language view: the training tokens of a language at which each benchmark becomes measurable, cross-scale decision accuracy on benchmark--language tasks in 50 languages, and a check against a 3B reference. RF is the cloze formulation of OLMES; LLM-RF is our model-based variant.
+
+
+\subsection{Validity of the Reformulated Tasks}
+\label{app:arr_reformulation_validity}
+
+\paragraph{Belebele rewrites pass without exposure to the language, but trained runs gain more with size.} The deep seed-1904 runs of build A are evaluated on every language, so runs that never saw a language show how much of a pass needs no exposure (Table~\ref{tab:app_no_exposure}). The English-only models pass LLM-RF Belebele in 57 of 58 non-English languages at 90M and in all 58 at every larger size, including every language in a non-Latin script, with accuracy 0.07--0.08 above chance at every size. RF Belebele, HellaSwag (Okapi) and MultiBLiMP show the same floor. On the same tasks, runs that train the language reach 0.07 above chance on LLM-RF Belebele at 90M, no more than untrained runs, but 0.18 at 1.7B against 0.08. For INCLUDE and Global-MMLU the floor is small, and the reformulations pass mostly with exposure (INCLUDE LLM-RF passes in 32 of 36 languages at 1.7B with exposure, 11 without). The thresholds of Table~\ref{tab:app_rq0_thresholds} marked $\leq$ are the smallest token count we observe, so they bound this floor rather than measure reading ability. On 70 pilot Belebele items in seven languages, choosing the option that shares the most words with the passage is right for 36\% of rewritten and 32\% of original items, against 25\% by chance, which points to word overlap as the cue; options-only and passage-free baselines need new evaluations and are left to future work.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{$K{=}1$ pass rate} & \multicolumn{2}{c}{Acc.\ above chance, 1.7B} \\
+Benchmark & Format & 90M & 1.7B & untrained & trained \\
+\midrule
+Belebele & Original & 0.07 & 0.18 & 0.00 & 0.01 \\
+ & RF & 0.62 & 0.76 & 0.05 & 0.12 \\
+ & LLM-RF & 0.98 & 1.00 & 0.08 & 0.18 \\
+Global-MMLU & RF & 0.44 & 0.75 & 0.01 & 0.05 \\
+INCLUDE & RF & 0.09 & 0.28 & 0.01 & 0.07 \\
+ & LLM-RF & 0.05 & 0.26 & 0.01 & 0.09 \\
+HellaSwag (Okapi) & Original & 1.00 & 1.00 & 0.05 & 0.25 \\
+MultiBLiMP & Original & 0.98 & 1.00 & 0.25 & 0.46 \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{English-only models pass the Belebele rewrites, and exposure adds signal only at larger sizes.} Share of non-English tasks above chance for the English-only ($K{=}1$) run, and median accuracy above chance at 1.7B of the deep seed-1904 runs without and with the language in their mixture, on the same tasks.}
+\label{tab:app_no_exposure}
+\end{table}
+
+\paragraph{The manual review of the rewrites.} We read every pilot item in Spanish, Basque, Chinese, Greek, Turkish and Arabic, and most items in Persian and Hindi: 230 items over 23 tasks, with an estimated 5--7\% of items whose rewrite changes the answer.
+
+\subsection{Scaling Fits Against a Permutation Null}
+\label{app:arr_fit_null}
+
+\paragraph{Both fits trend far above chance.} A model-size fit has 3--6 points (one per size above chance; 997 of the 1,382 fits have six) and a training fit has the ten evaluated checkpoints (7,471 fits). A task's $R^2$ is the median over its fits (2--6 size fits, 6--36 training fits). With the scores shuffled within every fit (500 permutations), 9.3\% of the 419 tasks reach $R^2\ge 0.5$ on size fits [6.7--12.2\%] and none on training fits, against 88\% and 74\% observed.
+
+\paragraph{The size advantage is mostly the point count.} With all ten checkpoints, no task trends along training only, while 58 trend along size only. When every training fit is cut to the point count of the size fit of the same task and language setting, 85\% of the tasks reach $R^2\ge 0.5$ on training (79--83\% with random subsets; null 6\%), against 88\% on size (null 9\%); 82\% reach it on both (null 2.7\%), and 12 tasks trend along training only. Size fits therefore reach a consistent trend slightly more often than training fits with the same number of points, not on a strict superset of tasks. The evenly spaced cut takes evenly spaced checkpoints, which are linear in tokens, so in log-tokens its points bunch towards the end of the run.

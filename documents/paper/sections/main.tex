@@ -36,7 +36,6 @@
 \usepackage{hyperref}
 \usepackage{url}
 \usepackage{booktabs}
-\usepackage{array}  % >{\raggedright\arraybackslash}p{} columns (the considered-benchmarks table)
 \usepackage{amssymb}
 \usepackage{graphicx}
 \usepackage{enumitem}
@@ -46,6 +45,7 @@
 \usepackage{amsmath}
 \usepackage{capt-of} % rq figures
 \usepackage{array} % considered-benchmarks table
+\usepackage{float}
 
 
 \newcommand{\ie}{{i.e.}\xspace}
@@ -54,7 +54,6 @@
 \definecolor{pink}{RGB}{204, 0, 102}
 \newcommand{\AR}[1]{\textcolor{pink}{\textit{AR: #1}}}
 \newcommand{\clara}[1]{\textcolor{orange}{\textit{CL: #1}}}
-\newcommand{\CL}[1]{\clara{#1}}  % the older name, still in some notes
 \newcommand{\MA}[1]{\textcolor{teal}{\textit{MA: #1}}}
 \newcommand{\TODO}[1]{\textcolor{red}{\textit{TODO: #1}}}
 \newcommand{\highlight}[1]{\textcolor{blue}{#1}}
@@ -94,7 +93,7 @@
 \newcommand{\ntasksconsidered}{1,488 }
 % END generated: nbenchmarks
 % BEGIN generated: constants (verify_paper_results.py)
-\newcommand{\nmodels}{213 }
+\newcommand{\nmodels}{218 }
 \newcommand{\nckpts}{4,412 }
 \newcommand{\nbenchmarktasks}{1,702 }
 \newcommand{\npretrainnodehours}{42,900 }
@@ -111,7 +110,7 @@
 % and set <dim> to something 5cm or larger.
 
 % \title{Signal-Aware Framework for Multilingual Language Model Evaluation}
-\title{Small Scale, Big Decisions: A Guide to \\ Reliable Small-Scale Evaluation for Multilingual LLM Pretraining}
+\title{Small Scale, Big Decisions: \\ Evaluating Decision Reliability in Multilingual LLM Pretraining}
 % \title{Model DR.: Evaluating Decision Reliability \\ in Multilingual LLM Pretraining}
 % \title{Decision Reliability in Multilingual Model Development}
 % \title{Evaluating Multilingual Evaluations: In Search for Benchmarks that Enable Reliable Decisions}
@@ -166,6 +165,7 @@
   \textbf{María Grandury\textsuperscript{1}},
   \textbf{Angelika Romanou\textsuperscript{1}},
   \textbf{Éléonore Hasler\textsuperscript{1}},
+  Catherine Arnett,
   \textbf{Clara Meister\textsuperscript{1}},
   \textbf{Antoine Bosselut\textsuperscript{1}}
 %  \textbf{Sixth Author\textsuperscript{1}},
@@ -184,14 +184,11 @@
 \begin{document}
 \maketitle
 \begin{abstract}
-Design choices for training large multilingual language models are typically guided by results from ablations done using smaller, proxy models. However, such results are only useful if evaluations of small-scale models reliably predict an ablation's effects in larger-scale models. The reliability of these evaluations has not been well-studied in the multilingual domain. 
-Here we provide a characterization of when small-scale models can reliably guide larger model development. 
-We pretrain a controlled ladder of \nmodels multilingual models, spanning scales and language mixtures, %spanning six sizes from 90M to 1.7B non-embedding parameters and six language settings from 1 to 50 languages, with four design interventions and seed replicates, providing a testbed for the reliability of evaluations as effective predictors of scaling behavior. 
-and evaluate language modelling and downstream performance on \nbenchmarks multilingual benchmark families. %Our results show that benchmarks commonly used for multilingual pretraining ablations are at chance at small scales and do not scale reliably.
-\TODO{Update below with concrete findings.}
-For each benchmark, we quantify how well the performance of smaller models predicts larger model performance, and how early in training this correspondence emerges. 
-We then test whether these small-scale evaluations recover the relative effects of design choices at full scale. Finally, we ask whether the reliability of a small-scale evaluation can itself be anticipated cheaply across model scales and difference compositions of training languages.
-\textcolor{red}{Catherine: I think we need to sum up in 1 sentence what the takeaways are. }We release the ladder and the per-checkpoint measurements to support the identification of evaluations that can lead to cheaper, better-informed multilingual model development.
+Design choices for training large multilingual language models are typically guided by results from ablations performed using smaller proxy models. However, such results are only useful if evaluations of small-scale models reliably predict a decision's effects in larger-scale models.
+In this work, we study this question for multilingual LLMs, and pretrain a controlled ladder of \nmodels multilingual models, spanning scales and language mixtures and evaluate language modelling and downstream performance on \nbenchmarks multilingual benchmark families.
+For each benchmark, we quantify how well the performance of smaller models predicts larger model performance, how early in training this correspondence emerges, and whether small-scale evaluations recover the relative effects of design choices at full scale.
+Our results show that proxy model size, per-language training tokens and the item format set whether small-scale multilingual scores are measurable, while the scoring rule and reference noise shape agreement with larger-scale decisions.  
+We convert these findings into concrete per-benchmark guidance to support the identification of evaluations that can lead to cheaper, better-informed multilingual model development. 
 
 
 
@@ -217,24 +214,25 @@ We then test whether these small-scale evaluations recover the relative effects 
 \input{sections/06_statements}
 %\input{sections/07_responsible_nlp_research}
 
-\bibliography{zotero,custom}
+\bibliography{custom}
 
 \newpage
 \appendix
-% The setup appendices first, then the analyses in the order the analysis section (Section 4) first
-% refers to them, then those it does not refer to. The pages under sections/rqs/ are generated by
-% documents/paper/figures/make_rq_appendix.py (app_05_majority_chance excepted), one subsection each,
-% grouped by \rqgroup into the sections below.
-\input{sections/app_00_terminology}
+%\input{sections/app_00_terminology}
 \input{sections/app_01_model_ladder}
 \input{sections/app_02_data_mixtures}
 \input{sections/app_03_evaluation}
 \input{sections/app_04_chance_threshold}
 \input{sections/app_05_ranking_agreement}
+\input{sections/app_05_da_sensitivity}
+\input{sections/app_05_da_analyses}
+\input{sections/app_06_snr}
+\input{sections/app_06_surrogates}
+\input{sections/app_07_generalisation}
 
 
-\clearpage
-\section{THE FOLLOWING ARE AUTO-GENERATED}
+%\clearpage
+%\section{THE FOLLOWING ARE AUTO-GENERATED}
 %\rqgroup{Measurability Analyses}{app:measurability}
 %\input{sections/rqs/app_rq00_gate_and_curves}
 %\input{sections/rqs/app_05_majority_chance}
@@ -243,33 +241,32 @@ We then test whether these small-scale evaluations recover the relative effects 
 %\input{sections/rqs/app_rq01_scaling_predictability}
 %\input{sections/rqs/app_rq13_english_only}
 
-\rqgroup{Agreement Analyses}{app:agreement}
-\input{sections/rqs/app_rq02_decision_accuracy}
-\input{sections/rqs/app_rq02_bbpb}
-\input{sections/rqs/app_rq02_da_vs_train_tokens}
-\input{sections/rqs/app_rq10_size_generalisation}
+%\rqgroup{Agreement Analyses}{app:agreement}
+%\input{sections/rqs/app_rq02_decision_accuracy}
+%\input{sections/rqs/app_rq02_bbpb}
+%\input{sections/rqs/app_rq02_da_vs_train_tokens}
+%\input{sections/rqs/app_rq10_size_generalisation}
 %\input{sections/rqs/app_rq05_design_decisions}
-\input{sections/rqs/app_rq11_evaluation_recipe}
-\input{sections/rqs/app_rq06_language_transfer}
-%\input{sections/rqs/app_rq02_permutation_null}
-\input{sections/rqs/app_rq02_decisive_pairs}
+%\input{sections/rqs/app_rq11_evaluation_recipe}
+%\input{sections/rqs/app_rq06_language_transfer}
+%%\input{sections/rqs/app_rq02_permutation_null}
+%\input{sections/rqs/app_rq02_decisive_pairs}
 
-\rqgroup{Anticipation Analyses}{app:anticipation}
-\input{sections/app_06_snr}
-\input{sections/app_06_snr_new}  % the surrogates: every statistic defined, and the correlation tables
-\input{sections/app_07_snr_monolingual}  % the SNR -> DA check on English models (rq13 allenai_snr.py)
+%\rqgroup{Anticipation Analyses}{app:anticipation}
+%\input{sections/app_06_snr}
+%%\input{sections/app_06_snr_new}
 
-%\input{sections/rqs/app_rq03_noise_and_snr}
-\input{sections/rqs/app_rq04_surrogates}
+%%\input{sections/rqs/app_rq03_noise_and_snr}
+%\input{sections/rqs/app_rq04_surrogates}
 
-\rqgroup{(Sub)benchmark Selection Analyses}{app:selection}
-\input{sections/rqs/app_rq09_benchmark_design}
-%\input{sections/rqs/app_rq08_subset_selection}
-%\input{sections/rqs/app_rq12_above_chance_items}
+%\rqgroup{(Sub)benchmark Selection Analyses}{app:selection}
+%\input{sections/rqs/app_rq09_benchmark_design}
+%%\input{sections/rqs/app_rq08_subset_selection}
+%%\input{sections/rqs/app_rq12_above_chance_items}
 
-\clearpage
-\section{Published Resources}
-\input{sections/app_hf_model_card}
+%\clearpage
+%\section{Published Resources}
+%\input{sections/app_hf_model_card}
 %\input{sections/app_hf_dataset_card}
 
 

@@ -108,8 +108,8 @@ from analysis.rq02_decision_accuracy.early_small import MIN_PAIRS, SAFE_DA  # no
 from analysis.rq02_decision_accuracy.reliable_tasks import FILTERS, load_reliable  # noqa: E402
 from analysis.rq02_decision_accuracy.scale_convergence import AXIS_LABEL, OVERALL, pairs_by_group  # noqa: E402
 from analysis.utils import (  # noqa: E402
-    AXES_SUFFIX, DESIGN_AXES, GRID_SEED, SMALL_SIZES, TARGET_SIZE, _is_parent_task, build_snr_pool, design_axes,
-    pair_sets, size_match_note, size_matched)
+    AXES_SUFFIX, DESIGN_AXES, GRID_SEED, SMALL_SIZES, TARGET_SIZE, _is_parent_task, bootstrap_band, build_snr_pool,
+    design_axes, pair_sets, size_match_note, size_matched)
 
 OUT_ROOT = DECISION_ACCURACY
 GITHUB = "https://github.com/mariagrandury/snr-multilingual/blob/main/src/signal-and-noise/analysis"
@@ -291,14 +291,16 @@ VARIANTS = {
 
 def _summary(pool: str, t: pd.DataFrame, keys: list, reading: dict) -> pd.DataFrame:
     """Mean DA vs the reading's reference over the gated tasks with >= MIN_PAIRS
-    pairs (fewer is not a ranking), BPB and all benchmarks apart."""
+    pairs (fewer is not a ranking), BPB and all benchmarks apart; `lo`/`hi` the
+    95 % bootstrap interval over the cell's tasks (`bootstrap_band`)."""
     value, n_col = reading["value"], reading["n_col"]
     t = t[t[n_col] >= MIN_PAIRS]
     cells = G.mark_gated(G.add_meta(t.dropna(subset=[value])), pool, "proxy_size", value, reading["reference"])
     cells = cells[cells["family"] != "loss"].dropna(subset=[value])
     cells["group"] = np.where(cells["family"] == "bpb", "bpb", "all benchmarks")
     summary = (cells.groupby(keys + ["group", "proxy_size", "frac"])
-               .agg(da=(value, "mean"), tasks=("task", "nunique"), median_pairs=(n_col, "median")).reset_index())
+               .agg(da=(value, "mean"), tasks=("task", "nunique"), median_pairs=(n_col, "median"),
+                    lo=(value, lambda v: bootstrap_band(v)[0]), hi=(value, lambda v: bootstrap_band(v)[1])).reset_index())
     summary["chinchilla"] = summary["frac"] * G.CHINCHILLA_AT_FULL
     return summary
 

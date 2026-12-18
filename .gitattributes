@@ -1,3 +1,5 @@
 .ipynb filter=lfs diff=lfs merge=lfs -text
-# 15.6 MB, redrawn on every report: kept out of the plain git history
-src/pretrain/ladder_report_bpb.png filter=lfs diff=lfs merge=lfs -text
+# The --plot figures (bpb ~20 MB, benchmarks 8 MB, ...) are redrawn on every
+# report: kept out of the plain git history. Versions committed before the rule
+# was widened stay plain blobs; the next redraw of each is stored in LFS.
+src/pretrain/ladder_report*.png filter=lfs diff=lfs merge=lfs -text

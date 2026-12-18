@@ -10,7 +10,8 @@ is trained, not the one that was planned when the text was written.
                 families the harness offers for them
     grid        block in app_01_model_ladder.tex: the data builds x ladders,
                 read from launch_trainings.DATA_SCHEMES / LADDERS / seeds_for
-    seeds       block in app_01_model_ladder.tex: seeds per (size, L) cell
+    seeds       block in app_01_model_ladder.tex: seeds per (size, L) cell, written
+                commented out (the paper tells the seeds in prose)
     ladder      block in app_01_model_ladder.tex: the per-ladder, per-size
                 hyperparameters (hyperparams_*.json, at each rung's own batch)
     The benchmark list itself is tables/app_benchmarks_considered.tex
@@ -74,7 +75,8 @@ BUILD_DESC = {
     "DCLMP": "DCLM without the edu filter",
     "FWEB": r"FineWeb (crawls $\le$ 2022)",
 }
-LADDER_DESC = {"deep": "deep", "shallow": "shallow", "swiglu": "deep + SwiGLU", "muon": "deep + Muon"}
+# in the order the hyperparameter table lists the ladders: the deep-shaped ones first (Overleaf, 2026-11-18)
+LADDER_DESC = {"deep": "deep", "swiglu": "deep + SwiGLU", "muon": "deep + Muon", "shallow": "shallow"}
 
 # Benchmarks of the `auto` group: (name, capability, format, construction).
 # Counts are computed; only these descriptive columns are curated. A group
@@ -195,7 +197,7 @@ def size_span(sizes) -> str:
     return f"{sizes[0]}--{sizes[-1]}" if contiguous and len(sizes) > 2 else fmt_list(sizes)
 
 
-def grid_table(runs: list[dict], done: int, missing: list[str]) -> str:
+def grid_table(runs: list[dict]) -> str:
     order = list(lt.DATA_SCHEMES)
     rows, total, total_rep = [], 0, 0
     for build in order:
@@ -216,12 +218,6 @@ def grid_table(runs: list[dict], done: int, missing: list[str]) -> str:
             rows.append(" & ".join([esc(build), BUILD_DESC.get(build, esc(build)), cfg["letter"],
                                     f"{cfg['temp']:g}", LADDER_DESC.get(ladder, ladder),
                                     fmt_list(Ls), sizes, str(len(rs)), str(rep or "--")]) + r" \\")
-    status = ("" if done < 0 else
-              f" All {total} runs had finished at the ladder-report snapshot." if not missing else
-              f" At the ladder-report snapshot, {done} of the {total} runs had finished. "
-              f"The unfinished {'run is' if len(missing) == 1 else 'runs are'} "
-              # the run names say L<k> for the language setting; the paper calls it K
-              f"{esc(and_list([re.sub(r'(?<=-)L(?=[0-9])', 'K', m) for m in missing]))}.")
     return "\n".join([
         r"\begin{table*}[t]", r"\centering", r"\small", r"\setlength{\tabcolsep}{3.5pt}",
         r"\resizebox{\linewidth}{!}{",
@@ -229,19 +225,17 @@ def grid_table(runs: list[dict], done: int, missing: list[str]) -> str:
         r"Build & Data & $M$ & $T$ & Ladder & $K$ & Sizes & Runs & Repl. \\", r"\midrule",
         *rows, r"\midrule",
         f"Total & & & & & & & {total} & {total_rep} \\\\", r"\bottomrule", r"\end{tabular}}",
-        r"\caption{\textbf{Training grid.} One row per data build and ladder. $M$ is the data scheme of the "
-        r"build at its $K$: A is the baseline recipe, and B and C are the alternatives at that $K$. $T$ is the "
-        r"sampling temperature of the build. $M$ and $T$ are the two design axes that a build sets. The ladders are "
-        r"deep (the baseline), shallow (about twice the width-to-depth ratio), deep + SwiGLU (the activation "
-        r"axis) and deep + Muon (the optimizer axis). The Muon ladder trains with Muon and the other three with "
-        r"AdEMAMix. Runs counts the runs of every seed, and Repl.\ the replicate-seed "
-        r"runs among them (Table~\ref{tab:grid-seeds})." + status + "}",
+        # the authors' caption (Overleaf, 2026-11-18): the run status is in \nrunsfinished, not here
+        r"\caption{\textbf{Training grid.} One row per data build and model ladder. $M$ is the language-selection "
+        r"scheme of the build at its language count $K$: A is the baseline recipe, and B and C are the alternatives "
+        r"at that $K$. $T$ is the sampling temperature of the build. Runs counts the models of every seed, and "
+        r"Repl.\ counts the replicate seed runs among them.}",
         r"\label{tab:training-grid}", r"\end{table*}"])
 
 
 def seeds_table(runs: list[dict]) -> str:
     sizes = list(lt.LADDER)
-    lines = [r"\begin{table}[t]", r"\centering", r"\small", r"\begin{adjustbox}{max width=\linewidth}",
+    lines = [r"\begin{table}[t]", r"\centering", r"\small",
              r"\begin{tabular}{l" + "c" * len(sizes) + "}", r"\toprule",
              "$K$ & " + " & ".join(sizes) + r" \\", r"\midrule"]
     for L in lt.LANG_SETTINGS:
@@ -257,24 +251,25 @@ def seeds_table(runs: list[dict]) -> str:
     n_a = sum(r["build"] == "A" and r["ladder"] == "deep" for r in runs)
     # the authors' shorter caption (Overleaf, 2026-10-09): the ladders and builds that
     # train seed 1904 alone, and the scheme-B replicates, are told in the app_01 prose
-    lines += [r"\bottomrule", r"\end{tabular}", r"\end{adjustbox}",
+    lines += [r"\bottomrule", r"\end{tabular}",
               r"\caption{\textbf{Random seeds.} Number of seeds per $(N, K)$ cell of the deep scheme-A grid "
               rf"({n_a} runs). The replicate seeds are "
               rf"{seeds_txt}. Each seed changes both the initialization and the data order.}}",
               r"\label{tab:grid-seeds}", r"\end{table}"]
-    return "\n".join(lines)
+    # commented out in the paper (Overleaf, 2026-11-18): the Seeds paragraph of app_01 tells them
+    return "\n".join("%" + line for line in lines)
 
 
 def ladder_table(runs: list[dict]) -> str:
     trained = {(r["ladder"], r["size"]) for r in runs}
     lines = [r"\begin{table*}[t]", r"\centering", r"\small", r"\setlength{\tabcolsep}{3pt}",
              r"\resizebox{\linewidth}{!}{",
-             r"\begin{tabular}{llrrrrrrrrrrrr}", r"\toprule",
+             r"\begin{tabular}{llrrrrrrrrrrr}", r"\toprule",
              r"Ladder & Size & Layers & $d_{\mathrm{model}}$ & $d_{\mathrm{model}}/n_{\mathrm{layers}}$ & FFN & "
-             r"FFN$/d_{\mathrm{model}}$ & Heads & $N$ (M) & $D$ (B) & Batch & Steps & LR ($10^{-3}$) & Ckpts \\",
+             r"FFN$/d_{\mathrm{model}}$ & Heads & $N$ (M) & $D$ (B) & Batch & Steps & LR ($10^{-3}$) \\",
              r"\midrule"]
     rows = {}
-    for ladder, path in lt.HYPERPARAMS.items():
+    for ladder, path in sorted(lt.HYPERPARAMS.items(), key=lambda kv: list(LADDER_DESC).index(kv[0])):
         cfgs = json.loads(path.read_text())["configs"]
         rows[ladder] = {}
         for size in [s for s in lt.LADDER if (ladder, s) in trained]:
@@ -286,7 +281,7 @@ def ladder_table(runs: list[dict]) -> str:
                 f"{c['ffn_hidden_size'] / c['hidden_size']:.2f}",
                 f"{c['num_attention_heads']}/{c['num_query_groups']}",
                 f"{c['n_non_emb_params'] / 1e6:,.1f}", f"{c['predictivity']['train_tokens'] / 1e9:,.1f}",
-                str(lt.cell_gbs(size)), f"{iters:,}", f"{c['lr'] * 1e3:.2f}", str(lt.n_checkpoints(iters))]
+                str(lt.cell_gbs(size)), f"{iters:,}", f"{c['lr'] * 1e3:.2f}"]
     # a ladder whose every row equals deep's (muon: same shapes and schedule, only the
     # optimizer differs) is named in the caption instead of repeating deep's rows
     same = [lad for lad in rows if lad != "deep"
@@ -299,15 +294,16 @@ def ladder_table(runs: list[dict]) -> str:
     same_txt = "".join(f" The {LADDER_DESC[lad].removeprefix('deep + ')} ladder has the same values as the deep one."
                        for lad in same)
     lines += [r"\bottomrule", r"\end{tabular}}",
-              r"\caption{\textbf{Pretraining hyperparameters per ladder and model size}, for the rungs that each "
-              r"ladder trains. $N$ counts non-embedding parameters. The tied embedding adds "
+              # the authors' caption (Overleaf, 2026-11-18)
+              r"\caption{\textbf{Pretraining hyperparameters per ladder and model size.} $N$ counts non-embedding "
+              r"parameters. The tied embedding adds "
               r"$d_{\mathrm{model}} \times 131{,}072$. $D = 100N$ is the token budget. Heads gives the query and "
               r"key-value head counts (grouped-query attention, four query heads per key-value head, head dimension "
               r"64). FFN is the feed-forward hidden dimension. The SwiGLU ladder keeps the deep shape and narrows the "
               r"FFN so that its three projections match the deep non-embedding count." + same_txt
-              + r" Batch is the global batch in sequences of 4,096 tokens. The two smallest rungs train at their own batch and take proportionally "
-              r"more steps for the same $D$. LR is the peak learning rate from the compute-based law at the run's "
-              r"own budget. Ckpts is the number of saved checkpoints.}",
+              + r" Batch is the global batch in sequences of 4,096 tokens. We train the two smallest sizes at a smaller "
+              r"batch, with proportionally more steps for the same $D$. LR is the peak learning rate at the run's "
+              r"own budget.}",
               r"\label{tab:ladder}", r"\end{table*}"]
     return "\n".join(lines)
 
@@ -579,8 +575,8 @@ def tasks_per_K() -> dict[int, int]:
 
 def main():
     runs = grid_runs()
-    done, missing = finished(runs)
-    replace_block(SECTIONS / "app_01_model_ladder.tex", "grid", grid_table(runs, done, missing))
+    done, _ = finished(runs)
+    replace_block(SECTIONS / "app_01_model_ladder.tex", "grid", grid_table(runs))
     replace_block(SECTIONS / "app_01_model_ladder.tex", "seeds", seeds_table(runs))
     replace_block(SECTIONS / "app_01_model_ladder.tex", "ladder", ladder_table(runs))
     _, stats = benchmark_table()

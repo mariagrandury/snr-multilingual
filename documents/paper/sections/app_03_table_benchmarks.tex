@@ -1,0 +1,83 @@
+\begin{table*}[p]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.8}
+\begin{tabular}{@{}lrrll>{\raggedright\arraybackslash}p{2.8cm}@{}}
+\toprule
+\textbf{Benchmark} & \textbf{Langs.} & \textbf{Trained} & \textbf{Task} & \textbf{Formats} & \textbf{Mid-Resource Langs.} \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Analysed} (40 benchmarks, 695 tasks)} \\
+ACP-Bench \citep{kokel_acpbench_2025} & 1 & 2 & Reasoning & 2-4-option letter/cloze, RF & -- \\
+%ACP-Bench (MCQ) \citep{kokel_acpbench_2025} & 1 & 1 & Reasoning & 4-option letter, RF & -- \\
+ARC (MT) \citep{lumiopen_arc_2024} & 11 & 11 & Knowledge & 4-option cloze & -- \\
+ARC (Okapi) \citep{lai_okapi_2023} & 32 & 27 & Knowledge & 4-option cloze & ml mr ne sr hr ta ca sk bn \\
+BBH \citep{suzgun_challenging_2023} & 1 & 2 & Reasoning & 2--10-option letter/cloze, RF & -- \\
+%BBH (MCQ) \citep{suzgun_challenging_2023} & 1 & 1 & Reasoning & 2--10-option letter, RF & -- \\
+Belebele \citep{bandarkar_belebele_2024} & 94 & 49 & Reading & 4-option letter, RF, LLM-RF & sq ur kk ml mr ne ka sr az ms lv hr ta ca et sl lt he sk bn \\
+BLEnD \citep{myung_blend_2025} & 4 & 4 & Cultural knowledge & 4-option letter & -- \\
+BoolQ \citep{clark_boolq_2019} & 1 & 1 & Reading & 2-option cloze & -- \\
+CommonsenseQA \citep{talmor_commonsenseqa_2019} & 1 & 1 & Commonsense & 5-option letter, RF & -- \\
+CulturalBench \citep{chiu_culturalbench_2025} & 8 & 16 & Cultural knowledge & 4-option letter, RF & -- \\
+%CulturalBench-hard \citep{chiu_culturalbench_2025} & 8 & 8 & Cultural knowledge & 2-option cloze & -- \\
+Global PIQA \citep{chang_global_2026} & 77 & 48 & Commonsense & 2--4-option cloze & sq ur kk ml mr ne ka sr az ms hr ta ca et sl bs lt he sk bn \\
+Global-MMLU \citep{singh_global_2024} & 37 & 29 & Knowledge & 4-option letter, RF & ne sr ms lt he bn \\
+HellaSwag (Okapi) \citep{lai_okapi_2023} & 31 & 26 & Commonsense & 4-option cloze & ml mr ne sr hr ta ca sk bn \\
+INCLUDE \citep{romanou_include_2024} & 43 & 36 & Knowledge & 4-option letter, RF, LLM-RF & sq ur kk ml ne ka sr az ms hr ta et lt he bn \\
+INCLUDE v2 \citep{romanou_include_2024} & 42 & 42 & Knowledge & 4-option cloze & sq ur kk ml mr ne ka sr az ms hr ta et lt he sk bn \\
+%INCLUDE v2 RF (OG) \citep{romanou_include_2024} & 42 & 42 & Knowledge & 4-option cloze & sq ur kk ml mr ne ka sr az ms hr ta et lt he sk bn \\
+KoBEST \citep{jang_kobest_2022} & 1 & 1 & Mixed suite & 2--4-option cloze & -- \\
+LAMBADA \citep{paperno_lambada_2016} & 5 & 5 & Language modelling & completion & -- \\
+MathQA \citep{amini_mathqa_2019} & 1 & 1 & Reasoning & 5-option cloze & -- \\
+MMLU \citep{hendrycks_measuring_2021} & 1 & 1 & Knowledge & 4-option letter, RF & -- \\
+MMLU (Okapi) \citep{lai_okapi_2023} & 27 & 27 & Knowledge & 4-option letter, RF & ml mr ne sr hr ta ca sk bn \\
+MMMLU \citep{openai_mmmlu_2024} & 12 & 12 & Knowledge & 4-option letter, RF & bn \\
+MultiBLiMP \citep{jumelet_multiblimp_2026} & 60 & 37 & Grammar & completion & sq ur kk mr ka lv hr ta ca et sl lt he sk bn \\
+NorEval \citep{mikhailov_noreval_2025} & 1 & 1 & Mixed suite & 2--5-option letter/cloze, completion & -- \\
+OpenBookQA \citep{mihaylov_can_2018} & 1 & 1 & Knowledge & 4-option cloze & -- \\
+PAWS-X \citep{yang_paws-x_2019} & 10 & 8 & Inference & completion & ca \\
+PIQA \citep{bisk_piqa_2020} & 1 & 1 & Commonsense & 2-option cloze & -- \\
+TokSuite \citep{altintas_toksuite_2026} & 5 & 5 & Tokenization & 4-option cloze & -- \\
+%TokSuite math \citep{altintas_toksuite_2026} & 1 & 1 & Tokenization & 4-option cloze & -- \\
+%TokSuite STEM \citep{altintas_toksuite_2026} & 1 & 1 & Tokenization & 4-option cloze & -- \\
+ToxiGen \citep{hartvigsen_toxigen_2022} & 1 & 1 & Toxicity & 2-option cloze & -- \\
+TruthfulQA (MC2) \citep{lin_truthfulqa_2022,lai_okapi_2023} & 3 & 3 & Truthfulness & var.-option cloze & -- \\
+TruthfulQA-Multi (MC1) \citep{calvofigueras_truth_2025} & 3 & 2 & Truthfulness & var.-option cloze & -- \\
+WinoGrande \citep{sakaguchi_winogrande_2019} & 1 & 1 & Commonsense & completion & -- \\
+XCOPA \citep{ponti_xcopa_2020} & 11 & 8 & Commonsense & 2-option cloze & ta et \\
+XNLI \citep{conneau_xnli_2018} & 18 & 15 & Inference & completion & ur ca \\
+XStoryCloze \citep{lin_few-shot_2022} & 13 & 8 & Commonsense & 2-option cloze & ca \\
+XWinograd \citep{tikhonov_its_2021} & 6 & 6 & Commonsense & completion & -- \\
+\midrule
+\multicolumn{6}{@{}l}{\textit{Screened, not analysed} (26 benchmarks, 485 tasks)} \\
+ACVA (OALL) \citep{huang_acegpt_2024} & 1 & 1 & Cultural knowledge & 2-option cloze & -- \\
+AlGhafa (OALL) \citep{almazrouei_alghafa_2023} & 1 & 1 & Mixed suite & 2--5-option cloze & -- \\
+AlGhafa translated (OALL) \citep{elfilali_open_2024} & 1 & 1 & Mixed suite & 2--4-option cloze & -- \\
+Arabic EXAMS (OALL) \citep{hardalov_exams_2020} & 1 & 1 & Knowledge & 4-option letter, RF & -- \\
+Arabic MMLU (OALL) \citep{elfilali_open_2024} & 1 & 1 & Knowledge & 4-option letter, RF & -- \\
+ArabicMMLU \citep{koto_arabicmmlu_2024} & 1 & 1 & Knowledge & var.-option letter, RF & -- \\
+Bangla \citep{nahin_titullms_2025} & 1 & 1 & Mixed suite & 2--5-option letter & bn \\
+BLiMP-NL \citep{suijkerbuijk_blimp-nl_2025} & 1 & 1 & Grammar & completion & -- \\
+C-Eval \citep{huang_c-eval_2023} & 1 & 1 & Knowledge & 4-option letter & -- \\
+CareQA \citep{arias-duart_automatic_2025} & 1 & 1 & Knowledge & 4-option letter, RF & -- \\
+COPAL-ID \citep{wibowo_copal-id_2024} & 1 & 1 & Commonsense & 2-option cloze & -- \\
+EVALITA-LLM \citep{magnini_leaderboard_2025} & 1 & 1 & Mixed suite & 2--5-option letter/cloze & -- \\
+FrenchBench \citep{faysse_croissantllm_2025} & 1 & 1 & Mixed suite & 2--4-option letter/cloze, RF & -- \\
+HAE-RAE Bench \citep{son_hae-rae_2024} & 1 & 1 & Knowledge & 5-option letter & -- \\
+HEAD-QA \citep{vilares_head-qa_2019} & 1 & 1 & Knowledge & 4-option cloze & -- \\
+IberoBench \citep{baucells_iberobench_2025} & 5 & 3 & Mixed suite & 2--4-option cloze & ca \\
+KMMLU \citep{son_kmmlu_2025} & 1 & 1 & Knowledge & 4-option letter & -- \\
+MELA \citep{zhang_mela_2024} & 10 & 9 & Grammar & 2-option letter & -- \\
+TruthfulQA (MC1) \citep{lin_truthfulqa_2022} & 1 & 1 & Truthfulness & var.-option cloze & -- \\
+TruthfulQA (Okapi, MC1) \citep{lai_okapi_2023} & 27 & 26 & Truthfulness & var.-option cloze & ml mr ne sr hr ta ca sk bn \\
+TruthfulQA (Okapi, MC2) \citep{lai_okapi_2023} & 24 & 24 & Truthfulness & var.-option cloze & ml mr ne sr hr ta ca sk bn \\
+TruthfulQA-Multi (MC2) \citep{calvofigueras_truth_2025} & 3 & 3 & Truthfulness & var.-option cloze & ca \\
+TurBLiMP \citep{basar_turblimp_2025} & 1 & 1 & Grammar & completion & -- \\
+TurkishMMLU \citep{yuksel_turkishmmlu_2024} & 1 & 1 & Knowledge & 5-option letter & -- \\
+XQuAD \citep{artetxe_cross-lingual_2020} & 1 & 1 & Reading & completion & -- \\
+ZhoBLiMP \citep{liu_systematic_2026} & 1 & 1 & Grammar & completion & -- \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Every benchmark considered for the analysis.} Langs is the number of languages that the harness registers for the benchmark. Trained is the number of languages included in our model ladder (English and the FineWeb-2 languages of every trained build). Formats lists the scoring formats of the original tasks with $n$ answer options, a range when $n$ differs across tasks, and var.\ when it only varies across items; ``letter" scores the labels (A, B, \ldots) of options listed in the prompt, ``cloze" scores each answer text as a continuation of the prompt, and ``completion" has no shared prompt (minimal pairs, sentence pairs, Winograd schemas). Mid-Resource Language Examples lists the benchmark's languages among ranks 30 to 50 of our 50-language list, which orders FineWeb-2 languages by resources, from the least resourced up (ISO 639-1 codes).}
+\label{tab:app_benchmarks_considered}
+\end{table*}

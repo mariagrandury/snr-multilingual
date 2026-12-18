@@ -321,7 +321,9 @@ def figure(out: pd.DataFrame, overlap: pd.DataFrame | None, path: Path, pool: st
             f.set_xticklabels([f"FineTasks picks, {w}\n{int(n)} tasks · mean DA-size {v:.2f}"
                                for w, n, v in zip(summ.index, summ["n"], summ["da"])], fontsize=7.5)
     f.set_ylim(0, 1.3); f.set_yticks([0, .25, .5, .75, 1]); f.set_ylabel("share")
-    f.set_title("(f) FineTasks' 96 picks that exist here, at 1B", loc="left", fontsize=8.5)
+    f.set_title("(f) FineTasks' picks, at 1B" if overlap is None else
+                f"(f) The {overlap['our_task'].notna().sum()} of FineTasks' {len(overlap)} picks that exist here, at 1B",
+                loc="left", fontsize=8.5)
     f.legend(fontsize=7, frameon=False, loc="upper left"); f.grid(color=S.GRID, lw=.6, axis="y"); S.clean(f)
     top = G._header(fig, "FineTasks' selection criteria on the ladder, judged by the reference they cannot see",
                     f"Per (benchmark task, size), the {out['runs'].max()} design variants of `{pool}` along the ten "

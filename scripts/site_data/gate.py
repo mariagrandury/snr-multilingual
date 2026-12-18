@@ -16,17 +16,15 @@ sys.path.insert(0, str(REPO / "scripts"))
 from analysis import paths  # noqa: E402
 from analysis.utils import PROBE_SIZES  # noqa: E402
 from analysis.grids import base  # noqa: E402
-from analysis.rq01_scaling_predictability.tokens_seen import CLOZE_RELEASES, ENGLISH_TEXT, FORMAT_NAMES  # noqa: E402
-from build_site_data import EXTRA_FAMILIES  # noqa: E402
+from analysis.rq01_scaling_predictability.tokens_seen import CLOZE_RELEASES, FORMAT_NAMES  # noqa: E402
+from build_site_data import EXTRA_FAMILIES, rows as _rows  # noqa: E402
 
 SIZES = ["90M", "175M", "350M", "600M", "1B", "1.7B"]
 # internal checkpoints never reach the site (the same guard as build_site_data.UNRELEASED)
 UNRELEASED = r"apertus3|a06|from8b|distill"
-
-
-def _rows(df: pd.DataFrame) -> list[dict]:
-    return [{k: (round(v, 4) if isinstance(v, float) else v) for k, v in r.items()
-             if not (isinstance(v, float) and v != v)} for r in df.to_dict("records")]
+# benchmarks whose text is English while the task carries a country's language: the
+# threshold table's dagger (the ARR paper's Table 7; the camera-ready table dropped it)
+ENGLISH_TEXT = {"cultural_bench_easy", "cultural_bench_hard", "include_v2_en"}
 
 
 def _fmt(family: str) -> str:
@@ -105,7 +103,7 @@ def build() -> dict:
     thr = thr[~thr["benchmark"].isin(EXTRA_FAMILIES)]   # the paper's table has no extra rows
     thr = thr[["benchmark", "name", "format", "n_languages", "margin_median", "n_items_median", "sizes", "level",
                "status", "bin_lo", "lowest_tokens", "highest_tokens", "share_above"]]
-    # the paper table's format label and English-text mark (tokens_seen.pass_thresholds)
+    # the ARR paper table's format label and English-text mark (tokens_seen.pass_thresholds; the site mirrors that version)
     family = thr["benchmark"].map(base)
     thr = thr.assign(format_label=np.where(family.isin(CLOZE_RELEASES), "RF", thr["format"].map(FORMAT_NAMES)),
                      english_text=family.isin(ENGLISH_TEXT))
