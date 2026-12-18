@@ -63,6 +63,25 @@ Fixes left for the camera-ready. Each says what is wrong, what it moves and how 
   ```
   When they land: `python3.11 ladder_report.py --plot --publish --push-hf --push-git`, then, from the repo root, `FORCE=1 bash scripts/refresh_analysis.sh` and `documents/figures/facts.py` for the numbers that moved.
 
+### Repo items left open by the 2026-12 branch reviews (decide, then fix)
+
+None of these changes the compiled paper's text.
+
+- **One list of "English text" benchmarks.** Some benchmarks are tagged with a country or language in the harness but their questions are in English. Four copies of the list exist and disagree:
+  - `documents/paper/figures/make_appendix_tables.py:130` (appendix tables) and `scripts/site_data/gate.py:27` (site gate view): CulturalBench easy and hard, INCLUDE v2 EN;
+  - `src/signal-and-noise/analysis/rq04_surrogates/review_english_surrogates.py:123` and `rq09_benchmark_design/review3_benchmark_agreement.py:104`: the same plus `blend_sample` (BLEnD, tagged `ar`, `zh`, …).
+  - **Decide:** is the BLEnD sample English text? Then add it to the first two (the appendix tables change) or drop it from the last two (their outputs change), and replace the four copies with one constant in `analysis/utils.py`.
+- **`agreement.py`'s seed noise.** `rq02_decisive_pairs` now reads `utils.replicate_seed_sd` (replicate seeds only, seed 1904 left out). `rq02_decision_accuracy/agreement.py:301` still reads rq05's `seed_sd` (median over the deep data-A cells, seed 1904 included), so its "reference gap > K seed SD" rows use a different threshold. Switching makes them consistent; those rows move. The compiled paper does not read them.
+- **Deletions waiting for approval** (tracked files; `git rm` once approved):
+  - the retired pool's outputs, `src/signal-and-noise/analysis/*/pretraining/predictivity_all/` (rq00_chance_vs_train_tokens, rq00_gate_and_curves, rq01, rq02_da_vs_train_tokens, rq03, rq05, rq06; about 150 files, each with a twin under `predictivity_seeds`, nothing reads them);
+  - `esprima-4.0.1.tar.gz` at the repo root (a stray `pip download`, committed 2026-10-11, nothing references it);
+  - `documents/public/ladder/bpb_vs_languages.png` and `fig2_snr_vs_da.png` (no slide references them, no generator writes them);
+  - `documents/public/tables/table01`–`table20` PNGs (replaced by the label-named PNGs of `make_slide_tables.py`);
+  - `documents/paper/sections/citations.md` (a pasted chat transcript; its to-do list is done in `custom.bib`);
+  - lines 48–143 of `documents/overleaf/README.md` (personal working notes and an agent transcript after the documentation).
+- **Three review scripts the driver never runs**, so their outputs never refresh: `rq06_language_transfer/review2_coverage.py`, `rq10_size_generalisation/review2_scale_trend.py`, `rq13_english_only/review2_english_control.py`. **Decide:** retire them (and their outputs) or add them to `run_all_predictivity.sh`.
+- **Nightly timer unit files are not in the repo.** CLAUDE.md and `scripts/nightly.sh` say `systemctl --user enable --now nightly-evals.timer nightly-ladder.timer`, but the `.service`/`.timer` files live only in the cluster's `~/.config/systemd/user/`, so a fresh account cannot follow the setup. **Fix:** copy them (`cat ~/.config/systemd/user/nightly-*`) into the repo (e.g. `scripts/systemd/`) and add the install step to CLAUDE.md.
+
 ## Paper
 
 - **Data-mixture licence:** decide with the co-authors under which licence the data mixtures are released. The rebuttal answers carry a TBD note for this.
