@@ -28,7 +28,7 @@
 
 % \MA{Proposed reorg: We evaluate benchmarks and BPB. The benchmarks have 3 possible answer formats (letter/cloze QA/continuation) and 2 scoring options (acc\_norm or bBPB).}
 
-We evaluate every model on bits-per-byte (BPB) of held-out text and on downstream benchmark tasks. Each task has one of three possible answer formats (MCQA-style letters, cloze, and generative continuation) and two scoring options (accuracy and benchmark bits-per-byte). All models are evaluated at the same aligned checkpoints: the ten tenths of training and two extra checkpoints at 85\% and 95\% for the noise estimate (Appendix~\ref{app:training-grid}). Table~\ref{tab:notation-evals} gives the notation.
+We evaluate every model on bits-per-byte (BPB) of held-out text and on downstream benchmark tasks. Each task has one of three possible answer formats (MCQA-style letters, cloze, and generative continuation) and two scoring options (accuracy and benchmark bits-per-byte). We evaluate all models at the same aligned checkpoints: the ten tenths of training and two extra checkpoints at 85\% and 95\% for the noise estimate (Appendix~\ref{app:training-grid}). Table~\ref{tab:notation-evals} gives the notation.
 
 
 \subsection{Evaluation Configuration}
@@ -36,26 +36,26 @@ We evaluate every model on bits-per-byte (BPB) of held-out text and on downstrea
 \subsubsection{Bits-per-byte (BPB)}
 
 BPB is the negative log-likelihood of held-out text in bits, normalized by its UTF-8 byte count.
-Lower BPB indicates better prediction of the held-out text. We include BPB as a reference signal, connecting our analysis to established loss-based scaling laws and providing a point of comparison for the scaling behaviour of downstream benchmarks.
+Lower BPB indicates better prediction of the held-out text. We include BPB as a reference signal. With it, we connect our analysis to established loss-based scaling laws and compare against the scaling behaviour of downstream benchmarks.
 
  For language $\ell$, let $x_1,\ldots,x_{m_\ell}$ be the evaluated token sequence, $c_t$ the context preceding token $x_t$ within its scoring block, and $b_\ell$ the number of bytes in the evaluated text. We compute
 \begin{equation}
 \mathrm{BPB}_\ell = \frac{-\sum_{t=2}^{m_\ell}\log_2 p(x_t \mid c_t)}{b_\ell}.
 \label{eq:bpb}
 \end{equation}
-The evaluated text comes from the shared validation set of Appendix~\ref{app:data-mixtures}. BPB connects the analysis to loss-based scaling laws and is a baseline for the downstream tasks.
+The evaluated text comes from the shared validation set of Appendix~\ref{app:data-mixtures}. We use BPB as the link to loss-based scaling laws and as a baseline for the downstream tasks.
 
 
 \subsection{Benchmarks}
 \label{app:evaluation-protocol}
 
 \paragraph{Benchmark selection.} We considered \nbenchconsidered benchmarks, with \ntasksconsidered language tasks on the 50 trained languages.
-To try to increase the benchmark coverage of the low-resource languages, besides evaluating commonly used benchmarks such as ARC \citep{clark_think_2018}, HellaSwag \citep{zellers_hellaswag_2019} or MMLU, we screened language-specific benchmarks like the Arabic Open LLM Leaderboard, FrenchBench, and IberoBench.
-To select which language-specific benchmarks to add before launching the evaluation of 12 checkpoints per model size, we evaluated the final checkpoints of the 600M, 1B, 1.7B, and 3B models, and discarded the \ntasksdiscarded tasks on which fewer than half of the trained seed-1904 runs were above chance at both 1B and 1.7B (the 600M and 3B verdicts did not enter the rule) (Figure~\ref{fig:app_rq00_chance_shared}, Appendix~\ref{app:rq00_chance_threshold}). Table~\ref{tab:app_benchmarks_considered} details all the benchmarks considered, including information about the languages covered and the answer format of their tasks.
+Besides commonly used benchmarks such as ARC \citep{clark_think_2018}, HellaSwag \citep{zellers_hellaswag_2019} or MMLU, we screened language-specific benchmarks such as the Arabic Open LLM Leaderboard, FrenchBench and IberoBench, to try to increase the benchmark coverage of the low-resource languages.
+Before evaluating 12 checkpoints per model size, we evaluated the final checkpoints of the 600M, 1B, 1.7B, and 3B models to select which language-specific benchmarks to add. We discarded the \ntasksdiscarded tasks on which fewer than half of the trained seed-1904 runs were above chance at both 1B and 1.7B (Figure~\ref{fig:app_rq00_chance_shared}, Appendix~\ref{app:rq00_chance_threshold}). The 600M and 3B results did not enter this rule. Table~\ref{tab:app_benchmarks_considered} lists all the benchmarks considered, with the languages they cover and the answer format of their tasks.
 
 We evaluate \nbenchanalysed benchmarks for 50 languages, spanning reading comprehension, commonsense, factual knowledge, grammatical acceptability, and other capabilities (Table~\ref{tab:app_benchmarks_considered}).  
 % These include parallel multilingual items, native-language questions, machine translations, and automatically generated probes. 
-We selected \ntasksanalysed tasks from the total \ntasksconsidered we considered: besides the \ntasksdiscarded discarded tasks, we did not adopt 321 further tasks (the 292 screened all pass at 1B or 1.7B), by a per-benchmark choice of cost and redundancy (Table~\ref{tab:app_accounting}). 
+We selected \ntasksanalysed of the \ntasksconsidered tasks we considered. Besides the \ntasksdiscarded discarded tasks, we did not adopt 321 further tasks, which we decided per benchmark on cost and redundancy (Table~\ref{tab:app_accounting}). The 292 screened tasks among them all pass at 1B or 1.7B. 
 
 \begin{table}[t]
 \centering
@@ -80,7 +80,7 @@ Figure~\ref{fig:rq2}a: accuracy and bBPB, median DA $\ge 0.66$, 90M--1B & & 705-
 Figure~\ref{fig:rq3}: accuracy above chance at proxy and 1.7B, plus 906 bBPB, 90M--1B & & 1,274--1,461 \\
 \bottomrule
 \end{tabular}
-\caption{\textbf{From the considered benchmarks to the population of each figure.} The 52 analysed registry entries are 20 multilingual and 20 single-language benchmarks plus 12 reformulated variants; Table~\ref{tab:app_benchmarks_considered} folds the variants into their original row.}
+\caption{\textbf{From the considered benchmarks to the population of each figure.} The 52 analysed registry entries are 20 multilingual and 20 single-language benchmarks plus 12 reformulated variants. In Table~\ref{tab:app_benchmarks_considered}, we fold the variants into their original row.}
 \label{tab:app_accounting}
 \end{table}
 
@@ -89,18 +89,18 @@ Figure~\ref{fig:rq3}: accuracy above chance at proxy and 1.7B, plus 906 bBPB, 90
 
 \input{sections/app_03_table_benchmarks}
 
-\paragraph{Task selection.} A model is evaluated on the tasks whose language is in its training mixture. The number of tasks evaluated for each model grows with the language count $K$: \ntasksKone at $K=1$, \ntasksKtwo at $K=2$, \ntasksKeight at $K=8$, \ntasksKfifteen at $K=15$, \ntasksKthirty at $K=30$, and \ntasksKfifty at $K=50$. These counts cover every group of Table~\ref{tab:app_benchmarks_considered}: the multilingual families, the language-specific benchmarks, and the reformulated variants of the letter-format families (\S\ref{subsec:rq1_factors}). Some runs are also evaluated on every task in every language, regardless of their training mixture. These are the deep seed-1904 runs of data build A at every $K$, and all language schemes at $K=2$ and $K=8$. % They allow us to measure cross-lingual transfer on the benchmarks as well as on bits-per-byte.
+\paragraph{Task selection.} We evaluate each model on the tasks whose language is in its training mixture. The number of tasks evaluated for each model grows with the language count $K$: \ntasksKone at $K=1$, \ntasksKtwo at $K=2$, \ntasksKeight at $K=8$, \ntasksKfifteen at $K=15$, \ntasksKthirty at $K=30$, and \ntasksKfifty at $K=50$. These counts cover every group of Table~\ref{tab:app_benchmarks_considered}: the multilingual families, the language-specific benchmarks, and the reformulated variants of the letter-format families (\S\ref{subsec:rq1_factors}). We also evaluate some runs on every task in every language, regardless of their training mixture. These are the deep seed-1904 runs of data build A at every $K$, and all language schemes at $K=2$ and $K=8$. % They allow us to measure cross-lingual transfer on the benchmarks as well as on bits-per-byte.
 
-\paragraph{Language coverage.} Every language of the $K=50$ list is covered by at least one benchmark, but coverage is scarce towards the low-resource end of the list (Table~\ref{tab:app-languages}). English is covered by 31 benchmarks, 17 multilingual and 14 English-only. The other 49 languages have a median of eight benchmarks. The most covered are Spanish (18), Mandarin Chinese (17), Russian and Standard Arabic (14 each), and Hindi, Italian and Vietnamese (13 each). The least covered are mostly languages that enter only at $K=50$: Bosnian has only Global PIQA, Standard Latvian has Belebele and MultiBLiMP, and Slovenian has three families (Belebele, Global PIQA, and MultiBLiMP). To try to increase language coverage, besides evaluating commonly used benchmarks such as ARC, HellaSwag or MMLU, we screened language-specific benchmarks like the Arabic Open LLM Leaderboard, FrenchBench, IberoBench. However, most of the low-resource benchmarks didn't pass the above chance threshold at 1B or 1.7B and weren't included in the analysis.
+\paragraph{Language coverage.} Every language of the $K=50$ list is covered by at least one benchmark, but coverage is scarce towards the low-resource end of the list (Table~\ref{tab:app-languages}). English is covered by 31 benchmarks, 17 multilingual and 14 English-only. The other 49 languages have a median of eight benchmarks. The most covered are Spanish (18), Mandarin Chinese (17), Russian and Standard Arabic (14 each), and Hindi, Italian and Vietnamese (13 each). The least covered are mostly languages that enter only at $K=50$: Bosnian has only Global PIQA, Standard Latvian has Belebele and MultiBLiMP, and Slovenian has three families (Belebele, Global PIQA, and MultiBLiMP). To try to increase language coverage, besides commonly used benchmarks such as ARC, HellaSwag or MMLU, we screened language-specific benchmarks such as the Arabic Open LLM Leaderboard, FrenchBench and IberoBench. However, most of the low-resource benchmarks were not above chance at 1B or 1.7B, so we did not include them in the analysis.
 
 \subsection{Answer Formats and Scoring}
 
 \paragraph{Answer formats.}
-A task can follow one of three formats. A \emph{letter} task lists the options in the prompt with labels (A, B, \ldots) and scores the label. A \emph{cloze} task scores each answer text as a continuation of the prompt. A \emph{completion} task has no shared prompt (minimal pairs, sentence pairs, Winograd schemas) or a single target continuation (LAMBADA). For our analyses, we reformat the letter-format tasks either programmatically or using an LLM to convert them into cloze tasks (\S\ref{sec:rq1}).
+A task can follow one of three formats. In a \emph{letter} task, the prompt lists the options with labels (A, B, \ldots) and we score the label. In a \emph{cloze} task, we score each answer text as a continuation of the prompt. A \emph{completion} task has no shared prompt (minimal pairs, sentence pairs, Winograd schemas) or a single target continuation (LAMBADA). For our analyses, we convert the letter-format tasks into cloze tasks, either programmatically or with an LLM (\S\ref{sec:rq1}).
 
-\paragraph{Harness.} We use the LM Evaluation Harness v0.4x \citep{gao_framework_2021} and use the original prompt and few-shot examples.  
+\paragraph{Harness.} We use the LM Evaluation Harness v0.4x \citep{gao_framework_2021} with the original prompts and few-shot examples.  
 % We use each task's documented prompt and number of in-context examples, without a chat template. 
-We score accuracy (\texttt{acc}), and length-normalised accuracy (\texttt{acc\_norm}) for the benchmarks with answers in cloze format. 
+We score accuracy (\texttt{acc}) and length-normalised accuracy (\texttt{acc\_norm}) for the benchmarks with answers in cloze format. 
 % The evaluated group also contains the reformulated variants of the letter-format families described in \S\ref{subsec:rq1_scaling}, which are gated, counted and plotted like any other benchmark.
 By default, we evaluate each model only on the languages included in its training mixture. 
 % For the seed-1904, deep, scheme-A ladder, we additionally evaluate all validation languages and all benchmark languages registered in the harness. This extended evaluation supports our analysis of transfer to languages absent from a model's training mixture.
@@ -109,13 +109,13 @@ By default, we evaluate each model only on the languages included in its trainin
 
 %\begin{itemize}[noitemsep,topsep=0pt,leftmargin=*]
 
-\paragraph{Accuracy} Tasks whose options are answer strings of different lengths use length-normalised accuracy (\texttt{acc\_norm}): the cloze-format originals (\eg ARC, HellaSwag, OpenBookQA, MathQA and Global PIQA), and the reformulated versions for letter-format benchmarks (\eg INCLUDE, Belebele, Global-MMLU). The other tasks use accuracy (\texttt{acc}), the harness default. On letter-format tasks the two are identical, since every option is a single label of the same length.
+\paragraph{Accuracy.} Tasks whose options are answer strings of different lengths use length-normalised accuracy (\texttt{acc\_norm}): the cloze-format originals (\eg ARC, HellaSwag, OpenBookQA, MathQA and Global PIQA), and the reformulated versions for letter-format benchmarks (\eg INCLUDE, Belebele, Global-MMLU). The other tasks use accuracy (\texttt{acc}), the harness default. On letter-format tasks the two are identical, since every option is a single label of the same length.
 
-\paragraph{Benchmark bits-per-byte (bBPB)}
+\paragraph{Benchmark bits-per-byte (bBPB).}
 %We score the log-likelihood of a benchmark's own answer text (benchmark BPB). 
 For every benchmark with a gold answer, we also score the gold answer by its log-likelihood, normalized by its length in UTF-8 bytes. %The bBPB of a task is the mean over its items of $-\log p(a^{*} \mid x) / (\ln 2 \cdot |a^{*}|)$, where $a^{*}$ is the gold answer of item $x$ and $|a^{*}|$ its length in UTF-8 bytes.
 Lower bBPB is better, and it has no chance level. Following \citet{heineman_signal_2025}, we use it where benchmark accuracy is not above chance.
-For an item $x$ with gold answer $a^{*}$, the Harness gives the log-likelihood $\log p(a^{*} \mid x)$ of the gold continuation in nats. Over the $n$ items of a task, with $|a^{*}|$ being the length of the gold continuation in UTF-8 bytes,
+For an item $x$ with gold answer $a^{*}$, the harness gives the log-likelihood $\log p(a^{*} \mid x)$ of the gold continuation in nats. Over the $n$ items of a task, where $|a^{*}|$ is the length of the gold continuation in UTF-8 bytes,
 \[
 \mathrm{bBPB}_{b_\ell} = \frac{1}{n} \sum_{x} \frac{-\log p(a^{*} \mid x)}{\ln 2 \cdot |a^{*}|}.
 \]

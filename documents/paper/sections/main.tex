@@ -187,7 +187,7 @@
 Design choices for training large multilingual language models are typically guided by results from ablations performed using smaller proxy models. However, such results are only useful if evaluations of small-scale models reliably predict a decision's effects in larger-scale models.
 In this work, we study this question for multilingual LLMs, and pretrain a controlled ladder of \nmodels multilingual models, spanning scales and language mixtures and evaluate language modelling and downstream performance on \nbenchmarks multilingual benchmark families.
 For each benchmark, we quantify how well the performance of smaller models predicts larger model performance, how early in training this correspondence emerges, and whether small-scale evaluations recover the relative effects of design choices at full scale.
-Our results show that the informativeness of small-scale multilingual results is set by multiple factors: proxy model size, the training tokens seen per-language, the item format, and the scoring rule.  
+Our results show that proxy model size, per-language training tokens and the item format set whether small-scale multilingual scores are measurable, while the scoring rule and reference noise shape agreement with larger-scale decisions.  
 We convert these findings into concrete per-benchmark guidance to support the identification of evaluations that can lead to cheaper, better-informed multilingual model development. 
 
 

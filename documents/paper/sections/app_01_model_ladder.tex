@@ -68,7 +68,7 @@ shallow & 1B & 17 & 2,304 & 136 & 9,216 & 4.00 & 36/9 & 947.6 & 94.8 & 504 & 45,
 shallow & 1.7B & 20 & 2,816 & 141 & 11,264 & 4.00 & 44/11 & 1,665.3 & 166.5 & 504 & 80,640 & 0.69 \\
 \bottomrule
 \end{tabular}}
-\caption{\textbf{Pretraining hyperparameters per ladder and model size.} $N$ counts non-embedding parameters. The tied embedding adds $d_{\mathrm{model}} \times 131{,}072$. $D = 100N$ is the token budget. Heads gives the query and key-value head counts (grouped-query attention, four query heads per key-value head, head dimension 64). FFN is the feed-forward hidden dimension. The SwiGLU ladder keeps the deep shape and narrows the FFN so that its three projections match the deep non-embedding count. The Muon ladder has the same values as the deep one. Batch is the global batch in sequences of 4,096 tokens. The two smallest sizes train at a smaller batch and take proportionally more steps for the same $D$. LR is the peak learning rate at the run's own budget.}
+\caption{\textbf{Pretraining hyperparameters per ladder and model size.} $N$ counts non-embedding parameters. The tied embedding adds $d_{\mathrm{model}} \times 131{,}072$. $D = 100N$ is the token budget. Heads gives the query and key-value head counts (grouped-query attention, four query heads per key-value head, head dimension 64). FFN is the feed-forward hidden dimension. The SwiGLU ladder keeps the deep shape and narrows the FFN so that its three projections match the deep non-embedding count. The Muon ladder has the same values as the deep one. Batch is the global batch in sequences of 4,096 tokens. We train the two smallest sizes at a smaller batch, with proportionally more steps for the same $D$. LR is the peak learning rate at the run's own budget.}
 \label{tab:ladder}
 \end{table*}
 % END generated: ladder
@@ -109,7 +109,7 @@ Total & & & & & & & 218 & 20 \\
 
 We construct a controlled multilingual ladder of \nmodels models to measure ranking agreement across model size, training progress, and training design interventions. 
 %\textbf{Number of parameters $N$.}
-We train seven model sizes, measured in non-embedding parameters: 90M, 175M, 350M, 600M, 1B, 1.7B, 3B. The models from 90M to 1B are the proxies, 1.7B is the reference, and 3B tests whether the conclusions hold one size above. 
+We train seven model sizes, measured in non-embedding parameters: 90M, 175M, 350M, 600M, 1B, 1.7B, 3B. The models from 90M to 1B are the proxies, 1.7B is the reference, and with 3B we test whether the conclusions hold one size above. 
 All runs share the same training recipe described below, except for the factor varied by each intervention. 
 This appendix describes the shared configuration (\S\ref{app:model-ladder}), the intervention axes (\S\ref{app:intervention-axes}) and the training grid (\S\ref{app:training-grid}). Appendices~\ref{app:data-mixtures} and~\ref{app:evaluation-protocol} describe the data mixtures and the evaluation protocol.
 All models will be released under the Apache License 2.0.
@@ -117,7 +117,7 @@ All models will be released under the Apache License 2.0.
 \subsection{Shared Configuration}
 \label{app:model-ladder}
 
-\paragraph{Parameter count.} All sizes are non-embedding parameters, that is, the transformer blocks alone, without the tied token embedding and output projection. This follows the ladder convention of \citet{bhagia_establishing_2025}, which matters because of the 131,072-token vocabulary. The tied embedding matrix alone has $d_{\mathrm{model}} \times V$ parameters, 101M at 90M and 302M at 1.7B, so counting it would substantially compress the spacing of the smallest model sizes.
+\paragraph{Parameter count.} All sizes are non-embedding parameters, that is, the transformer blocks alone, without the tied token embedding and output projection. We follow the ladder convention of \citet{bhagia_establishing_2025}. The choice matters because of the 131,072-token vocabulary: the tied embedding matrix alone has $d_{\mathrm{model}} \times V$ parameters, 101M at 90M and 302M at 1.7B, so counting it would substantially compress the spacing of the smallest model sizes.
 
 \paragraph{Training budget.}
 Each model receives a token budget proportional to its exact non-embedding parameter count $N$:
@@ -145,7 +145,7 @@ Table~\ref{tab:ladder} lists the hyperparameters of every size.
 
 \paragraph{Language selection scheme ($M$).}
 We compare two rules for choosing the non-English languages. Scheme A ranks languages by available corpus size, whereas scheme B prioritizes diversity in script and language family.
-At $K=2$ the schemes vary the second language: Russian (A), Chinese (B), or Spanish (C). At $K=1$ they vary the English corpus: DCLM-edu (A), the same DCLM pipeline without its educational-quality filter (B), or FineWeb (C).
+At $K=2$ the schemes differ in the second language: Russian (A), Chinese (B), or Spanish (C). At $K=1$ they differ in the English corpus: DCLM-edu (A), the same DCLM pipeline without its educational-quality filter (B), or FineWeb (C).
 Appendix~\ref{app:data-mixtures} lists the languages selected by each scheme at every value of $K$.
 
 \paragraph{Sampling temperature ($T$).}
@@ -156,16 +156,16 @@ The $T=3$ runs use the scheme-A lists at $K \in \{15, 30, 50\}$, with both archi
 
 \paragraph{Depth ($D$).} We compare a deep with a shallow-wide architecture at each size up to 1.7B.
 The deep models keep a width-to-depth ratio $d_{\mathrm{model}}/n_{\mathrm{layers}}$ of 64 from 175M to 1B and a feed-forward multiplier of 4. The ratio is 51 at 90M, 77 at 1.7B and 78 at 3B.
-The shallow models roughly double the width-to-depth ratio (110--146 against 51--77) while preserving the feed-forward multiplier and the ratio of query heads to key-value heads. We restricted $d_{\mathrm{model}}$ to multiples of 256. Their non-embedding counts differ from the corresponding deep models by 0.4\% to 5.2\%. 
+The shallow models roughly double the width-to-depth ratio (110--146 against 51--77) while preserving the feed-forward multiplier and the ratio of query heads to key-value heads. We restrict $d_{\mathrm{model}}$ to multiples of 256. Their non-embedding counts differ from the corresponding deep models by 0.4\% to 5.2\%. 
 
 \paragraph{Optimizer ($O$).}
 The default optimizer is AdEMAMix \citep{pagliardini_ademamix_2024} ($\beta_1 = 0.9$, $\beta_2 = 0.999$, $\beta_3 = 0.9999$, $\alpha = 8$), with weight decay 0.1 and gradient clipping at 0.1. At $K \in \{8, 15, 30\}$ we also train the deep architecture with Muon \citep{jordan_muon_2024}, following the Moonlight recipe \citep{liu_muon_2025}. Muon updates the hidden weight matrices and rescales the orthogonalized update $U$ of an $m \times n$ matrix to
 $\tilde{U} = 0.2\sqrt{\max(m, n)}\;U,$
-so that its size matches that of AdamW and the same peak learning rate and weight decay apply. Embeddings, the output layer and norms keep AdamW \citep{loshchilov_decoupled_2019}.
+so that its size matches that of AdamW and the same peak learning rate and weight decay apply. We train the embeddings, the output layer and the norms with AdamW \citep{loshchilov_decoupled_2019}.
 
 \paragraph{Activation ($A$).}
 xIELU is the default activation function \citep{huang_xielu_2025}.
-At $K \in \{8, 15, 30\}$, we also train the deep architecture with SwiGLU activation \citep{shazeer_glu_2020}, with the feed-forward width reduced to keep the parameter count constant.  This width shrinks to about $2.67\,d_{\mathrm{model}}$, so that the three SwiGLU projections match the deep non-embedding count (within 0.6\%).
+At $K \in \{8, 15, 30\}$, we also train the deep architecture with SwiGLU activation \citep{shazeer_glu_2020}, with the feed-forward width reduced to keep the parameter count constant. The width is about $2.67\,d_{\mathrm{model}}$, so that the three SwiGLU projections match the deep non-embedding count (within 0.6\%).
 
 Table~\ref{tab:training-grid} lists every data build and ladder of the training grid with its number of runs.
 
@@ -180,10 +180,10 @@ Table~\ref{tab:training-grid} lists every data build and ladder of the training 
 \subsection{Training Grid}
 \label{app:training-grid}
 
-\paragraph{Grid.} A run is defined by its size, its number of training languages $K$, its ladder, its data build and its seed. A ladder specifies the model recipe (architecture, activation, and optimiser), and a data build specifies the training grid data (Appendix~\ref{app:data-mixtures}). The deep ladder on data build A is the baseline recipe. Table~\ref{tab:training-grid} lists every combination of data build and ladder that we train.
+\paragraph{Grid.} A run is defined by its size, its number of training languages $K$, its ladder, its data build and its seed. A ladder specifies the model recipe (architecture, activation, and optimiser), and a data build specifies the training data (Appendix~\ref{app:data-mixtures}). The deep ladder on data build A is the baseline recipe. Table~\ref{tab:training-grid} lists every combination of data build and ladder that we train.
 
 
-\paragraph{Seeds.} Every configuration trains with seed 1904. A subset of the deep scheme-A configurations also trains two replicate seeds: 64 and 313 at 175M and 600M ($K \in \{1, 2, 50\}$), and 28 and 1797 at 1B ($K \in \{1, 2, 30\}$, and scheme B at $K=30$). A seed changes both the initialization and the data order, so the replicates measure the combined effect of training randomness.
+\paragraph{Seeds.} Every configuration trains with seed 1904. A subset of the deep scheme-A configurations also trains two replicate seeds: 64 and 313 at 175M and 600M ($K \in \{1, 2, 50\}$), and 28 and 1797 at 1B ($K \in \{1, 2, 30\}$, and scheme B at $K=30$). A seed changes both the initialization and the data order, so with the replicates we measure the combined effect of training randomness.
 
 %\textbf{Seeds.} Every cell trains with seed 1904. A subset of cells trains three seeds, to measure how much a ranking can move for reasons unrelated to the intervention. Each seed has a different initialization and data order (Table~\ref{tab:grid}). Seeds 64, 313 and 1904 train at 175M and 600M for $K \in \{1, 2, 50\}$. Seeds 28, 1797 and 1904 train at 1B for $K \in \{1, 2, 30\}$ (scheme A, and scheme B at $K=30$). All of them use the deep architecture. The seed triples cover 175M, 600M and 1B. They do not directly estimate seed variability at 1.7B. The other ladders and data builds (shallow, SwiGLU, AT3, ZH, ES, DCLMP, FWEB) are intervention levels, not part of the noise estimate, and they train a single seed.
 
@@ -210,9 +210,9 @@ Table~\ref{tab:training-grid} lists every data build and ladder of the training 
 
 %\paragraph{Checkpoints.} Each run saves 20 evenly spaced checkpoints. There are 20 per run, 40 at the 1B rung and 60 at the 1.7B and 3B rungs, so the reference rungs are sampled more densely. Because 40 and 60 are multiples of 20, the denser grids contain the shared fractions $k/20$, for $k=1,\ldots,20$. The $20N$ Chinchilla token budget falls at one fifth of training. We evaluate twelve checkpoints per run. Ten of them are the tenths of training. Every size shares them, so we can compare sizes at the same multiple of Chinchilla (20\% of a run is 1C and its end is 5C). The other two are the 85\% and 95\% saves. The analysis reads the ten tenths. The two extra points let us estimate checkpoint-to-checkpoint noise over five evenly spaced checkpoints in the last 20\% of training (80, 85, 90, 95 and 100\%). This is the decay phase of the schedule.
 
-\paragraph{Checkpoints.} Each run saves 20 evenly spaced checkpoints (40 at 1B, 60 at 1.7B and 3B), so every run contains the shared points $k/20$. We evaluate twelve of them. The ten tenths of training are shared by every size, so sizes can be compared at the same Chinchilla multiple (20\% of a run is 1C and its end is 5C), and every analysis along a run reads them. The two extra checkpoints at 85\% and 95\% complete five evenly spaced points in the last 20\% of training (80, 85, 90, 95 and 100\%), the decay phase of the schedule, over which we estimate checkpoint noise.
+\paragraph{Checkpoints.} Each run saves 20 evenly spaced checkpoints (40 at 1B, 60 at 1.7B and 3B), so every run contains the shared checkpoints at $k/20$. We evaluate twelve of them. Every size has the ten tenths of training, so we can compare sizes at the same Chinchilla multiple (20\% of a run is 1C and its end is 5C). We use these ten checkpoints in every analysis along a run. With the two extra checkpoints at 85\% and 95\%, the last 20\% of training has five evenly spaced checkpoints (80, 85, 90, 95 and 100\%). This is the decay phase of the schedule, and we estimate checkpoint noise over it.
 
-\paragraph{Compute.} Every checkpoint has a known $(N, D)$, so results can also be read against training compute. We estimate $\mathrm{FLOPs} = 6\,(N + d_{\mathrm{model}} V)\,D,$
+\paragraph{Compute.} Every checkpoint has a known $(N, D)$, so we can also report results against training compute. We estimate $\mathrm{FLOPs} = 6\,(N + d_{\mathrm{model}} V)\,D,$
 where $V$ is the vocabulary size. This omits the embedding lookup but counts the output projection, which nearly doubles the per-token cost of the smallest sizes. We train on nodes of four NVIDIA GH200 GPUs, using 3 to 21 nodes per run depending on size. % specify 3-21 
 Pretraining the full model ladder consumed \ngpuhours GPU hours.
 

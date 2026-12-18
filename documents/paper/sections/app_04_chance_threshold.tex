@@ -2,7 +2,7 @@
 \section{Measurability Analyses}
 \label{app:rq1_measurability}
 
-This appendix details the analyses of \S\ref{sec:rq1}: the above-chance threshold (\S\ref{app:rq00_chance_threshold}), the reformulation of letter-format tasks (\S\ref{app:rq00_task_reformulation}), the training tokens of a language needed to pass the threshold (\S\ref{app:rq00_chance_vs_train_tokens}) and scaling predictability (\S\ref{app:rq01_scaling_predictability}).
+Here we detail the analyses of \S\ref{sec:rq1}: the above-chance threshold (\S\ref{app:rq00_chance_threshold}), the reformulation of letter-format tasks (\S\ref{app:rq00_task_reformulation}), the training tokens of a language needed to pass the threshold (\S\ref{app:rq00_chance_vs_train_tokens}) and scaling predictability (\S\ref{app:rq01_scaling_predictability}).
 
 \subsection{The Above-Chance Threshold}
 \label{app:rq00_chance_threshold}
@@ -18,12 +18,12 @@ The model is above chance when
 
 We then aggregate these decisions over the models of the same size, \ie, every ladder and every data build at seed 1904.
 A $(b_\ell, N)$ pair passes the threshold if at least 50\% of these models are above chance.
-Only the models whose mixture trains the task's language are considered.
-The resulting mask is the gate that every analysis reads. A scaling fit uses only the sizes where the task passes. A ranking against the reference also requires the task to pass at the reference size.
-Measurements without a meaningful chance baseline, such as BPB and bBPB, are not filtered by this procedure.
+We consider only the models whose mixture includes the task's language.
+We apply the resulting mask as a gate in every analysis. In a scaling fit, we use only the sizes where the task passes. For a ranking against the reference, we also require the task to pass at the reference size.
+We do not filter measurements without a meaningful chance baseline, such as BPB and bBPB.
 
-\paragraph{Per-benchmark required margin.} The Wilson bound accounts for the number of evaluation examples, so the amount by which accuracy must exceed chance varies across tasks.
-Smaller evaluation sets require a larger margin above chance, while larger sets can support smaller but more reliable departures from chance.
+\paragraph{Per-benchmark required margin.} The Wilson bound depends on the number of evaluation examples, so the margin by which accuracy must exceed chance varies across tasks.
+A smaller evaluation set needs a larger margin above chance. On a larger set, a smaller departure from chance is already reliable.
 For example, the median required margins are 9.00 percentage points for nonparallel Global PIQA (100 items per language), 2.44 for Belebele (900), 0.74 for HellaSwag (about 9,000), and 0.60 for Global-MMLU (about 14,000).
 
 
@@ -31,7 +31,7 @@ For example, the median required margins are 9.00 percentage points for nonparal
 \centering
 \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figures/app_rq00_chance_share_considered_counts_3b.png}
 % source: documents/paper/figures/make_considered_figures.py, a manual step outside the refresh (not in make_rq_figures.FIGURES)
-\caption{\textbf{Most letter-format benchmarks pass the above chance threshold only at 3B, while cloze benchmarks pass from 90M.} For every benchmark we considered, the bar corresponds to the number of trained languages in which it is above chance, coloured by the smallest model size from which it passes. Benchmarks in bold are scored in cloze format. A * marks a benchmark that we screened but did not analyse.
+\caption{\textbf{Most letter-format benchmarks pass the above chance threshold only at 3B, while cloze benchmarks pass from 90M.} For every benchmark we considered, the bar is the number of trained languages in which it is above chance, coloured by the smallest model size from which it passes. Benchmarks in bold are scored in cloze format. A * marks a benchmark that we screened but did not analyse.
 }
 \label{fig:app_rq00_chance_shared}
 \end{figure}
@@ -49,7 +49,7 @@ For example, the median required margins are 9.00 percentage points for nonparal
 \clearpage
 \paragraph{Majority-class chance level.}
 \label{app:rq00_majority_chance}
-When the gold answers of a task are unbalanced, always picking the most frequent answer position can beat $1/m_b$. We therefore rerun the threshold with the larger of the uniform level and this majority baseline as the chance level. Applied to the labelled tasks, it lowers the share of tasks above chance by 1.5 to 2.8 percentage points, depending on the size. The tasks it removes are the Belebele, Global-MMLU and INCLUDE tasks that barely pass the uniform threshold, CulturalBench-easy, PAWS-X and BLEnD.
+When the gold answers of a task are unbalanced, the accuracy of always picking the most frequent answer position can exceed $1/m_b$. We therefore rerun the threshold with the larger of the uniform level and this majority baseline as the chance level. With this chance level, the share of labelled tasks above chance is 1.5 to 2.8 percentage points lower, depending on the size. The tasks that no longer pass are the Belebele, Global-MMLU and INCLUDE tasks that barely pass the uniform threshold, CulturalBench-easy, PAWS-X and BLEnD.
 
 \paragraph{Above-chance results per benchmark.} Figure~\ref{fig:app_rq00_chance_shared} gives, for every benchmark we considered, the number of trained languages in which it passes the threshold and the smallest size from which it does. Figure~\ref{fig:app_rq00_chance_full} gives the full grid per benchmark and language.
 
@@ -64,15 +64,15 @@ When the gold answers of a task are unbalanced, always picking the most frequent
 
 We test whether the letter-format benchmarks pass the above-chance threshold as published and after two reformulations of the same items.
 
-The programmatic reformulation (RF) drops the answer letters and scores each option as a continuation of the question, which is the cloze formulation that OLMES recommends for weaker models \citep{gu_olmes_2025}. The model-based reformulation (LLM-RF) has \texttt{gemini-3.8-flash} \citep{google_deepmind_gemini_3_8_flash_2026} rewrite every item into a cloze statement whose options complete it, without revealing the correct option (Belebele and INCLUDE only).
+In the programmatic reformulation (RF), we drop the answer letters and score each option as a continuation of the question. This is the cloze formulation that OLMES recommends for weaker models \citep{gu_olmes_2025}. In the model-based reformulation (LLM-RF), we use \texttt{gemini-3.8-flash} \citep{google_deepmind_gemini_3_8_flash_2026} to rewrite every item into a cloze statement whose options complete it, without revealing the correct option (Belebele and INCLUDE only).
 
-Each reformulated task goes through the same threshold as its original, on the same seed-1904 runs from 90M to 1.7B. A McNemar test \citep{mcnemar_note_1947} on the paired verdicts of an original and its reformulation, one pair per task, tests the difference at every size.
+We apply the same threshold to each reformulated task as to its original, on the same seed-1904 runs from 90M to 1.7B. At every size, we test the difference with a McNemar test \citep{mcnemar_note_1947} on the paired above-chance outcomes of an original and its reformulation, one pair per task.
 
-\paragraph{Dropping the letters moves whole benchmarks above chance.} At 1.7B, RF passes in 86 of 105 Belebele, 35 of 37 Global-MMLU and 31 of 43 INCLUDE tasks (one per language and script, including the untrained languages read on the build-A runs that are evaluated on every language), against 5, 1 and 3 for the originals (McNemar $p \le 5.8 \times 10^{-8}$). The difference is significant at every size for Belebele and Global-MMLU and from 175M for INCLUDE. 
+\paragraph{Without the answer letters, whole benchmarks are above chance.} At 1.7B, the RF version is above chance in 86 of 105 Belebele, 35 of 37 Global-MMLU and 31 of 43 INCLUDE tasks (one per language and script, including the untrained languages, which we evaluate on the build-A runs that cover every language), against 5, 1 and 3 for the originals (McNemar $p \le 5.8 \times 10^{-8}$). The difference is significant at every size for Belebele and Global-MMLU and from 175M for INCLUDE. 
 
-\paragraph{The LLM rewrite raises Belebele further, partly without the language.} LLM-RF Belebele passes in every trained language at every size. English-only runs, however, also pass it on nearly every non-English language, 7--9 pp above chance on average against 3--4 pp for RF, so much of this pass and of its gain over RF does not require the language. LLM-RF INCLUDE passes in 32 of 43 languages at 1.7B, and on English-only runs its rewrite brings no detectable gain over RF ($-$0.1 pp [$-$0.6, +0.4] at 1.7B, languages resampled). The rewrite introduces no length cue: the correct option is the single longest in 22.2\% of the original items and 21.9\% of the rewritten ones, against 25\% by chance. Figure~\ref{fig:app_rq00_task_reformulation} gives the results per benchmark and size.
+\paragraph{With the LLM rewrite, Belebele is above chance more often, partly without the language.} LLM-RF Belebele is above chance in every trained language at every size. However, English-only runs are also above chance on it in nearly every non-English language, by 7--9 pp on average against 3--4 pp for RF. Much of this result and of its gain over RF therefore does not require the language. LLM-RF INCLUDE is above chance in 32 of 43 languages at 1.7B, and on English-only runs we detect no gain of the rewrite over RF ($-$0.1 pp [$-$0.6, +0.4] at 1.7B, languages resampled). We find no length cue in the rewrite: the correct option is the single longest in 22.2\% of the original items and 21.9\% of the rewritten ones, against 25\% by chance. Figure~\ref{fig:app_rq00_task_reformulation} gives the results per benchmark and size.
 
-\paragraph{An LLM judge finds few meaning changes.} Beyond the manual review in six languages, an LLM judge checks 30 random LLM-RF items per language in all 59 Belebele and 43 INCLUDE languages (3,060 items). Claude Sonnet 5.5 \citep{anthropic_claude_sonnet_5_5_2026} compares each rewrite with its original, blind to the correct answer. It scores the pair 0 (meaning or answer changed, or an option that refers to other options), 1 (minor change, same answer) or 2 (same meaning). On the controls, it gives score 2 to all 102 unchanged items and score 0 to all 102 mismatched pairs, in which a rewrite is set against an unrelated original. It gives score 0 to 290 of 306 deliberately broken items, whose passage was removed, correct option replaced or question cut (Table~\ref{tab:llm_judge}). The broken controls are blatant, so subtler changes may be missed. On the real rewrites, the judge finds a meaning change in 41 items, 1.3\% [0.9, 1.8] (intervals resample the 102 language tasks). Another 37 items, 1.2\% [0.6, 1.9], keep an option that refers to the others, such as ``all of the above''. Score-0 rewrites concentrate in a few INCLUDE languages (at most 8 of 30 items, in Tagalog). Dropping the score-0 rewrites changes the DA of the rewritten tasks by $-$0.004 to +0.001 on the same decisions (90M--1B proxies, all pairs, without the above-chance filter), a net change of at most 7 of 1,969 INCLUDE decisions. Only the judged sample is screened, so this bounds the effect of the flagged items, not of every defective one. Table~\ref{tab:llm_judge} gives the scores and Figure~\ref{fig:llm_judge_prompt} the prompt. The per-item judgements and the per-language score counts are released with our code.
+\paragraph{An LLM judge finds few meaning changes.} Beyond the manual review in six languages, we use an LLM judge to check 30 random LLM-RF items per language in all 59 Belebele and 43 INCLUDE languages (3,060 items). We prompt Claude Sonnet 5.5 \citep{anthropic_claude_sonnet_5_5_2026} to compare each rewrite with its original, without the correct answer, and to score the pair 0 (meaning or answer changed, or an option that refers to other options), 1 (minor change, same answer) or 2 (same meaning). On the controls, all 102 unchanged items receive score 2, and all 102 mismatched pairs, in which a rewrite is set against an unrelated original, receive score 0. Of 306 deliberately broken items, whose passage was removed, correct option replaced or question cut, 290 receive score 0 (Table~\ref{tab:llm_judge}). The broken controls are blatant, so subtler changes may go undetected. On the real rewrites, 41 items, 1.3\% [0.9, 1.8], are judged to have a meaning change (the intervals resample the 102 language tasks). Another 37 items, 1.2\% [0.6, 1.9], keep an option that refers to the others, such as ``all of the above''. Score-0 rewrites concentrate in a few INCLUDE languages (at most 8 of 30 items, in Tagalog). When we drop the score-0 rewrites, the DA of the rewritten tasks changes by $-$0.004 to +0.001 on the same decisions (90M--1B proxies, all pairs, without the above-chance filter), a net change of at most 7 of 1,969 INCLUDE decisions. We screen only the judged sample, so this bounds the effect of the flagged items, not of every defective one. Table~\ref{tab:llm_judge} gives the scores and Figure~\ref{fig:llm_judge_prompt} the prompt. We release the per-item judgements and the per-language score counts with our code.
 
 \begin{table}[t]
 \centering
@@ -145,7 +145,7 @@ Return JSON: {"missing_info": bool, "option_reference": bool, "broken_form": boo
 \centering
 \includegraphics[width=\textwidth,height=0.36\textheight,keepaspectratio]{figures/app_rq00_chance_reformulation.png}
 % source: src/signal-and-noise/analysis/rq00_task_reformulation/reformulations_gate_paper.png
-\captionof{figure}{\textbf{Dropping the letters moves whole families across the gate.} For each letter-format benchmark (its number of tasks in parentheses), the share of tasks above the chance threshold for the original items (grey bars), for the RF version at each model size (blue bars, a darker blue is a larger size) and for the LLM-RF version (orange diamonds). A star marks a size at which the McNemar test between the original and its twin gives p $<$ 0.05.}
+\captionof{figure}{\textbf{Without the answer letters, whole benchmark families are above the chance threshold.} For each letter-format benchmark (its number of tasks in parentheses), the share of tasks above the chance threshold for the original items (grey bars), for the RF version at each model size (blue bars, a darker blue is a larger size) and for the LLM-RF version (orange diamonds). A star marks a size at which the McNemar test between the original and its reformulation has p $<$ 0.05.}
 \label{fig:app_rq00_task_reformulation}
 \end{figure*}
 
@@ -154,12 +154,16 @@ Return JSON: {"missing_info": bool, "option_reference": bool, "broken_form": boo
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
-\subsection{Above chance against the training tokens of the language}
+\subsection{Above Chance against the Training Tokens of the Language}
 \label{app:rq00_chance_vs_train_tokens}
 
 We measure the share of evaluations above chance, where an evaluation is one (task, size, $K$) at one of the ten evaluated tenths of a run. We use the seed-1904 runs of every data build and ladder, from 90M to 1.7B, and the benchmark tasks with a chance level in trained languages.
 
-An evaluation is above chance when it passes the threshold at that checkpoint, and it is placed at the number of tokens of the task's language that the checkpoint has seen: the language's share of the mixture times the token budget times the share of the run. Per benchmark, answer format and model size, we fit a logistic curve of the evaluations' verdict on the log of these tokens, using the non-English evaluations, and read the token counts at which it reaches 50\% and 90\% of the evaluations (Table~\ref{tab:app_rq0_thresholds}).
+An evaluation is above chance when it passes the threshold at that checkpoint. We place it at the number of tokens of the task's language that the checkpoint has seen: the language's share of the mixture times the token budget times the share of the run. Per benchmark, answer format and model size, we fit a logistic curve of the above-chance outcome on the log of these tokens over the non-English evaluations. We then read off the token counts at which the curve reaches 50\% and 90\% of the evaluations (Table~\ref{tab:app_rq0_thresholds}).
+
+\paragraph{The tokens of the language depend on size, progress and language count.} They are a deterministic function of the language's share $s_\ell$ of the mixture (set by $K$, the language list and the temperature), the token budget $100N$ and the training progress $f$,
+$$t_\ell = s_\ell \cdot 100N \cdot f.$$
+A token bin therefore pools sizes, checkpoints and language counts, and in the pooled shares below we cannot separate the tokens from model size. We hold the tokens fixed in two ways: we compare sizes within one bin, which we report for 100M--1B tokens only, and we fit each size separately (Table~\ref{tab:app_rq0_thresholds}). These thresholds concern measurability. We do not relate decision accuracy on benchmarks to the tokens of the language (in Appendix~\ref{app:rq02_da_vs_train_tokens} we cover per-language BPB only).
 
 \paragraph{For non-English tasks, the share above chance rises from 10M tokens of the language on.} The share of evaluations above chance stays near 40\% up to 10M tokens of the language and rises with every decade after: 43\% at $10^{5}$ (82 evaluations), 42\% at 1M and 10M, 52\% at 100M, 62\% at 1B and 64\% at 10B (4,945 evaluations) (Figure~\ref{fig:app_rq00_chance_vs_train_tokens}).
 
@@ -170,7 +174,7 @@ An evaluation is above chance when it passes the threshold at that checkpoint, a
 \centering
 \includegraphics[width=\textwidth,height=0.9\textheight,keepaspectratio]{figures/app_rq00_chance_vs_train_tokens.png}
 % source: src/signal-and-noise/analysis/rq00_chance_vs_train_tokens/pretraining/predictivity_seeds/pass_prob_vs_train_tokens_by_benchmark_1904_ckpts_paper.png
-\caption{\textbf{For non-English tasks, the share of evaluation results above chance rises with every decade of the language's tokens from 10M on.} One panel per benchmark (its number of tasks in parentheses). Each point is the share of (language, $K$, checkpoint) cells above chance, binned by the training tokens of the task's language that the checkpoint had seen (log scale). There is one line per model size, a darker blue for a larger size.}
+\caption{\textbf{For non-English tasks, the share of evaluation results above chance rises with every decade of the language's tokens from 10M on.} One panel per benchmark (its number of tasks in parentheses). Each marker is the share of (language, $K$, checkpoint) evaluations above chance, binned by the training tokens of the task's language that the checkpoint had seen (log scale). There is one line per model size, a darker blue for a larger size.}
 \label{fig:app_rq00_chance_vs_train_tokens}
 \end{figure*}
 
@@ -201,30 +205,30 @@ An evaluation is above chance when it passes the threshold at that checkpoint, a
 \label{app:scaling-fit}
 To assess scaling behaviour across model sizes, we consider sets of models that differ only in parameter count, holding all other training configuration choices fixed. For each set, we fit final-checkpoint task performance against $\log_{10}N$, where $N$ denotes the number of model parameters. To assess scaling throughout training, we fit task performance against the logarithm of the number of training tokens consumed at each checkpoint, separately for each model and requiring at least five checkpoints. For each benchmark--language task, we restrict the analysis to training configurations that include the corresponding language in their training mixture and satisfy the above-chance filtering criterion.
 
-We quantify how good each fit is using the coefficient of determination ($R^2$) and report Spearman's rank correlation ($\rho$) to characterize the monotonicity and direction of performance changes. For BPB and bBPB, where lower scores indicate better performance, we reverse the sign of $\rho$ so that positive values consistently indicate improvement with increasing model size or training tokens.
+We measure the quality of each fit with the coefficient of determination ($R^2$), and the monotonicity and direction of performance changes with Spearman's rank correlation ($\rho$). For BPB and bBPB, where lower scores indicate better performance, we reverse the sign of $\rho$ so that positive values consistently indicate improvement with increasing model size or training tokens.
 
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\paragraph{The accuracy of the cloze versions of letter-format benchmarks increases steadily with both model size and along training.} While many of the original letter-format versions of MCQ benchmarks stay at chance, their cloze versions scale predictably together with other originally cloze benchmarks.  (Figures~\ref{fig:app_rq01_size_scaling} and \ref{fig:app_rq01_training_scaling}). 
+\paragraph{The accuracy of the cloze versions of letter-format benchmarks increases steadily with model size and along training.} Many of the original letter-format versions of MCQ benchmarks stay at chance, while their cloze versions scale predictably, as do the benchmarks that were in cloze format from the start (Figures~\ref{fig:app_rq01_size_scaling} and \ref{fig:app_rq01_training_scaling}). 
 
 
 %\subsubsection{Monolingual Comparison}
 \label{app:monolingual-comparison}
 
 \paragraph{The commonly used English benchmarks scale predictably.}
-To verify how the common English benchmarks behave without a multilingual mixture, we repeat the scaling predictability analysis on the monolingual English models ($K=1$). These were trained on three data mixtures: the default DCLM-Edu English, DCLM without the educational filter, and FineWeb.
+To check how the common English benchmarks behave without a multilingual mixture, we repeat the scaling predictability analysis on the monolingual English models ($K=1$). We trained these on three data mixtures: the default DCLM-Edu English, DCLM without the educational filter, and FineWeb.
 In all three, 17 of the 39 English accuracy tasks are predictable along both size and training. These include the benchmarks commonly used in model development: ARC (easy and challenge), HellaSwag and OpenBookQA, together with the cloze forms of MMLU, Global-MMLU, Belebele and CommonsenseQA, whose original letter format never passes the filter. Global PIQA is the only popular benchmark above chance that does not scale predictably (Figure~\ref{fig:app_rq01_english_scaling}).
 % (Figure~\ref{fig:app_rq13_english_scaling_regimes_l1_accuracy}, Appendix~\ref{app:rq13_english_only}).
-These single-cell fits are not comparable in level with the medians over $K$ of Figure~\ref{fig:rq1}.
+These fits on a single configuration are not comparable in level with the medians over $K$ of Figure~\ref{fig:rq1}.
 
 
 \begin{figure*}[p]
 \centering
 \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figures/app_rq00_benchmark_size_curves.png}
 % source: src/signal-and-noise/analysis/rq00_gate_and_curves/pretraining/predictivity_seeds/benchmark_size_curves_paper.png
-\caption{\textbf{The reformulated versions rise with model size while the letter-format original benchmarks stay at chance up to 1.7B.} Final-checkpoint accuracy against non-embedding parameters, averaged over the tasks in the languages each configuration trains. There is one line per ($K$, ladder, data build, seed) tuple, the colour indicates $K$, width the ladder and style the data build. The dotted red line represents chance. These curves are not filtered by the above-chance threshold.}
+\caption{\textbf{The reformulated versions rise with model size while the letter-format original benchmarks stay at chance up to 1.7B.} Final-checkpoint accuracy against non-embedding parameters, averaged over the tasks in the languages each configuration trains. There is one line per ($K$, ladder, data build, seed) tuple. Colour indicates $K$, width the ladder and style the data build. The dotted red line marks chance. We do not filter these curves by the above-chance threshold.}
 \label{fig:app_rq01_size_scaling}
 \end{figure*}
 
@@ -232,7 +236,7 @@ These single-cell fits are not comparable in level with the medians over $K$ of 
 \centering
 \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figures/app_rq00_benchmark_curves.png}
 % source: src/signal-and-noise/analysis/rq00_gate_and_curves/pretraining/predictivity_seeds/benchmark_curves_paper.png
-\caption{\textbf{Along training, the letter-format benchmarks stay at chance while their reformulations improve steadily.} Accuracy at the ten evaluated tenths of each run against Chinchilla multiples of its token budget, averaged over the tasks in the languages the run trains (every seed and data build, 90M--1.7B). Colour indicates the size, width the ladder and style the data build. The dotted red line represents chance. These curves are not filtered by the above-chance threshold.}
+\caption{\textbf{Along training, the letter-format benchmarks stay at chance while their reformulations improve steadily.} Accuracy at the ten evaluated tenths of each run against Chinchilla multiples of its token budget, averaged over the tasks in the languages the run trains (every seed and data build, 90M--1.7B). Colour indicates the size, width the ladder and style the data build. The dotted red line marks chance. We do not filter these curves by the above-chance threshold.}
 \label{fig:app_rq01_training_scaling}
 \end{figure*}
 
@@ -240,7 +244,7 @@ These single-cell fits are not comparable in level with the medians over $K$ of 
 \centering
 \includegraphics[width=0.8\textwidth,height=0.8\textheight,keepaspectratio]{figures/app_rq13_english_scaling_regimes_l1_accuracy_tagged.png}
 % source: src/signal-and-noise/analysis/rq13_english_only/pretraining/predictivity/english_only_scaling_regimes_l1_accuracy_tagged_paper.png
-\caption{\textbf{The commonly used English benchmarks scale predictably.} Each benchmark takes the colour of its regime. %(blue predictable across both, green during training only, slate across size only, brown weak in both, black declines with size). The 74 English accuracy tasks that the above chance threshold removes have no point drawn.
+\caption{\textbf{The commonly used English benchmarks scale predictably.} Each benchmark is coloured by its regime. %(blue predictable across both, green during training only, slate across size only, brown weak in both, black declines with size). The 74 English accuracy tasks that the above chance threshold removes have no point drawn.
 ARC-Challenge, ARC-Easy, HellaSwag, LAMBADA, OpenBookQA, Belebele RF, CommonsenseQA RF, Global-MMLU RF, MMLU RF, XNLI, XStoryCloze and XWinograd are predictable across both size and training in all three corpora. Belebele, CommonsenseQA, Global-MMLU, MMLU and TruthfulQA (mc2) never pass the above-chance filter in their original format, and Global PIQA is the one above chance that does not scale.
 }
 \label{fig:app_rq01_english_scaling}

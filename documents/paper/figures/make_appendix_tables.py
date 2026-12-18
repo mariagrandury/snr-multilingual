@@ -301,8 +301,8 @@ def ladder_table(runs: list[dict]) -> str:
               r"key-value head counts (grouped-query attention, four query heads per key-value head, head dimension "
               r"64). FFN is the feed-forward hidden dimension. The SwiGLU ladder keeps the deep shape and narrows the "
               r"FFN so that its three projections match the deep non-embedding count." + same_txt
-              + r" Batch is the global batch in sequences of 4,096 tokens. The two smallest sizes train at a smaller "
-              r"batch and take proportionally more steps for the same $D$. LR is the peak learning rate at the run's "
+              + r" Batch is the global batch in sequences of 4,096 tokens. We train the two smallest sizes at a smaller "
+              r"batch, with proportionally more steps for the same $D$. LR is the peak learning rate at the run's "
               r"own budget.}",
               r"\label{tab:ladder}", r"\end{table*}"]
     return "\n".join(lines)

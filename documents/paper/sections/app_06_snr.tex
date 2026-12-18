@@ -6,13 +6,13 @@
 \section{Anticipation Analyses}
 \label{app:anticipation}
 
-This appendix defines the surrogates of decision accuracy (\S\ref{app:methodology-snr}) and analyses of \S\ref{sec:rq3}: which SNR definition tracks decision accuracy best (\S\ref{app:rq04_surrogates}). %, how the surrogates behave by scoring and on single-axis pairs, and whether SNR predicts decision accuracy on English-only models (\S\ref{app:snr-monolingual}).
+Here we define the surrogates of decision accuracy (\S\ref{app:methodology-snr}) and detail the analyses of \S\ref{sec:rq3}: which SNR definition correlates best with decision accuracy (\S\ref{app:rq04_surrogates}). %, how the surrogates behave by scoring and on single-axis pairs, and whether SNR predicts decision accuracy on English-only models (\S\ref{app:snr-monolingual}).
 
 
 
 \begin{figure}[t]
 \includegraphics[width=\columnwidth]{figures/app_rq04_surrogates.png}
-\caption{\textbf{The relative-spread SNR definitions track decision accuracy best, as a block.} For each of the 22 SNR definitions, the mean over languages of the Pearson $r$ between log$_{10}$ SNR and decision accuracy across the tasks of one language, for DA-size (blue) and DA-ckpt (orange). The definitions are ordered by their DA-size correlation.}
+\caption{\textbf{As a group, the relative-spread SNR definitions correlate best with decision accuracy.} For each of the 22 SNR definitions, the mean over languages of the Pearson $r$ between log$_{10}$ SNR and decision accuracy across the tasks of one language, for DA-size (blue) and DA-ckpt (orange). The definitions are ordered by their DA-size correlation.}
 \label{fig:app_rq04_surrogates}
 \end{figure}
 
@@ -20,24 +20,24 @@ This appendix defines the surrogates of decision accuracy (\S\ref{app:methodolog
 \subsection{Surrogates of Decision Accuracy}
 \label{app:methodology-snr}
 
-A \emph{surrogate} is a statistic of a benchmark task that is computed at the proxy size alone, without the reference, and is meant to indicate whether the proxy's ranking will agree with the reference (\S\ref{sec:rq3}). This appendix defines the surrogates of Figure~\ref{fig:rq3}.
+A \emph{surrogate} is a statistic of a benchmark task that we compute at the proxy size alone, without the reference, to indicate whether the proxy's ranking will agree with the reference (\S\ref{sec:rq3}). Below we define the surrogates of Figure~\ref{fig:rq3}.
 
-\paragraph{Notation.} A task is scored on the $V$ model variants of one proxy size. Variant $a$ has a final score $x_a$ and a \emph{noise window} $W_a$ of five checkpoints in the last 20\% of its run (80, 85, 90, 95 and 100\%), with mean $\bar{w}_a$ and population standard deviation $s_a$. Scores are oriented so that higher is better, so BPB and bBPB enter with a flipped sign.
+\paragraph{Notation.} We score a task on the $V$ model variants of one proxy size. Variant $a$ has a final score $x_a$ and a \emph{noise window} $W_a$ of five checkpoints in the last 20\% of its run (80, 85, 90, 95 and 100\%), with mean $\bar{w}_a$ and population standard deviation $s_a$. We orient scores so that higher is better, so BPB and bBPB enter with a flipped sign.
 
 \subsection{Signal-to-Noise Ratio}
 
-The signal-to-noise ratio (SNR) summarizes a benchmark's reliability as the ratio between signal, how well a benchmark separates models of similar compute, and noise, the variability in scores across training checkpoints or stochastic runs.
+The signal-to-noise ratio (SNR) summarizes a benchmark's reliability as the ratio of signal to noise. Signal is how far apart the scores of models of similar compute are, and noise is the variability in scores across training checkpoints or stochastic runs.
 We define it as
 $$
 \text{SNR} = \frac{\text{Signal}}{\text{Noise}}.
 $$
-A higher SNR means score differences across models are large relative to the benchmark's intrinsic variability. The framework is not tied to a particular signal or noise definition, so we evaluate several candidates and select the pair with the strongest empirical correlation to DA.
+A higher SNR means score differences across models are large relative to the benchmark's intrinsic variability. The framework is not tied to a particular signal or noise definition, so we evaluate several candidates and select the pair with the strongest empirical correlation to DA. The correlation we report for the selected definition is therefore an in-sample maximum over the 22 definitions of Appendix~\ref{app:rq04_surrogates}, computed on the same tasks on which we select it, and is optimistic. We do not estimate it out of sample. DA itself and every correlation with DA are also bounded by the noise in the single-seed reference (Appendix~\ref{app:da-sensitivity}), since the part of DA due to that noise cannot be predicted from the proxy runs.
 
 
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth,height=0.8\textheight,keepaspectratio]{figures/app_rq04_surrogates_by_scoring.png}
-\caption{\textbf{bBPB raises the level of the correlations in Figure~\ref{fig:rq3}, on accuracy alone the relative-standard-deviation SNR leads or ties.} Spearman $\rho$ between each surrogate and DA-size against 1.7B at each proxy size, on the benchmark tasks above chance scored by accuracy (left), their bBPB versions (middle) and per-language BPB (right). The number next to each marker is the number of tasks. The discrepancy and the margin above chance exist for accuracy only, the scaling-fit $R^2$ needs three sizes and starts at 350M.}
+\caption{\textbf{The correlations in Figure~\ref{fig:rq3} are higher with bBPB. On accuracy alone, the relative-standard-deviation SNR has the highest correlation or ties for it.} Spearman $\rho$ between each surrogate and DA-size against 1.7B at each proxy size, on the benchmark tasks above chance scored by accuracy (left), their bBPB versions (middle) and per-language BPB (right). The number next to each marker is the number of tasks. The discrepancy and the margin above chance exist for accuracy only. The scaling-fit $R^2$ needs three sizes and starts at 350M.}
 \label{fig:app_rq04_surrogates_by_scoring}
 \end{figure*}
 
@@ -49,11 +49,11 @@ A higher SNR means score differences across models are large relative to the ben
 
 %Variance is the average squared distance from the mean. Mean distance is the average pairwise distance between points. Relative standard deviation is the standard deviation divided by the mean. Star discrepancy is the largest difference between any point and the uniform distribution. Dispersion is the largest pairwise distance.
 
-Figure~\ref{fig:rq3} uses three candidate signal definitions to capture a different notion of how spread out model scores are. The \textbf{relative standard deviation} is the population standard deviation of the final scores relative to their mean,
+In Figure~\ref{fig:rq3}, we use three candidate signal definitions, each for a different notion of how spread out model scores are. The \textbf{relative standard deviation} is the population standard deviation of the final scores relative to their mean,
 $$S_{\mathrm{rel}} = \frac{1}{\bar{x}}\sqrt{\frac{1}{V}\sum_{a=1}^{V}\left(x_a-\bar{x}\right)^2}.$$
 The \textbf{distance standard deviation} (\texttt{dist\_std}) is the population standard deviation of the $P = V(V-1)/2$ pairwise distances $d_{ab} = |x_a - x_b|$, $a<b$, with mean $\bar{d}$:
 $$S_{\mathrm{dist}} = \sqrt{\frac{1}{P}\sum_{a<b}\left(d_{ab}-\bar{d}\right)^2}.$$
-The \textbf{discrepancy} is the centred $L_2$ discrepancy of the final scores read as values in $[0,1]$, which measures how far they are from evenly spread. In the squared form computed by SciPy's \texttt{qmc.discrepancy}, with $u_a = |x_a - \tfrac{1}{2}|$,
+The \textbf{discrepancy} is the centred $L_2$ discrepancy of the final scores taken as values in $[0,1]$. It is a measure of how far they are from evenly spread. In the squared form computed by SciPy's \texttt{qmc.discrepancy}, with $u_a = |x_a - \tfrac{1}{2}|$,
 
 % $$S_{\mathrm{CD}} = \frac{13}{12} - \frac{2}{V}\sum_{a}\Big(1 + \frac{u_a}{2} - \frac{u_a^2}{2}\Big) + \frac{1}{V^2}\sum_{a,b}\Big(1 + \frac{u_a}{2} + \frac{u_b}{2} - \frac{|x_a-x_b|}{2}\Big).$$
 
@@ -98,18 +98,18 @@ $$
 $$
 
 
-\paragraph{Checkpoint-to-checkpoint noise.} Proposed by \citet{heineman_signal_2025} as a proxy when the first three are too expensive to estimate at large scale and depends only on the final $n$ training checkpoints:
+\paragraph{Checkpoint-to-checkpoint noise.} \citet{heineman_signal_2025} propose it as a proxy for when the first three are too expensive to estimate at large scale. It depends only on the final $n$ training checkpoints:
 $$
 \text{Checkpoint noise} = \sigma\big(\{U(t_j)\}_{j=T-k+1}^{T}\big).
 $$
-On our ladder both checkpoint noise, over the last five evaluated checkpoints of each run, and seed noise, over the cells trained with three seeds, are measurable, and \S\ref{sec:rq3} reports every intervention's effect against the seed noise.
+On our ladder, we can measure both checkpoint noise, over the last five evaluated checkpoints of each run, and seed noise, over the configurations trained with three seeds. In Appendix~\ref{app:da-sensitivity}, we bin each decision by its reference gap in units of the seed noise.
 
 \paragraph{Benchmark noise.} Average relative standard deviation of scores across $k = 5$ disjoint folds of the evaluation set:
 $$
 \text{Noise}(M) = \frac{1}{|M|} \sum_{m \in M} \frac{\sqrt{\tfrac{1}{k}\sum_{i=1}^{k}(m_i - \bar{m})^2}}{\bar{m}}
 $$
 where $m_1, \dots, m_k$ are the per-fold scores of model $m$. 
-The fold scores are obtained by partitioning the stored per-question outputs of a single evaluation run, so no inference is repeated and no intermediate checkpoints are needed.
+We obtain the fold scores by partitioning the stored per-question outputs of a single evaluation run, so no inference is repeated and no intermediate checkpoints are needed.
 
 
 \subsection{Other Surrogates}
