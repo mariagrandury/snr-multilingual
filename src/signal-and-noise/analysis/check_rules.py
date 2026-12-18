@@ -60,7 +60,8 @@ from analysis.utils import (ANALYSIS_SIZES, AXES_SUFFIX, BBPB, EVAL_SIZES, FRAC_
 # Rule 10, derived from the constants, never spelled out, so that moving
 # TARGET_SIZE moves the check: every evaluated size past the reference — 3B
 # today. The loader drops it in utils.build_snr_pool unless a caller passes
-# above_reference, which only the size-generalization RQ may do. (90M was in
+# above_reference, which the size-generalization RQ does (and rq15 for its
+# flagged version (ii), rule 10). (90M was in
 # this list while its batch-504 runs diverged; since the 2026-09-23 retrain
 # at batch 84 it is the ladder's first rung.)
 FORBIDDEN_SIZES = tuple(s for s in EVAL_SIZES if s not in ANALYSIS_SIZES)

@@ -9,7 +9,7 @@ size is an independently trained pair of models.
 Scores, oriented so that positive is better: accuracy in points (x100) on accuracy-scored
 parent tasks of `auto` benchmarks, gated at the size (rule 1: a (task, size) the gate rejects
 is dropped from both sides); per-language BPB as -100 ln BPB, so a difference is the % BPB
-gain (no chance level, never gated). The bBPB twins are left out (they repeat the items).
+gain (no chance level, never gated).
 
 1. Adding languages (scheme A, T = 1, deep and shallow): the steps L1->2->8->15->30->50 and
    each language's cumulative change from its first L (its tier; English: L2, where its share

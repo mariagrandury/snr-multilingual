@@ -298,8 +298,9 @@ def build_snr_pool(pool: str, *, untrained: bool = False, facets: bool = False,
     it, for rq06 alone and for the gate, which has to cover every task).
 
     Sizes are ANALYSIS_SIZES, 90M to the reference (rule 10);
-    `above_reference=True` widens that to every evaluated size and belongs to
-    the size-generalization question alone, which is what the 3B rung is for.
+    `above_reference=True` widens that to every evaluated size: the
+    size-generalization question (what the 3B rung is for) and rq15's flagged
+    version (ii) use it (rule 10).
     """
     # The "external" tier pools every non-custom model across all four
     # external parquets (reference_hf + a06 + distillation + posttraining),

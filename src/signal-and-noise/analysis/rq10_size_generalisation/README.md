@@ -18,9 +18,10 @@ folder is the main reader of `build_snr_pool(above_reference=True)` and the
 only one the rule-10 checker exempts (`check_rules.EXEMPT`); rq15 also reads
 it, as a flagged second version checked row by row (`RULE10_FLAGGED`).
 
-Snapshot: the ladder report of **2026-10-10 04:31** (acc_norm on the
-cloze-format originals) and the outputs of the full refresh of 2026-10-10
-(detrended checkpoint noise), pool `predictivity` (seed 1904). All six 3B
+Snapshot: the ladder report of **2026-10-11** (acc_norm on the
+cloze-format originals) and the outputs of the full refresh committed on
+2026-10-11 (5b59bd31, detrended checkpoint noise); the `review/` tables were
+regenerated on 2026-12-18 (fa472405), pool `predictivity` (seed 1904). All six 3B
 cells are in the report, each with its benchmark and BPB finals, and all six
 are scored at both 1.7B and 3B (A-L8, A-L15, A-L30, A-L50, B-L8, B-L15). The
 per-item store, and so the bBPB twins, still lacks the A-L30 cell at 3B.

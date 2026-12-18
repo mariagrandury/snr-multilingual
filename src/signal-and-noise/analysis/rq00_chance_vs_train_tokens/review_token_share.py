@@ -1,6 +1,6 @@
 """Camera-ready intervals for the two token sentences of the paper's measurability section (04_analysis.tex, the
-target-language tokens paragraph): the share of non-English cells above chance at <= 1e8 tokens of the task's
-language against 1e10-1e11, and at 1e8-1e9 tokens the share at 90M against 1.7B, with the differences.
+target-language tokens paragraph): the share of non-English cells above chance below 1e8 tokens of the task's
+language (its row keeps the label "<= 1e8 tokens") against 1e10-1e11, and at 1e8-1e9 tokens the share at 90M against 1.7B, with the differences.
 
 Cells: the `1904_ckpts` cell table `tokens_seen.py` writes (one (task, size, L, tenth), seed-1904 runs of every
 build and ladder, 90M-1.7B, the gate's verdict at that tenth), non-English, with a token count. Interval: 95 %

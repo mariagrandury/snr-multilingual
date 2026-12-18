@@ -319,7 +319,7 @@ the file changed underneath; use them in any new generator.
 ## The one-liner workflow (idempotent, multi-collaborator-safe)
 
 ```bash
-cd /iopsstor/scratch/cscs/mariagrandury/snr-multilingual/src/evals && git pull && \
+cd /iopsstor/scratch/cscs/mariagrandury/Projects/snr-multilingual/src/evals && git pull && \
 bash scripts/launch_evaluations.sh snr-pretraining-full \
     --script runners/snr_pretraining_all.sh --time 12:00:00
 ```
@@ -429,7 +429,7 @@ Each colleague needs their **own** `HF_TOKEN` and `WANDB_API_KEY` exported
 W&B key needs membership in `mariagrandury-epflnlp` entity.
 
 ```bash
-export HF_TOKEN=<your_hf_token> WANDB_API_KEY=<your_wandb_key> && cd /iopsstor/scratch/cscs/mariagrandury/snr-multilingual/src/evals && git pull && bash scripts/launch_evaluations.sh snr-pretraining-full --script runners/snr_pretraining_all.sh --time 12:00:00
+export HF_TOKEN=<your_hf_token> WANDB_API_KEY=<your_wandb_key> && cd /iopsstor/scratch/cscs/mariagrandury/Projects/snr-multilingual/src/evals && git pull && bash scripts/launch_evaluations.sh snr-pretraining-full --script runners/snr_pretraining_all.sh --time 12:00:00
 ```
 
 ---

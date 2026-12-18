@@ -103,7 +103,7 @@ def build() -> dict:
     thr = thr[~thr["benchmark"].isin(EXTRA_FAMILIES)]   # the paper's table has no extra rows
     thr = thr[["benchmark", "name", "format", "n_languages", "margin_median", "n_items_median", "sizes", "level",
                "status", "bin_lo", "lowest_tokens", "highest_tokens", "share_above"]]
-    # the paper table's format label and English-text mark (tokens_seen.pass_thresholds)
+    # the ARR paper table's format label and English-text mark (tokens_seen.pass_thresholds; the site mirrors that version)
     family = thr["benchmark"].map(base)
     thr = thr.assign(format_label=np.where(family.isin(CLOZE_RELEASES), "RF", thr["format"].map(FORMAT_NAMES)),
                      english_text=family.isin(ENGLISH_TEXT))

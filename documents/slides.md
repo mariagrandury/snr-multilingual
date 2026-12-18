@@ -1129,7 +1129,7 @@ icon: "🔬"
 
 - Signal-and-Noise measures noise as the spread over the **last few checkpoints** of one run
 - We can also measure it over **seed replicates** of the same cell
-- Median ratio **seed noise ÷ detrended checkpoint noise = 1.75**, over 4,650 (size, L, task) cells
+- Median ratio **seed noise ÷ detrended checkpoint noise = 1.75**, over 4,653 (size, L, task) cells
 - So an SNR computed the standard way is roughly **1.75× too optimistic** here
 - Depth's median effect is **2.12×** the checkpoint noise but only **1.30×** the seed noise
 

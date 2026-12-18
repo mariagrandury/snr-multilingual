@@ -187,7 +187,7 @@ for the canonical SNR-experiments instructions.
 The one-liner that drives the full sweep (idempotent — re-runnable):
 
 ```bash
-cd /iopsstor/scratch/cscs/mariagrandury/snr-multilingual/src/evals && git pull && \
+cd /iopsstor/scratch/cscs/mariagrandury/Projects/snr-multilingual/src/evals && git pull && \
   bash scripts/launch_evaluations.sh snr-pretraining-full \
       --script runners/snr_pretraining_all.sh --time 12:00:00
 ```

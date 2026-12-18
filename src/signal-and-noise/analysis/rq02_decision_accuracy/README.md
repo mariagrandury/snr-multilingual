@@ -2323,7 +2323,7 @@ Follow-ups:
 
 ## ARR review scripts
 
-Each answers one reviewer question; the paper and the ledger (`documents/paper/reviews/arr-review-numbers.md`) quote them. All run in the "ARR review" pass of `run_all_predictivity.sh` and write to `pretraining/predictivity/review/`.
+Each answers one reviewer question; the paper and the ledger (`documents/paper/reviews/details/arr-review-numbers.md`) quote them. All run in the "ARR review" pass of `run_all_predictivity.sh` and write to `pretraining/predictivity/review/`.
 
 - `review_regret.py`: what a wrong proxy decision costs at the 1.7B reference, in accuracy points or % of bBPB/BPB (`regret_*`).
 - `review_cost.py`: what a proxy costs, what its wrong decisions cost, and when it pays; reuses `review_regret.py`'s population (`cost_*`).
