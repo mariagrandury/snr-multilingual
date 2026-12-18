@@ -35,15 +35,8 @@ chance at every size does not appear:
     scaling_regimes_by_family_paper.png/csv  the paper appendix's version as ONE panel: the tasks coloured
                                            by family, each family's points enclosed by an outline in its colour,
                                            no quadrant shading (the same table)
-    scaling_regimes_by_family_spread_paper.png/csv  one panel per family of SPREAD_FAMILIES in square
-                                           panels (3 × 2), from the most concentrated to the most spread, the tasks
-                                           over their kernel density in 95/80/50/25 % bands (the table adds the
-                                           spread and the panel order)
-    scaling_regimes_size_paper.png / .csv  panel (a) of the outliers figure alone, in the spread grid's look
-                                           (its colours, one square panel, original benchmarks only; the table is
-                                           the outliers table without the twins)
-    scaling_regimes_rq1_paper.png / .csv   the paper's rq1: the size panel and the spread grid side by side,
-                                           original benchmarks only (the per-task table with labels and spread)
+    scaling_regimes_rq1_paper.png / .csv   the paper's rq1: (a) the size panel and (b) one panel per family of
+                                           SPREAD_FAMILIES over its kernel density, original benchmarks only (the per-task table with labels and spread)
     scaling_regimes.html                   the two panels with hover names and a click-to-highlight legend
                                            (Vega-Lite from a CDN, for the project site; not for the paper)
 
@@ -441,26 +434,6 @@ def _draw_spread(axes, t: pd.DataFrame, wrap: bool = False) -> None:
         ax.tick_params(labelsize=9); ax.set_box_aspect(1)
 
 
-def figure_by_family_spread_paper(t: pd.DataFrame, out_dir: Path) -> None:
-    """The one-panel figure split into a panel per family (_draw_spread),
-    square panels on a 3 × 2 grid, original benchmarks only; spread = mean distance of a family's tasks
-    from its median point. PNG and the shown families' per-task table with
-    the spread and the panel order."""
-    t, = _originals(t)
-    fig, axes = plt.subplots(2, 3, figsize=(11, 7.6), sharex=True, sharey=True)
-    _draw_spread(axes, t)
-    for ax in axes[-1]:
-        ax.set_xlabel("Median R² across model-size scaling fits", fontsize=10)
-    for ax in axes[:, 0]:
-        ax.set_ylabel("Median R² across\ntraining-trajectory fits", fontsize=10)
-    name = "scaling_regimes_by_family_spread_paper"
-    spread, order = _spread(t)
-    t.assign(label=point_label(t), spread=t["family"].map(spread), panel=t["family"].map({f: i + 1 for i, f in enumerate(order)})) \
-        .dropna(subset=["panel"]).sort_values(["panel", "task"]).to_csv(out_dir / f"{name}.csv", index=False)
-    fig.tight_layout()
-    S.save_paper(fig, out_dir / name)
-
-
 def _draw_size(ax, t: pd.DataFrame, fam: pd.DataFrame, out: pd.DataFrame) -> None:
     """Panel (a) of the outliers figure in the spread grid's look on `ax`: the
     SPREAD_FAMILIES colours (the other families take the rest of CLEAN),
@@ -482,17 +455,6 @@ def _draw_size(ax, t: pd.DataFrame, fam: pd.DataFrame, out: pd.DataFrame) -> Non
         _adjust(ax, _texts(ax, d["r2_size"], d["rho_size"], names, [darken(colours[f], LABEL_DARK) for f in d["family"]], **kw),
                 (t["r2_size"], t["rho_size"]))
     ax.set_xlabel("Median R² across model-size scaling fits", fontsize=10); ax.set_ylabel("Median Spearman ρ with model size", fontsize=10)
-
-
-def figure_size_paper(t: pd.DataFrame, fam: pd.DataFrame, out: pd.DataFrame, out_dir: Path) -> None:
-    """Panel (a) alone (_draw_size), one square panel, original benchmarks only. PNG and the
-    named outliers it draws (the outliers figure's table, without the twins)."""
-    t, fam, out = _originals(t, fam, out)
-    out.to_csv(out_dir / "scaling_regimes_size_paper.csv", index=False)
-    fig, ax = plt.subplots(figsize=(5.6, 5.6))
-    _draw_size(ax, t, fam, out)
-    fig.tight_layout()
-    S.save_paper(fig, out_dir / "scaling_regimes_size_paper")
 
 
 def figure_rq1_paper(t: pd.DataFrame, fam: pd.DataFrame, out: pd.DataFrame, out_dir: Path) -> None:
@@ -582,8 +544,6 @@ def main(pool: str) -> None:
     figure(t, out_dir, fam=fam, out=out, name="scaling_regimes_outliers_paper", paper=True, dark=LABEL_DARK)
     figure_by_family(t, fam, out_dir)
     figure_by_family_paper(t, out_dir)
-    figure_by_family_spread_paper(t, out_dir)
-    figure_size_paper(t, fam, out, out_dir)
     figure_rq1_paper(t, fam, out, out_dir)
     html(t, out_dir)
     print(f"Wrote scaling_regimes*.png/.csv/.html ({len(t)} tasks, {len(out)} named outliers; the gate left {len(gated_out)} tasks "
@@ -607,13 +567,11 @@ def main(pool: str) -> None:
             f"`scaling_regimes_families.csv`, with `scaling_regimes_families_paper.png` its bare, square version for the paper), "
             f"`scaling_regimes_outliers.png` (which adds the tasks that sit in another quadrant than their family's majority and > "
             f"{OUTLIER_DIST} from its median point, `scaling_regimes_outliers.csv`, with `scaling_regimes_outliers_paper.png` its bare, "
-            f"square-panel version for the paper, the label text pulled {LABEL_DARK:.0%} towards the ink, and "
-            f"`scaling_regimes_size_paper.png` its panel (a) alone in the spread grid's colours), "
+            f"square-panel version for the paper, the label text pulled {LABEL_DARK:.0%} towards the ink), "
             f"`scaling_regimes_by_family.png` (panel (b) per family, tasks named by language, with its per-task table and labels next to "
-            f"it; `_paper.png/.csv` is the appendix's one-panel version, each family's tasks enclosed by an outline in its colour, and "
-            f"`scaling_regimes_by_family_spread_paper.png/.csv` six families in a panel each, from the most concentrated to the most "
-            f"spread, over their kernel density in 95/80/50/25 % bands), `scaling_regimes_rq1_paper.png` (the paper's rq1: the "
-            f"size panel and the spread grid side by side) and `scaling_regimes.html` (hover names and a click-to-highlight legend, "
+            f"it; `_paper.png/.csv` is the appendix's one-panel version, each family's tasks enclosed by an outline in its colour), "
+            f"`scaling_regimes_rq1_paper.png` (the paper's rq1: panel (a) in its own colours beside six families in a panel each, "
+            f"from the most concentrated to the most spread, over their kernel density in 95/80/50/25 % bands) and `scaling_regimes.html` (hover names and a click-to-highlight legend, "
             f"for the project site).",
             f"![Scaling regimes, outliers named]({stage}/{pool}/scaling_regimes_outliers.png)",
             f"![Scaling regimes per family]({stage}/{pool}/scaling_regimes_by_family.png)"])

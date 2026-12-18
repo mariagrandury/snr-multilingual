@@ -11,7 +11,8 @@ A decision counts only where all the scores it compares exist, so both columns o
 
   full_grid     proxies 90M-1B pooled, against the 1.7B and the 3B final.
                 DA-size   the proxy final;
-                DA-target the proxy checkpoint at 10, 30, 50, 70 and 90 % of its run (`utils.at_fraction`), pooled;
+                DA-target the proxy checkpoint at each evaluated tenth, 10-90 % of its run (rule 3, `utils.CKPT_DA_EARLY_FRACS`,
+                          `utils.at_fraction`), pooled;
                 DA-ckpt   the reference rung's own 90 % checkpoint against its final (no proxy).
                 tasks `shared`: accuracy above chance at 1.7B and at 3B (identical decisions, paired difference);
                 `each reference`: above chance at that reference only (two task sets, no difference); `shared,
@@ -45,8 +46,8 @@ _REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(_REPO), str(_REPO.parent)]
 
 from analysis.rq10_size_generalisation import review_scale_trend as T  # noqa: E402
-from analysis.rq10_size_generalisation.review_scale_definitions import FRACS, scores  # noqa: E402
-from analysis.utils import ANALYSIS_SIZES, GRID_SEED, TARGET_SIZE, at_fraction, design_axes, pair_sets, passes_gate  # noqa: E402
+from analysis.rq10_size_generalisation.review_scale_definitions import scores  # noqa: E402
+from analysis.utils import ANALYSIS_SIZES, CKPT_DA_EARLY_FRACS, GRID_SEED, TARGET_SIZE, at_fraction, design_axes, pair_sets, passes_gate  # noqa: E402
 
 N_BOOT, SEED = 1000, 1904
 R3 = T.REFERENCE
@@ -119,7 +120,7 @@ def main(finals_pkl: Path, frame_pkl: Path) -> None:
                     else:
                         for p in PROXIES:
                             g = fr[fr["size"] == p]
-                            for f in ((1.0,) if definition == "DA-size" else FRACS):
+                            for f in ((1.0,) if definition == "DA-size" else CKPT_DA_EARLY_FRACS):
                                 Pdf = final[p] if f == 1 else at_fraction(g, f)
                                 if shared:
                                     t = gate(tasks_all, TARGET_SIZE, R3, *([p] if proxy_gate else []))
@@ -175,7 +176,7 @@ def main(finals_pkl: Path, frame_pkl: Path) -> None:
                     t = gate(tasks_all, TARGET_SIZE, R3, p17, p3)
                     R17, R3s = S(final[TARGET_SIZE], t), S(final[R3], t)
                     cs = []
-                    for f in ((1.0,) if definition == "DA-size" else FRACS):
+                    for f in ((1.0,) if definition == "DA-size" else CKPT_DA_EARLY_FRACS):
                         P17 = S(final[p17] if f == 1 else at_fraction(fr[fr["size"] == p17], f), t)
                         P3 = S(final[p3] if f == 1 else at_fraction(fr[fr["size"] == p3], f), t)
                         c = agree2(P17, R17, P3, R3s, pairs)

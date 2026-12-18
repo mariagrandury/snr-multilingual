@@ -38,7 +38,7 @@ _REPO = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(_REPO), str(_REPO.parent)]
 
 from analysis.rq10_size_generalisation import review_scale_trend as T  # noqa: E402
-from analysis.utils import ANALYSIS_SIZES, GRID_SEED, NON_EMB, TARGET_SIZE, design_axes, pair_sets, passes_gate  # noqa: E402
+from analysis.utils import ANALYSIS_SIZES, NON_EMB, TARGET_SIZE, design_axes, pair_sets, passes_gate  # noqa: E402
 
 N_BOOT, SEED = 1000, 1904
 Z_BINS = [0, 1, 2, 3, np.inf]

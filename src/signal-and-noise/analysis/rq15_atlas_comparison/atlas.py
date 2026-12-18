@@ -2215,10 +2215,10 @@ def generate_readme(out_dir, n_cells, n_3b):
         f"profile LR with φ and ψ both pinned at ATLAS's values {pick(prof, param='phi, psi = ATLAS')['lr']:.1f} (refitted β "
         f"{pick(prof, param='phi, psi = ATLAS')['refit_beta']:.3f}; residuals correlate within a language, so it overstates "
         "the distance); 95 % cut for two parameters 5.99.",
-        f"- Convergence (least_squares success at the best start): point fits " + ", ".join(
+        "- Convergence (least_squares success at the best start): point fits " + ", ".join(
             f"{v} {'yes' if f7d.loc[v, 'converged'] else 'NO'}" for v in vcols) + "; deep draws not converged " + ", ".join(
             f"{v} {100 * pick(qd, version=v, param='phi')['share_draws_not_converged']:.1f} %" for v in vcols)
-        + f"; draws with a failed start (exact trust-region SVD error, skipped) " + ", ".join(
+        + "; draws with a failed start (exact trust-region SVD error, skipped) " + ", ".join(
             f"{v} {int(pick(qd, version=v, param='phi')['draws_with_failed_starts'])}" for v in vcols) + "."]), GEN)
 
     en3, l8, l8p, d3 = rd("a3_english_exponent_vs_L1"), rd("a3_non_english_exponent_vs_L8"), \

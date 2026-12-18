@@ -1,10 +1,10 @@
 # Signal-Aware Multilingual Evaluation on a Small-to-Large Predictivity Ladder
 
-**María Grandury** · École Polytechnique Fédérale de Lausanne (EPFL) · Research report, first written 14 September 2026, numbers updated 10 October 2026 (ladder report 2026-10-10 04:31)
+**María Grandury** · École Polytechnique Fédérale de Lausanne (EPFL) · Research report, first written 14 September 2026, numbers updated 11 October 2026 (ladder report 2026-10-11)
 
 ## Abstract
 
-Training multilingual language models requires repeated design decisions (data mixtures, architectures, tokenizers) that are made on small proxy models and evaluated on benchmark suites whose reliability degrades outside English. We extend the Signal-and-Noise framework of Heineman et al. (2025) to a controlled multilingual ladder: six model sizes from 90M to 1.7B non-embedding parameters with a 3B check, six language settings (1 to 50 languages at a fixed 50 % English share), five intervention axes (depth, language-list scheme, sampling temperature, activation and optimizer) and seed replicates. Each rung is trained to five times its Chinchilla budget and scored at twelve aligned checkpoints on per-language bits-per-byte (BPB) for 100 languages and on 47 benchmarks (892 language tasks) in the languages each cell trains. The ladder holds 219 runs, 213 of them from 90M to 1.7B. Four results stand out. Adding languages costs English once, at the first extra language, while the non-English median keeps falling. A third of the benchmark tasks never clear chance at any size, and the answer format decides most of that: scoring the answer text instead of a letter lifts Belebele from 5 to 86 of its 105 languages at 1.7B. The framework's checkpoint noise understates the seed-to-seed noise by a median factor of 1.75, which makes every checkpoint-noise SNR optimistic. And on the question the ladder was built for, a fully trained proxy from 90M to 1B ranks the design variants on benchmark accuracy at 0.51–0.57 decision accuracy against the 1.7B reference, while per-language BPB reaches 0.91–0.95 at every proxy except 600M (0.73). The 3B check gives the same picture. The analysis reads one published artefact, the per-checkpoint ladder report, so every number regenerates from the same file.
+Training multilingual language models requires repeated design decisions (data mixtures, architectures, tokenizers) that are made on small proxy models and evaluated on benchmark suites whose reliability degrades outside English. We extend the Signal-and-Noise framework of Heineman et al. (2025) to a controlled multilingual ladder: six model sizes from 90M to 1.7B non-embedding parameters with a 3B check, six language settings (1 to 50 languages at a fixed 50 % English share), five intervention axes (depth, language-list scheme, sampling temperature, activation and optimizer) and seed replicates. Each rung is trained to five times its Chinchilla budget and scored at twelve aligned checkpoints on per-language bits-per-byte (BPB) for 100 languages and on 47 benchmarks (892 language tasks) in the languages each cell trains. The grid holds 218 runs, 212 of them from 90M to 1.7B. Four results stand out. Adding languages costs English once, at the first extra language, while the non-English median keeps falling. A third of the benchmark tasks never clear chance at any size, and the answer format decides most of that: scoring the answer text instead of a letter lifts Belebele from 5 to 86 of its 105 languages at 1.7B. The framework's checkpoint noise understates the seed-to-seed noise by a median factor of 1.75, which makes every checkpoint-noise SNR optimistic. And on the question the ladder was built for, a fully trained proxy from 90M to 1B ranks the design variants on benchmark accuracy at 0.51–0.57 decision accuracy against the 1.7B reference, while per-language BPB reaches 0.91–0.95 at every proxy except 600M (0.73). The 3B check gives the same picture. The analysis reads one published artefact, the per-checkpoint ladder report, so every number regenerates from the same file.
 
 ## 1. Introduction
 
@@ -65,7 +65,7 @@ The ladder adds one construct: **intervention decision accuracy** over a populat
 
 ## 5. Analyses
 
-Each research question is one directory under `src/signal-and-noise/analysis/`, read results-first. `run_all_predictivity.sh` runs them in dependency order and rewrites the results blocks of every README. The status column gives one headline number per analysis on the 2026-10-10 report.
+Each research question is one directory under `src/signal-and-noise/analysis/`, read results-first. `run_all_predictivity.sh` runs them in dependency order and rewrites the results blocks of every README. The status column gives one headline number per analysis on the 2026-10-11 report.
 
 | RQ | question | method | folder | status |
 |---|---|---|---|---|
@@ -111,7 +111,7 @@ The 36-sweep pipeline read a per-(model, checkpoint, task) parquet built from th
 
 ## 6. Findings
 
-Every number in this section comes from one artefact: the wide per-checkpoint table `ladder_report.csv`, published to `msnr-data/ladder-report` and read from the repository branch `data/ladder-report`, report of 2026-10-10 04:31, run through `run_all_predictivity.sh` on 10 October 2026. The detailed populations and caveats are in each RQ folder's README.
+Every number in this section comes from one artefact: the wide per-checkpoint table `ladder_report.csv`, published to `msnr-data/ladder-report` and read from the repository branch `data/ladder-report`, report of 2026-10-11, run through `run_all_predictivity.sh` on 11 October 2026. The detailed populations and caveats are in each RQ folder's README.
 
 **What the ladder contains today.** The 2026-10-11 report (`documents/ladder-facts.json`) holds 219 cells, all of them complete, and none diverged: the 218 runs of the grid plus one 90M test run outside it, 213 of them from 90M to 1.7B. The headline pool `predictivity` holds the 193 seed-1904 runs with benchmark scores at 90M–1.7B (32–33 per size), every ladder and data build included. The six 3B cells serve only as a check above the reference. Seed replicates exist at 175M and 600M for K ∈ {1, 2, 50} and at 1B for K ∈ {1, 2, 30}: nine ×3 cells, which carry the seed-noise estimate.
 
@@ -157,7 +157,7 @@ Every number in this section comes from one artefact: the wide per-checkpoint ta
 
 ### 6.1 Seven questions about the instruments themselves
 
-First asked after the 14 September run and re-answered on the 2026-10-10 report. Figures are in `documents/public/ladder/rq_*.png`, produced by `documents/figures/fig_rqs.py`.
+First asked after the 14 September run and re-answered on the 2026-10-11 report. Figures are in `documents/public/ladder/rq_*.png`, produced by `documents/figures/fig_rqs.py`.
 
 **Which benchmarks scale predictably?** Above chance, accuracy scales log-linearly: the median size-fit R² is 0.87 over 390 benchmark tasks and 1.00 for per-language BPB. HellaSwag fits at 0.88, LAMBADA at 0.96 and the reformulated Belebele, Global-MMLU and INCLUDE at family medians of 0.84–0.92, while their letter-format originals have no fit at all because they stay at chance wherever a fit is possible. Of the 420 accuracy and BPB tasks with a fit, 311 (74 %) are predictable along both size and training. TruthfulQA is the strange case: a tight fit (R² 0.97) with Spearman ρ = −0.75, so it reliably gets *worse* as models grow, although that slope rests on 90M–350M fits.
 

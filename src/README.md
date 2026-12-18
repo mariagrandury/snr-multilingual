@@ -11,6 +11,5 @@ python3.11 src/evals/scripts/push_all_results.py
 
 python3.11 src/evals/scripts/build_hf_dataset.py \
     --include-multilingual-evals \
-    --push --private \
-    --repo-id multilingual-snr/multilingual-snr-eval-results
+    --push --private          # -> msnr-data/eval-results (project msnr)
 ```

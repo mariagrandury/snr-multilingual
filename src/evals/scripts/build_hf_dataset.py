@@ -122,7 +122,9 @@ def pick_primary(task: str, metrics: dict[str, float | None]
                  ) -> tuple[str | None, float | None]:
     """Choose the headline (primary_metric, primary_score) for a task: its
     tasks.json `metric` when pinned (as W&B and ladder_report read it), else
-    the first of PRIMARY_METRIC_PRIORITY it reports."""
+    the first of PRIMARY_METRIC_PRIORITY it reports. Rebuilding the frozen
+    36-sweep dataset with it moves `primary_score` to acc_norm wherever
+    tasks.json pins acc_norm (the old pick always returned acc)."""
     pinned = metric_for(task)
     for m in [pinned] if pinned else PRIMARY_METRIC_PRIORITY:
         m = m.replace("@", "_at_")
