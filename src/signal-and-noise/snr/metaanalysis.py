@@ -82,13 +82,19 @@ def get_perf_size(df, size, task, metric, models, agg_method='max_n'):
         
         return pd.Series({**num_aggs, **non_num_aggs})
 
+    # The aggregation reads grouping columns as well as other columns.
+    columns = list(_slice.columns)
     if agg_method is not None:
         # Aggregate points for different steps
-        _slice = _slice.groupby(['model', 'task'], as_index=False).apply(lambda x: agg_func(x, agg_method), include_groups=True)
+        _slice = _slice.groupby(['model', 'task'], as_index=False)[columns].apply(
+            lambda group: agg_func(group, agg_method)
+        )
         
     if isinstance(task, list):
         # Aggregate points for different subtasks
-        _slice = _slice.groupby(['model', 'step'], as_index=False).apply(lambda x: agg_func(x, 'mean'), include_groups=True)
+        _slice = _slice.groupby(['model', 'step'], as_index=False)[columns].apply(
+            lambda group: agg_func(group, 'mean')
+        )
         _slice['task_name'] = 'aggregate'
 
     _slice = _slice.reset_index().sort_values('step')[['model', 'mix', 'step', 'size', metric, 'flops']]
